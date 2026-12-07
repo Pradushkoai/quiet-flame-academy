@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Академия Тихого Пламени — визуальный прототип</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -399,37 +400,127 @@
   </section>
 
   <!-- задача -->
-  <section class="task" id="task" hidden>
+  <section class="task" id="task" aria-labelledby="taskTitle" hidden>
     <div class="task-head">
       <div>
-        <div class="quest-kicker">ЗАДАЧА · НАБЛЮДЕНИЕ</div>
-        <h2>Подпиши банки</h2>
+        <div class="quest-kicker">ЗАДАЧА · РАССЛЕДОВАНИЕ</div>
+        <h2 id="taskTitle">Дело о перевёрнутой тележке</h2>
       </div>
-      <p>Нажми на банку, затем на ярлык.<br>Смотри на форму частиц и поведение в воде.</p>
+      <p>Четыре банки без ярлыков. Проверь свойства, заполни таблицу улик и подпиши банки.</p>
     </div>
+
+    <div class="tools" id="tools" role="group" aria-label="Инструменты">
+      <button class="tool active" data-tool="water" aria-pressed="true">
+        <span class="tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5c3 3.9 5.8 6.8 5.8 9.6a5.8 5.8 0 0 1-11.6 0c0-2.8 2.8-5.7 5.8-9.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.4 13.6c.2 1.5 1.1 2.4 2.4 2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <span class="tool-name">Вода</span>
+        <span class="tool-note">растворение</span>
+      </button>
+      <button class="tool" data-tool="magnifier" aria-pressed="false">
+        <span class="tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M14.8 14.8 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </span>
+        <span class="tool-name">Лупа</span>
+        <span class="tool-note">форма частиц</span>
+      </button>
+      <button class="tool" data-tool="heat" aria-pressed="false">
+        <span class="tool-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.2c3.4 3.6 4.6 6 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-1.6.6-2.8 1.8-4.4.4 1.6 1.3 2.2 2.2 1.9-.9-2 .2-4.1.6-6.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="tool-name">Нагрев</span>
+        <span class="tool-note">плавление</span>
+      </button>
+    </div>
+
     <div class="jars" id="jars">
       <button class="jar" data-jar="salt" aria-label="Банка 1">
         <div class="jar-art"><i class="lid"></i><i class="body"><i class="fill salt"></i></i><b class="seal">?</b></div>
+        <span class="jar-name">Банка 1</span>
+        <span class="jar-samples">2/2 теста</span>
+        <span class="jar-states"></span>
       </button>
       <button class="jar" data-jar="sugar" aria-label="Банка 2">
         <div class="jar-art"><i class="lid"></i><i class="body"><i class="fill sugar"></i></i><b class="seal">?</b></div>
+        <span class="jar-name">Банка 2</span>
+        <span class="jar-samples">2/2 теста</span>
+        <span class="jar-states"></span>
       </button>
       <button class="jar" data-jar="sand" aria-label="Банка 3">
         <div class="jar-art"><i class="lid"></i><i class="body"><i class="fill sand"></i></i><b class="seal">?</b></div>
+        <span class="jar-name">Банка 3</span>
+        <span class="jar-samples">2/2 теста</span>
+        <span class="jar-states"></span>
       </button>
       <button class="jar" data-jar="shavings" aria-label="Банка 4">
         <div class="jar-art"><i class="lid"></i><i class="body"><i class="fill shavings"></i></i><b class="seal">?</b></div>
+        <span class="jar-name">Банка 4</span>
+        <span class="jar-samples">2/2 теста</span>
+        <span class="jar-states"></span>
       </button>
     </div>
-    <div class="labels" id="labels">
-      <button class="label" data-label="sand">речной песок</button>
-      <button class="label" data-label="salt">соль</button>
-      <button class="label" data-label="shavings">опилки</button>
-      <button class="label" data-label="sugar">сахарная пудра</button>
+
+    <div class="evidence-wrap">
+      <table class="evidence" id="evidence" aria-label="Таблица улик">
+        <thead>
+          <tr>
+            <th scope="col">Банка</th>
+            <th scope="col">Вид частиц</th>
+            <th scope="col">В воде</th>
+            <th scope="col">Нагрев</th>
+            <th scope="col">Вывод</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-jar="salt">
+            <th scope="row">Банка 1</th>
+            <td id="ev-salt-form">—</td>
+            <td id="ev-salt-water">—</td>
+            <td id="ev-salt-heat">—</td>
+            <td id="ev-salt-conclusion">—</td>
+          </tr>
+          <tr data-jar="sugar">
+            <th scope="row">Банка 2</th>
+            <td id="ev-sugar-form">—</td>
+            <td id="ev-sugar-water">—</td>
+            <td id="ev-sugar-heat">—</td>
+            <td id="ev-sugar-conclusion">—</td>
+          </tr>
+          <tr data-jar="sand">
+            <th scope="row">Банка 3</th>
+            <td id="ev-sand-form">—</td>
+            <td id="ev-sand-water">—</td>
+            <td id="ev-sand-heat">—</td>
+            <td id="ev-sand-conclusion">—</td>
+          </tr>
+          <tr data-jar="shavings">
+            <th scope="row">Банка 4</th>
+            <td id="ev-shavings-form">—</td>
+            <td id="ev-shavings-water">—</td>
+            <td id="ev-shavings-heat">—</td>
+            <td id="ev-shavings-conclusion">—</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
+
+    <div class="labels" id="labels">
+      <button class="label" data-label="salt">соль</button>
+      <button class="label" data-label="sugar">сахарная пудра</button>
+      <button class="label" data-label="sand">речной песок</button>
+      <button class="label" data-label="shavings">опилки</button>
+    </div>
+
+    <div class="report" id="report" hidden>
+      <h3>Отчёт</h3>
+      <div id="reportTable"></div>
+    </div>
+
     <div class="task-foot">
       <button class="btn ghost" id="btnTaskHint">Подсказка</button>
+      <button class="btn ghost" id="btnTaskReset">Начать заново</button>
       <button class="btn ghost" id="btnTaskCodex">Кодекс</button>
+      <button class="btn primary" id="btnDone" hidden>Готово</button>
     </div>
   </section>
 

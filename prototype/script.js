@@ -214,102 +214,253 @@
   }
   btnNext.addEventListener("click", next);
 
-  /* ---------- задача ---------- */
+  /* ---------- задача: расследование ---------- */
   const task = $("#task");
   const questTitle = $("#questTitle");
   const progressText = $("#progressText");
   const barFill = $("#barFill");
+  const report = $("#report");
+  const reportTable = $("#reportTable");
+  const btnDone = $("#btnDone");
   const jars = $$(".jar");
   const labels = $$(".label");
-  let selectedJar = null;
-  let matched = 0;
-  let wrong = 0;
+  const tools = $$("#tools .tool");
 
-  const catReplies = {
-    salt: "Соль. Белые кристаллы, растворяется. Кот одобряет.",
-    sugar: "Сахарная пудра. Мелкий порошок. Не перепутай с солью — кот уже пробовал.",
-    sand: "Песок. Жёлтые зёрна, не растворяется. Даже не пытайся.",
-    shavings: "Опилки. Плавают. Дерево — оно такое."
+  const SUBSTANCES = {
+    salt:     { name: "соль",           form: "белые кристаллы", water: "растворяется",    heat: "не плавится" },
+    sugar:    { name: "сахарная пудра", form: "мелкий порошок",  water: "растворяется",    heat: "плавится и темнеет" },
+    sand:     { name: "речной песок",   form: "жёлтые зёрна",    water: "не растворяется", heat: "не плавится" },
+    shavings: { name: "опилки",         form: "щепки",           water: "не растворяется", heat: "тлеет, дымит" }
   };
-  const wrongLines = [
-    "Это не соль. Это соль сомнений.",
-    "Песок не растворяется. Он вообще не командный игрок.",
-    "Банка не согласна. И кот тоже.",
-    "Почти. Но химия не любит «почти»."
-  ];
-  const hintLines = {
-    salt: "Белые кристаллы, растворяются в воде — это соль.",
-    sugar: "Мелкий порошок, растворяется — сахарная пудра.",
-    sand: "Жёлтые зёрна, не растворяются — речной песок.",
-    shavings: "Щепки, плавают — древесные опилки."
-  };
+  const JAR_IDS = ["salt", "sugar", "sand", "shavings"];
+  const JAR_NAMES = { salt: "Банка 1", sugar: "Банка 2", sand: "Банка 3", shavings: "Банка 4" };
+  const TOOL_FIELD = { water: "water", magnifier: "form", heat: "heat" };
+  const TOOL_CLASS = { water: "wet", magnifier: "magnified", heat: "heated" };
+  const TOOL_CHIP = { water: "вода", magnifier: "форма", heat: "нагрев" };
+  const TOOL_PHRASE = { water: "в воде", magnifier: "форма частиц", heat: "при нагреве" };
+  const TESTS_PER_JAR = 2;
+  const TOTAL_TESTS = JAR_IDS.length * TESTS_PER_JAR;
 
-  function setProgress(n) {
-    progressText.textContent = `${n} / 4`;
-    barFill.style.width = `${(n / 4) * 100}%`;
+  let selectedTool = "water";
+  let selectedJarId = null;
+  const jarState = {};
+
+  const jarEl = (id) => jars.find((jar) => jar.dataset.jar === id);
+  const evCell = (id, field) => $(`#ev-${id}-${field}`);
+  const testsDone = (id) => jarState[id].tests.size;
+  const totalTests = () => JAR_IDS.reduce((sum, id) => sum + testsDone(id), 0);
+  const totalConclusions = () => JAR_IDS.filter((id) => jarState[id].conclusion).length;
+
+  function setTool(tool, silent) {
+    selectedTool = tool;
+    tools.forEach((btn) => {
+      const on = btn.dataset.tool === tool;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    if (!silent) sfx.click();
+  }
+
+  function setProgress() {
+    progressText.textContent = `тесты ${totalTests()}/${TOTAL_TESTS} · выводы ${totalConclusions()}/${JAR_IDS.length}`;
+    barFill.style.width = `${(totalConclusions() / JAR_IDS.length) * 100}%`;
+  }
+
+  function clearTaskView() {
+    JAR_IDS.forEach((id) => {
+      jarState[id] = { tests: new Set(), conclusion: "" };
+      const el = jarEl(id);
+      if (!el) return;
+      el.classList.remove("selected", "wet", "magnified", "heated", "done", "no-samples", "hint", "shake");
+      el.querySelector(".jar-samples").textContent = `${TESTS_PER_JAR}/${TESTS_PER_JAR} теста`;
+      el.querySelector(".jar-states").textContent = "";
+      el.querySelector(".seal").textContent = "?";
+      ["form", "water", "heat", "conclusion"].forEach((field) => {
+        const cell = evCell(id, field);
+        if (cell) cell.textContent = "—";
+      });
+    });
+    selectedJarId = null;
+    setTool("water", true);
+    report.hidden = true;
+    reportTable.textContent = "";
+    btnDone.hidden = true;
+    setProgress();
+  }
+
+  function resetTask() {
+    clearTaskView();
+    questTitle.textContent = "Дело о перевёрнутой тележке";
+  }
+
+  function selectJar(id) {
+    sfx.click();
+    jars.forEach((jar) => jar.classList.toggle("selected", jar.dataset.jar === id));
+    selectedJarId = id;
+    toast("Выбери инструмент.");
+  }
+
+  function runTest() {
+    if (!selectedJarId) {
+      sfx.bad();
+      toast("Выбери банку.");
+      return;
+    }
+    const id = selectedJarId;
+    const state = jarState[id];
+    if (state.tests.has(selectedTool)) {
+      sfx.bad();
+      toast("Этот тест уже сделан.");
+      return;
+    }
+    if (state.tests.size >= TESTS_PER_JAR) {
+      sfx.bad();
+      toast("Образец закончился. Выбери другую банку.");
+      return;
+    }
+
+    state.tests.add(selectedTool);
+    const rest = TESTS_PER_JAR - state.tests.size;
+    const el = jarEl(id);
+    el.querySelector(".jar-samples").textContent = `${rest}/${TESTS_PER_JAR} теста`;
+    el.classList.add(TOOL_CLASS[selectedTool]);
+    el.classList.toggle("no-samples", rest === 0);
+
+    const chip = document.createElement("span");
+    chip.className = "state";
+    chip.dataset.tool = selectedTool;
+    chip.textContent = TOOL_CHIP[selectedTool];
+    el.querySelector(".jar-states").appendChild(chip);
+
+    const field = TOOL_FIELD[selectedTool];
+    const value = SUBSTANCES[id][field];
+    const cell = evCell(id, field);
+    if (cell) cell.textContent = value;
+
+    sfx.click();
+    toast(`${JAR_NAMES[id]}: ${TOOL_PHRASE[selectedTool]} — ${value}.`);
+    setProgress();
+  }
+
+  function applyLabel(labelId) {
+    if (!selectedJarId) {
+      sfx.bad();
+      toast("Выбери банку.");
+      return;
+    }
+    const id = selectedJarId;
+    if (testsDone(id) < TESTS_PER_JAR) {
+      sfx.bad();
+      toast("Сначала сделай 2 теста для этой банки.");
+      return;
+    }
+
+    jarState[id].conclusion = labelId;
+    const cell = evCell(id, "conclusion");
+    if (cell) cell.textContent = SUBSTANCES[labelId].name;
+    const el = jarEl(id);
+    el.classList.add("done");
+    el.querySelector(".seal").textContent = "✓";
+
+    sfx.good();
+    toast(`${JAR_NAMES[id]}: вывод — ${SUBSTANCES[labelId].name}.`);
+    setProgress();
+    maybeFinishInvestigation();
+  }
+
+  function renderReport() {
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    ["Банка", "Вид частиц", "В воде", "Нагрев", "Вывод"].forEach((title) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = title;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    JAR_IDS.forEach((id) => {
+      const substance = SUBSTANCES[id];
+      const conclusionId = jarState[id].conclusion;
+      const values = [
+        JAR_NAMES[id],
+        substance.form,
+        substance.water,
+        substance.heat,
+        conclusionId ? SUBSTANCES[conclusionId].name : "—"
+      ];
+      const tr = document.createElement("tr");
+      values.forEach((value, index) => {
+        const cell = document.createElement(index === 0 ? "th" : "td");
+        if (index === 0) cell.scope = "row";
+        cell.textContent = value;
+        tr.appendChild(cell);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+
+    reportTable.textContent = "";
+    reportTable.appendChild(table);
+  }
+
+  function maybeFinishInvestigation() {
+    if (totalConclusions() < JAR_IDS.length) {
+      report.hidden = true;
+      btnDone.hidden = true;
+      return;
+    }
+    renderReport();
+    report.hidden = false;
+    btnDone.hidden = false;
+    questTitle.textContent = "Готово";
+    sfx.win();
+  }
+
+  function showTaskHint() {
+    if (totalTests() === 0) {
+      toast("Начни с лупы: посмотри на форму частиц.", 3600);
+      return;
+    }
+    if (jarState.salt.tests.has("water") && jarState.sugar.tests.has("water")) {
+      toast("Соль и сахар растворяются. Различить поможет нагрев.", 3600);
+      return;
+    }
+    toast("Сверь таблицу улик: два признака уже достаточно для вывода.", 3600);
   }
 
   function startTask() {
     phase = "task";
     dialogue.hidden = true;
     task.hidden = false;
-    questTitle.textContent = "Подпиши банки";
-    setProgress(0);
-    toast("Нажми на банку, потом на ярлык.");
+    resetTask();
+    toast("Выбери банку, затем инструмент.");
   }
 
-  function selectJar(jar) {
-    if (jar.classList.contains("matched")) return;
-    sfx.click();
-    jars.forEach(j => j.classList.remove("selected"));
-    jar.classList.add("selected");
-    selectedJar = jar;
-    const id = jar.dataset.jar;
-    const names = { salt: "белые кристаллы", sugar: "мелкий порошок", sand: "жёлтые зёрна", shavings: "щепки" };
-    toast(`Что это? ${names[id]}…`);
-  }
-
-  function tryLabel(label) {
-    if (!selectedJar) { toast("Сначала выбери банку."); sfx.bad(); return; }
-    if (label.classList.contains("used")) return;
-    const jarId = selectedJar.dataset.jar;
-    const labelId = label.dataset.label;
-    if (jarId === labelId) {
-      selectedJar.classList.remove("selected");
-      selectedJar.classList.add("matched");
-      selectedJar.querySelector(".seal").textContent = "✓";
-      label.classList.add("used");
-      matched++;
-      setProgress(matched);
-      sfx.good();
-      toast(catReplies[jarId]);
-      selectedJar = null;
-      if (matched === 4) {
-        questTitle.textContent = "Готово";
-        setTimeout(finishTask, 700);
-      }
-    } else {
-      wrong++;
-      sfx.bad();
-      selectedJar.classList.add("shake");
-      setTimeout(() => selectedJar && selectedJar.classList.remove("shake"), 420);
-      toast(wrongLines[wrong % wrongLines.length]);
-      if (wrong === 2) setTimeout(showHint, 900);
+  tools.forEach((btn) => btn.addEventListener("click", () => {
+    setTool(btn.dataset.tool, true);
+    if (selectedJarId) runTest();
+    else {
+      sfx.click();
+      toast("Выбери банку.");
     }
-  }
-
-  function showHint() {
-    const jar = jars.find(j => !j.classList.contains("matched"));
-    if (!jar) return;
-    jar.classList.add("hint");
-    setTimeout(() => jar.classList.remove("hint"), 2200);
-    toast(hintLines[jar.dataset.jar], 3600);
-  }
-
-  jars.forEach(jar => jar.addEventListener("click", () => selectJar(jar)));
-  labels.forEach(label => label.addEventListener("click", () => tryLabel(label)));
-  $("#btnHint").addEventListener("click", () => { if (phase === "task") showHint(); else toast("Подсказка: смотри на форму частиц и поведение в воде."); });
-  $("#btnTaskHint").addEventListener("click", showHint);
+  }));
+  jars.forEach((jar) => jar.addEventListener("click", () => selectJar(jar.dataset.jar)));
+  labels.forEach((label) => label.addEventListener("click", () => applyLabel(label.dataset.label)));
+  $("#btnHint").addEventListener("click", () => {
+    if (phase === "task") showTaskHint();
+    else toast("Подсказка: смотри на форму частиц и поведение в воде.");
+  });
+  $("#btnTaskHint").addEventListener("click", showTaskHint);
+  $("#btnTaskReset").addEventListener("click", () => {
+    resetTask();
+    sfx.click();
+    toast("Задача сброшена.");
+  });
+  btnDone.addEventListener("click", finishTask);
 
   function finishTask() {
     phase = "outro";
@@ -373,5 +524,5 @@
 
   /* ---------- старт ---------- */
   renderLine();
-  setProgress(0);
+  clearTaskView();
 })();
