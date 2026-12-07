@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Академия Тихого Пламени</title>
+<style>
+  :root{
+    --parchment:#f3e3c3;--brass:#c08a3e;--amber:#ffb347;--ink:#1e1a16;
+    --serif:"Palatino Linotype","Book Antiqua",Georgia,serif;
+    --sans:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#04100f;color:var(--parchment);font-family:var(--sans);
+    display:grid;place-items:center;overflow:hidden;
+  }
+  .bg{
+    position:fixed;inset:0;z-index:-2;
+    background:url("prototype/assets/gate-painted.webp") center 40%/cover no-repeat;
+  }
+  .bg::after{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 50% 40%,transparent 25%,rgba(3,12,14,.65) 100%),
+      linear-gradient(180deg,rgba(3,12,14,.35),rgba(3,12,14,.15) 40%,rgba(3,12,14,.7));
+  }
+  .card{
+    width:min(680px,calc(100vw - 32px));
+    padding:clamp(22px,4vw,42px);
+    text-align:center;
+    background:linear-gradient(180deg,rgba(9,28,32,.86),rgba(4,15,18,.9));
+    border:1px solid rgba(192,138,62,.45);
+    border-radius:18px;
+    box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(8px);
+  }
+  .kicker{
+    font-family:var(--serif);font-size:11px;letter-spacing:.26em;
+    text-transform:uppercase;color:var(--amber);opacity:.9;
+  }
+  h1{
+    margin:10px 0 6px;font-family:var(--serif);font-weight:600;
+    font-size:clamp(28px,4.4vw,46px);line-height:1.1;letter-spacing:.06em;
+    color:#f8ecd3;text-shadow:0 4px 24px rgba(0,0,0,.6);
+  }
+  .sub{
+    font-family:var(--serif);font-style:italic;color:var(--brass);
+    letter-spacing:.18em;font-size:clamp(12px,1.4vw,15px);margin:0 0 18px;
+  }
+  p.lead{
+    margin:0 auto 24px;max-width:46ch;line-height:1.55;
+    font-size:clamp(14px,1.5vw,17px);color:#e7d7ba;
+  }
+  .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-block;text-decoration:none;font-weight:600;
+    padding:12px 22px;border-radius:11px;border:1px solid transparent;
+    transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+  }
+  .btn.primary{
+    background:linear-gradient(180deg,#e2b56a,#b9782a);color:#2a1a0a;
+    border-color:#8a5a1e;box-shadow:0 6px 0 #7a4a18,0 12px 24px rgba(0,0,0,.3);
+  }
+  .btn.primary:hover{transform:translateY(-1px)}
+  .btn.primary:active{transform:translateY(3px);box-shadow:0 3px 0 #7a4a18}
+  .btn.ghost{color:#f3e3c3;border-color:rgba(192,138,62,.5);background:rgba(255,255,255,.04)}
+  .btn.ghost:hover{background:rgba(255,179,71,.1)}
+  .note{margin:20px 0 0;font-size:12px;color:#a9c7c2}
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <main class="card">
+    <div class="kicker">Визуальный прототип</div>
+    <h1>АКАДЕМИЯ<br>ТИХОГО ПЛАМЕНИ</h1>
+    <p class="sub">Кодекс Веществ</p>
+    <p class="lead">Образовательная RPG по химии 7 класса: разделяй смеси, собирай формулы,
+      уравнивай реакции и возвращай равновесие. Без насилия, с юмором, 12+.</p>
+    <div class="actions">
+      <a class="btn primary" href="prototype/">Открыть прототип</a>
+      <a class="btn ghost" href="design/README.md">Документация</a>
+    </div>
+    <p class="note">Это концепт-арт и схема, не финальная игра.</p>
+  </main>
+</body>
+</html>
