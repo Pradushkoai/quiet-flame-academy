@@ -3,6 +3,13 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.2.3] — 2026-12-07
+
+### Добавлено
+- Project-local тимлид `.opencode/agents/teamlead.md`: права на `git add/commit/push`,
+  запрет force/reset/amend, проектный промт с дизайном, юмором и заданиями.
+- Раздел Git в `START_TEAMLEAD.md`: коммит и пуш после каждой задачи.
+
 ## [0.2.2] — 2026-12-07
 
 ### Добавлено

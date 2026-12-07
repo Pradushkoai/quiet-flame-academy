@@ -50,6 +50,8 @@ LICENSE-CONTENT.md — права на дизайн и тексты
 
 - Пайплайн: `teamlead` → `programmer` → `teamlead` (ревью) → `tester` → `teamlead`.
 - Стартовый бриф: `START_TEAMLEAD.md`. С него начинается первый спринт.
+- Project-local тимлид: `.opencode/agents/teamlead.md`. Ему разрешены
+  `git add/commit/push` после зелёных проверок; force/reset/amend запрещены.
 - Модели: `opencode-go/*` (MiMo V2.6 Pro / DeepSeek V4.1 Flash / MiMo V2.6 Flash).
   Если `opencode models opencode-go` пуст — сначала `/connect` → OpenCode.
 
