@@ -28,6 +28,7 @@ design/          — 12 документов: мир, геймплей, меха
                    Кодекс, образование, арт, звук, техплан, UX
 prototype/       — визуальный прототип экрана «Ворота» (HTML/SVG/JS)
 REWORK.md        — журнал переделок: что есть и как будет
+START_TEAMLEAD.md — стартовый бриф тимлида для первого спринта
 README.md        — описание проекта
 CHANGELOG.md     — история версий
 CONTRIBUTING.md  — правила работы
@@ -44,6 +45,31 @@ LICENSE-CONTENT.md — права на дизайн и тексты
 - `_local/legacy-webapp/` — старый веб-помощник с уроками (§ 1, § 2, ПР 1).
   Не является частью игры и в репозиторий не входит.
 - `runtime/`, `*.log` — служебные файлы.
+
+## Команда
+
+- Пайплайн: `teamlead` → `programmer` → `teamlead` (ревью) → `tester` → `teamlead`.
+- Стартовый бриф: `START_TEAMLEAD.md`. С него начинается первый спринт.
+- Модели: `opencode-go/*` (MiMo V2.6 Pro / DeepSeek V4.1 Flash / MiMo V2.6 Flash).
+  Если `opencode models opencode-go` пуст — сначала `/connect` → OpenCode.
+
+### Проверка прототипа
+
+```powershell
+cd prototype
+python -m http.server 8140 --bind 127.0.0.1
+```
+
+Открыть <http://127.0.0.1:8140/>. Скриншот — Chrome headless:
+
+```powershell
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu `
+  --hide-scrollbars --window-size=390,844 `
+  --screenshot="prototype\assets\check.png" http://127.0.0.1:8140/
+```
+
+Автотестов пока нет: тестировщик проверяет вручную + headless-скриншот + консоль.
+Первый спринт должен добавить минимальную проверку, если это не раздувает задачу.
 
 ## Правила работы
 
