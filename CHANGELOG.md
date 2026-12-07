@@ -3,6 +3,12 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.2.6] — 2026-12-07
+
+### Удалено
+- Команда `/start-team` — создана без прямого указания пользователя.
+- Ссылки на неё убраны из README, AGENTS и START_TEAMLEAD.
+
 ## [0.2.5] — 2026-12-07
 
 ### Добавлено

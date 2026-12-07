@@ -49,8 +49,7 @@ LICENSE-CONTENT.md — права на дизайн и тексты
 ## Команда
 
 - Пайплайн: `teamlead` → `programmer` → `teamlead` (ревью) → `tester` → `teamlead`.
-- Точка входа: команда `/start-team` (`.opencode/commands/start-team.md`) или
-  `START_TEAMLEAD.md`. С неё начинается первый спринт.
+- Точка входа: `START_TEAMLEAD.md`. С него начинается первый спринт.
 - Тимлид и команда **глобальные** (`~/.config/opencode/agents/`), одинаковые для всех
   проектов. Project-local агентов не создавать; проектные нюансы — в этом файле и
   `START_TEAMLEAD.md`.
