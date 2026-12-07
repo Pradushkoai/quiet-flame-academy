@@ -3,6 +3,15 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.2.7] — 2026-12-07
+
+### Добавлено
+- `PLAN.md` — план полной документации до кода: гейты, рубрика качества,
+  anti-repeat, humor engine, experiment cards, story bible, трассировка.
+- `IMPLEMENTATION_PROMPT.md` — промт исполнителю плана.
+- В план добавлены Stage 1.5 (калибровка юмора) и Stage 3.5 (технический контракт)
+  после аудита первой версии.
+
 ## [0.2.6] — 2026-12-07
 
 ### Удалено
