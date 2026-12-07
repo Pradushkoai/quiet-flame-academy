@@ -3,6 +3,12 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.2.5] — 2026-12-07
+
+### Добавлено
+- Точка входа тимлида: команда `/start-team` (`.opencode/commands/start-team.md`):
+  поднимает teamlead, читает контекст, проходит preflight и начинает спринт 1.
+
 ## [0.2.4] — 2026-12-07
 
 ### Изменено
