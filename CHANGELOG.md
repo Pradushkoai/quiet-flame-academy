@@ -3,6 +3,12 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.7.1] — 2026-12-08
+
+### Исправлено
+- PWA-спека приведена к `display: standalone`, `orientation: any`; игра рассчитана
+  на обе ориентации.
+
 ## [0.7.0] — 2026-12-08
 
 ### Добавлено

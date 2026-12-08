@@ -195,7 +195,7 @@ CLASS: LOBBY → SESSION → NODE → EXPORT
 
 ## 6. PWA и Android
 
-- Manifest, иконки, fullscreen, landscape.
+- Manifest, иконки, `display: standalone`, `orientation: any`.
 - Service worker: оболочка + ассеты акта.
 - Первый запуск онлайн, далее офлайн.
 - Android: Capacitor, статус-бар, back, экспорт файлов.
