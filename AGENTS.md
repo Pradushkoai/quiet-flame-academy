@@ -65,7 +65,11 @@ M2 (движок + P0 из JSON).
 - Глобальному тимлиду разрешены `git add/commit/push` после зелёных проверок;
   force/reset/amend запрещены.
 - Модели: `opencode-go/*` (MiMo V2.6 Pro / DeepSeek V4.1 Flash / MiMo V2.6 Flash).
-  Если `opencode models opencode-go` пуст — сначала `/connect` → OpenCode.
+  Текущая сессия должна работать на `opencode-go/*` — это видно в системной
+  информации сессии; если нет — `/connect` → OpenCode.
+- `opencode models opencode-go` может вернуть `Provider not found`: CLI называет
+  провайдера `opencode`, подписочный runtime — `opencode-go`. Это не блокер, если
+  сессия уже на `opencode-go/*` и `opencode models` возвращает непустой список.
 
 ### Проверка прототипа
 
