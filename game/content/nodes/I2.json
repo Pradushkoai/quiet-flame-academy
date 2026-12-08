@@ -1,0 +1,139 @@
+{
+  "id": "I2",
+  "act": "act1",
+  "title": "Весы атомов",
+  "section": "§4",
+  "pages": [34, 38],
+  "type": "lesson",
+  "duration_min": 8,
+  "scene": "hall_scales",
+  "dialogue": "I2",
+  "tasks": ["I2-T1", "I2-T2", "I2-T3"],
+  "mechanics": ["M6"],
+  "codex": ["Ar", "atom"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["§4", "Ar"],
+  "next": "I3",
+  "ac": [
+    "I2-T1: атомы упорядочены по Ar: H(1), C(12), N(14), O(16), Al(27), Fe(56).",
+    "I2-T2: пары сравнены: H<C, N<O, Al<Fe; эталон — углерод C.",
+    "I2-T3: объяснено, почему Ar безразмерна: сравнение с 1/12 массы атома углерода.",
+    "Ошибка объясняется и не блокирует."
+  ],
+  "sceneData": {
+    "id": "hall_scales",
+    "title": "Зал весов",
+    "goal": "Осмотри весы, эталон углерода и атомы с багажом.",
+    "hotspots": [
+      {
+        "id": "scales",
+        "label": "Весы",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Массы атомов ничтожно малы. Поэтому мы сравниваем их с эталоном.",
+        "rect": {"x": 6, "y": 8, "w": 32, "h": 27}
+      },
+      {
+        "id": "standard",
+        "label": "Эталон C = 12",
+        "required": true,
+        "speaker": "paragraph",
+        "speakerName": "Параграф",
+        "text": "Эталон — атом углерода. Его масса принята за 12.",
+        "rect": {"x": 42, "y": 8, "w": 28, "h": 27}
+      },
+      {
+        "id": "luggage",
+        "label": "Атомы с багажом",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "У каждого атома багаж. Чем тяжелее — тем больше Ar.",
+        "rect": {"x": 6, "y": 44, "w": 32, "h": 30}
+      },
+      {
+        "id": "cat",
+        "label": "Кот",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Кота не взвешивать. Кот — эталон.",
+        "rect": {"x": 42, "y": 44, "w": 28, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "I2-T1": {
+      "id": "I2-T1",
+      "mechanic": "M6",
+      "mode": "order",
+      "prompt": "Расставь атомы по возрастанию Ar",
+      "atoms": [
+        {"id": "H", "symbol": "H", "name": "водород", "ar": 1},
+        {"id": "C", "symbol": "C", "name": "углерод", "ar": 12},
+        {"id": "N", "symbol": "N", "name": "азот", "ar": 14},
+        {"id": "O", "symbol": "O", "name": "кислород", "ar": 16},
+        {"id": "Al", "symbol": "Al", "name": "алюминий", "ar": 27},
+        {"id": "Fe", "symbol": "Fe", "name": "железо", "ar": 56}
+      ],
+      "answer": ["H", "C", "N", "O", "Al", "Fe"],
+      "hints": {
+        "nudge": "Начни с атома, у которого Ar = 1.",
+        "rule": "Чем больше Ar, тем тяжелее атом относительно 1/12 углерода.",
+        "solution": "H (1) < C (12) < N (14) < O (16) < Al (27) < Fe (56)."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Шесть атомов с Ar и цепочка порядка", "keyboard": true}
+    },
+    "I2-T2": {
+      "id": "I2-T2",
+      "mechanic": "M6",
+      "mode": "compare",
+      "prompt": "Сравни пары атомов по Ar",
+      "atoms": [
+        {"id": "H", "symbol": "H", "name": "водород", "ar": 1},
+        {"id": "C", "symbol": "C", "name": "углерод", "ar": 12},
+        {"id": "N", "symbol": "N", "name": "азот", "ar": 14},
+        {"id": "O", "symbol": "O", "name": "кислород", "ar": 16},
+        {"id": "Al", "symbol": "Al", "name": "алюминий", "ar": 27},
+        {"id": "Fe", "symbol": "Fe", "name": "железо", "ar": 56}
+      ],
+      "pairs": [
+        {"id": "hc", "left": "H", "right": "C", "answer": "lt", "why": "H (1) легче C (12)."},
+        {"id": "no", "left": "N", "right": "O", "answer": "lt", "why": "N (14) легче O (16)."},
+        {"id": "alfe", "left": "Al", "right": "Fe", "answer": "lt", "why": "Al (27) легче Fe (56)."}
+      ],
+      "hints": {
+        "nudge": "Сравни числа Ar: меньше — легче.",
+        "rule": "Эталон — углерод C = 12; остальные Ar сравнивают с ним.",
+        "solution": "H < C, N < O, Al < Fe. Эталон — C."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Три пары атомов и выбор «меньше/больше»", "keyboard": true}
+    },
+    "I2-T3": {
+      "id": "I2-T3",
+      "mechanic": "M6",
+      "mode": "explain",
+      "prompt": "Почему Ar безразмерна?",
+      "options": [
+        {"id": "a", "text": "Ar показывает, во сколько раз масса атома больше 1/12 массы атома углерода", "correct": true, "why": "Верно: Ar — отношение масс, поэтому у неё нет единиц измерения."},
+        {"id": "b", "text": "Ar — масса атома в граммах", "correct": false, "why": "Нет: массы атомов ничтожно малы, их сравнивают с эталоном."},
+        {"id": "c", "text": "Ar зависит только от размера атома", "correct": false, "why": "Нет: Ar сравнивает массы, а не размеры."},
+        {"id": "d", "text": "Ar — число атомов в молекуле", "correct": false, "why": "Нет: число атомов показывает индекс в формуле."}
+      ],
+      "hints": {
+        "nudge": "Что такое 1/12 массы атома углерода?",
+        "rule": "Ar — отношение массы атома к 1/12 массы атома углерода.",
+        "solution": "Ar безразмерна: это отношение масс, эталон — 1/12 массы атома углерода."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Вопрос о безразмерности Ar", "keyboard": true}
+    }
+  }
+}

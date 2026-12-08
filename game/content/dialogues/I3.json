@@ -1,0 +1,26 @@
+{
+  "id": "I3",
+  "node": "I3",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "happy", "text": "Смотри, я собрала воду!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это не вода. Это вода, которая объелась."},
+    {"speaker": "rita", "portrait": "happy", "text": "Зато красиво!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Красиво — не аргумент в химии. Обычно."},
+    {"speaker": "master", "portrait": "neutral", "text": "Молекула — группа атомов. Группа атомов, которая считает себя молекулой, — это уже психология."},
+    {"speaker": "cat", "portrait": "curious", "text": "А группа атомов, которая считает себя водой, — это Рита."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Собрать четыре молекулы?"},
+    {"speaker": "master", "portrait": "neutral", "text": "И классифицировать. Простые и сложные. По составу, не по внешности."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Как с людьми. Почти."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если атом лишний?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он не прикрепится. У него нет крючка."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если есть?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда это уже другая молекула. И другая проблема."}
+  ],
+  "choices": []
+}

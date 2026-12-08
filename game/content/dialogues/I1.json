@@ -1,0 +1,25 @@
+{
+  "id": "I1",
+  "node": "I1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Кхм. Согласно описи, здесь стоят статуи. Согласно факту — пустые постаменты. Опись устарела вчера."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кто-то снял все символы. И, судя по следам, это была таблица."},
+    {"speaker": "rita", "portrait": "curious", "text": "Таблица не может ходить!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты давно не была в Зале элементов."},
+    {"speaker": "master", "portrait": "neutral", "text": "Спокойно. Символы — обозначения. Обозначения можно вернуть. Если помнить, что они обозначают. Я, например, помню... что-то."},
+    {"speaker": "cat", "portrait": "curious", "text": "Это уже прогресс."},
+    {"speaker": "hero", "portrait": "neutral", "text": "С чего начать?"},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "С описи. Восемь элементов. Восемь клеток. Одна метка."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И один кот, который не будет это делать за тебя."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я помогу!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Вот теперь я волнуюсь."}
+  ],
+  "choices": []
+}

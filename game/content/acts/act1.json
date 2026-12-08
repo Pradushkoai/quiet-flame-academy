@@ -1,0 +1,10 @@
+{
+  "id": "act1",
+  "title": "Акт I. Зал элементов",
+  "region": "hall",
+  "rank": "apprentice",
+  "nodes": ["I1", "I2", "I3", "I4", "I5", "I6", "I7"],
+  "palette": "hall",
+  "music": "hall_theme",
+  "description": "Зал элементов: пропавшие символы, весы атомов и Пустотный элементаль."
+}

@@ -1,0 +1,133 @@
+{
+  "id": "I5",
+  "act": "act1",
+  "title": "Вес руны",
+  "section": "§8",
+  "pages": [50, 51],
+  "type": "lesson",
+  "duration_min": 8,
+  "scene": "hall_mini_scales",
+  "dialogue": "I5",
+  "tasks": ["I5-T1", "I5-T2", "I5-T3"],
+  "mechanics": ["M7"],
+  "codex": ["Mr"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["§8", "Mr"],
+  "next": "I6",
+  "ac": [
+    "I5-T1: Mr посчитаны: H₂O = 18, CO₂ = 44, CH₄ = 16, O₂ = 32, H₂SO₄ = 98.",
+    "I5-T2: формулы упорядочены по убыванию Mr: H₂SO₄ > CO₂ > O₂ > H₂O > CH₄.",
+    "I5-T3: объяснено, что Mr — сумма Ar всех атомов.",
+    "Ошибка показывает пропущенный атом и не блокирует."
+  ],
+  "sceneData": {
+    "id": "hall_mini_scales",
+    "title": "Малые весы",
+    "goal": "Осмотри весы, формулы и таблицу Ar.",
+    "hotspots": [
+      {
+        "id": "scales",
+        "label": "Малые весы",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Относительная молекулярная масса — это сумма... сумма...",
+        "rect": {"x": 6, "y": 8, "w": 32, "h": 27}
+      },
+      {
+        "id": "formulas",
+        "label": "Карточки формул",
+        "required": true,
+        "speaker": "paragraph",
+        "speakerName": "Параграф",
+        "text": "Mr — сумма относительных атомных масс всех атомов в молекуле.",
+        "rect": {"x": 42, "y": 8, "w": 28, "h": 27}
+      },
+      {
+        "id": "ar_table",
+        "label": "Таблица Ar",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "А можно я посчитаю?",
+        "rect": {"x": 6, "y": 44, "w": 32, "h": 30}
+      },
+      {
+        "id": "cat",
+        "label": "Кот у весов",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Можно. Только не взвешивай кота.",
+        "rect": {"x": 42, "y": 44, "w": 28, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "I5-T1": {
+      "id": "I5-T1",
+      "mechanic": "M7",
+      "mode": "compute",
+      "prompt": "Посчитай Mr для пяти формул",
+      "ar": {"H": 1, "C": 12, "N": 14, "O": 16, "Al": 27, "Fe": 56, "S": 32},
+      "formulas": [
+        {"id": "h2o", "formula": "H2O", "name": "вода", "expected": 18, "why": "2·1 + 16 = 18."},
+        {"id": "co2", "formula": "CO2", "name": "углекислый газ", "expected": 44, "why": "12 + 2·16 = 44."},
+        {"id": "ch4", "formula": "CH4", "name": "метан", "expected": 16, "why": "12 + 4·1 = 16."},
+        {"id": "o2", "formula": "O2", "name": "кислород", "expected": 32, "why": "2·16 = 32."},
+        {"id": "h2so4", "formula": "H2SO4", "name": "серная кислота", "expected": 98, "why": "2·1 + 32 + 4·16 = 98."}
+      ],
+      "hints": {
+        "nudge": "Умножь Ar каждого атома на его индекс и сложи.",
+        "rule": "Mr = сумма Ar всех атомов молекулы; у Mr нет единиц.",
+        "solution": "H₂O = 18, CO₂ = 44, CH₄ = 16, O₂ = 32, H₂SO₄ = 98."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Пять формул, таблица Ar и поля для Mr", "keyboard": true}
+    },
+    "I5-T2": {
+      "id": "I5-T2",
+      "mechanic": "M7",
+      "mode": "order",
+      "prompt": "Расставь формулы по убыванию Mr",
+      "items": [
+        {"id": "H2SO4", "formula": "H2SO4", "mr": 98},
+        {"id": "CO2", "formula": "CO2", "mr": 44},
+        {"id": "O2", "formula": "O2", "mr": 32},
+        {"id": "H2O", "formula": "H2O", "mr": 18},
+        {"id": "CH4", "formula": "CH4", "mr": 16}
+      ],
+      "answer": ["H2SO4", "CO2", "O2", "H2O", "CH4"],
+      "hints": {
+        "nudge": "Самая тяжёлая формула — с серой и четырьмя кислородами.",
+        "rule": "Сравнивай Mr: чем больше сумма Ar, тем тяжелее молекула.",
+        "solution": "H₂SO₄ (98) > CO₂ (44) > O₂ (32) > H₂O (18) > CH₄ (16)."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Пять формул с Mr и цепочка по убыванию", "keyboard": true}
+    },
+    "I5-T3": {
+      "id": "I5-T3",
+      "mechanic": "M7",
+      "mode": "explain",
+      "prompt": "Почему Mr — это сумма?",
+      "options": [
+        {"id": "a", "text": "Mr — сумма относительных атомных масс всех атомов в молекуле", "correct": true, "why": "Верно: каждый атом вносит свою Ar, умноженную на индекс."},
+        {"id": "b", "text": "Mr — масса молекулы в граммах", "correct": false, "why": "Нет: Mr относительна и безразмерна, как и Ar."},
+        {"id": "c", "text": "Mr — число атомов в молекуле", "correct": false, "why": "Нет: число атомов задают индексы, а Mr — масса."},
+        {"id": "d", "text": "Mr зависит только от самого тяжёлого атома", "correct": false, "why": "Нет: учитываются все атомы, а не только самый тяжёлый."}
+      ],
+      "hints": {
+        "nudge": "Каждый атом вносит свою Ar. Что с ними делать?",
+        "rule": "Mr — сумма Ar всех атомов с учётом индексов.",
+        "solution": "Mr — сумма относительных атомных масс всех атомов молекулы."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Вопрос о смысле Mr", "keyboard": true}
+    }
+  }
+}

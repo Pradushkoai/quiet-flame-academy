@@ -69,10 +69,10 @@ review-проход: сначала реализация, потом прове�
 |---|---|---|---|
 | M0 | done | документация | `design/full-spec/` |
 | M1 | done | арт-прототип «Ворота» | `prototype/` |
-| **M2** | **следующий** | движок + P0 из JSON | `design/full-spec/15-implementation-backlog.md`, `design/full-spec/09-tech-qa-production.md`, P0 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
-| M3 | pending | Пролог целиком | P0–P4 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
-| M4 | pending | Акт I | I1–I7 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
-| M5 | pending | PWA/мобильный | `design/full-spec/09-tech-qa-production.md` (§6), `design/11-ux-wireframes.md` |
+| M2 | done | движок + P0 из JSON | `design/full-spec/15-implementation-backlog.md`, `design/full-spec/09-tech-qa-production.md`, P0 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
+| M3 | done | Пролог целиком | P0–P4 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
+| M4 | done | Акт I | I1–I7 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
+| **M5** | **следующий** | PWA/мобильный | `design/full-spec/09-tech-qa-production.md` (§6), `design/11-ux-wireframes.md` |
 | M6 | pending | Акты II–V + финал | 23 узла: `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/11-dialogues-acts-2-5.md`, `design/full-spec/07-bosses.md` |
 | M7 | pending | полировка/QA | `design/full-spec/13-balance-qa.md`, `design/full-spec/08-art-audio-assets.md`, `design/full-spec/09-tech-qa-production.md` |
 | M8 | pending | Android | `design/full-spec/09-tech-qa-production.md` (§6), `design/10-tech-and-production.md` |
@@ -223,11 +223,11 @@ Frontmatter:
 
 ```yaml
 ---
-current_stage: M2
+current_stage: <stage>
 status: not_started
 last_commit: "<hash>"
 last_update: "YYYY-MM-DD"
-next_action: "M2: ..."
+next_action: "<stage>: ..."
 blockers: []
 ---
 ```

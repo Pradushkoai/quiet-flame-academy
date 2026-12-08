@@ -1,12 +1,14 @@
-// Точка входа: состояние, карта Пролога, сцены, диалоги, задачи и босс.
-// P0 использует расследование (M9 + M1); P1–P3 — уроки; P4 — босс.
+// Точка входа: состояние, карта актов, сцены, диалоги, задачи, партия и боссы.
+// Пролог P0–P4 и Акт I I1–I7 загружаются из content/acts/index.json.
+// P0 — расследование (M9 + M1), P1–P3 и I1–I6 — уроки, P4 — босс «пена», I7 — босс «пустота».
 
 import {
+  loadActIndex,
   loadAct,
   loadNodes,
   loadDialogues,
   loadCodex,
-  validateContent
+  validateActs
 } from "./engine/content.js";
 import { createScene } from "./engine/scene.js";
 import { createDialogue } from "./engine/dialogue.js";
@@ -14,15 +16,23 @@ import { createSave, SAVE_VERSION } from "./engine/save.js";
 import { createSignsTask } from "./engine/tasks/m9-signs.js";
 import { createLabelsTask, renderReport } from "./engine/tasks/m1-sort.js";
 import { createClassifyTask } from "./engine/tasks/m1-classify.js";
+import { createMatchTask } from "./engine/tasks/m1-match.js";
 import { createComposeTask } from "./engine/tasks/m0-compose.js";
+import { createSpotTask } from "./engine/tasks/m0-spot.js";
 import { createQuizTask } from "./engine/tasks/quiz.js";
 import { createLensTask } from "./engine/tasks/m2-lens.js";
 import { createMassTask } from "./engine/tasks/m3-mass.js";
 import { createPipelineTask } from "./engine/tasks/m4-pipeline.js";
+import { createFormulaTask } from "./engine/tasks/m5-formula.js";
+import { createAtomsTask } from "./engine/tasks/m6-atoms.js";
+import { createMrTask } from "./engine/tasks/m7-mr.js";
+import { createValencyTask } from "./engine/tasks/m8-valency.js";
 import { createBoss } from "./engine/boss.js";
+import { createVoidBoss } from "./engine/boss-void.js";
 import { renderMap, renderHub } from "./engine/map.js";
+import { renderPartyBar } from "./engine/party.js";
 import { renderCodex } from "./engine/codex.js";
-import { starsFor, clamp } from "./engine/rules.js";
+import { starsFor, clamp, phasePlayer, nextActive } from "./engine/rules.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -40,12 +50,26 @@ const SCREEN_NAMES = [
   "result",
   "codex"
 ];
+const SCENE_ICONS = {
+  P1: "🏫",
+  P2: "🍲",
+  P3: "⚗",
+  P4: "🍽",
+  I1: "🏛",
+  I2: "⚖",
+  I3: "🧩",
+  I4: "🔒",
+  I5: "⚗",
+  I6: "🧲",
+  I7: "🌀"
+};
 
 const ui = { selectedJar: null, selectedTool: null };
 const save = createSave({ key: STORAGE_KEY, version: SAVE_VERSION });
 const state = normalizeState(save.load());
 
-let act = null;
+let actIndex = null;
+let acts = [];
 let nodes = [];
 let nodeById = new Map();
 let dialogues = new Map();
@@ -78,6 +102,16 @@ function emptyNodeProgress() {
     errors: 0,
     tests: {},
     labels: {}
+  };
+}
+
+function emptyPlayer(index) {
+  return {
+    id: `p${index + 1}`,
+    name: index === 0 ? "Стажёр" : `Игрок ${index + 1}`,
+    style: "alchemist",
+    color: ["amber", "teal", "copper", "violet"][index % 4],
+    stars: 0
   };
 }
 
@@ -119,6 +153,24 @@ function normalizeNodeProgress(raw) {
   return progress;
 }
 
+function normalizeParty(rawParty) {
+  const list = Array.isArray(rawParty) ? rawParty : [];
+  const party = [];
+  for (const [index, member] of list.entries()) {
+    if (!member || typeof member.name !== "string") continue;
+    const base = emptyPlayer(index);
+    party.push({
+      id: typeof member.id === "string" && member.id ? member.id : base.id,
+      name: member.name,
+      style: typeof member.style === "string" && member.style ? member.style : base.style,
+      color: typeof member.color === "string" && member.color ? member.color : base.color,
+      stars: Math.max(0, Number(member.stars) || 0)
+    });
+    if (party.length >= 6) break;
+  }
+  return party;
+}
+
 function normalizeState(raw) {
   const base = emptyState();
   if (!raw || typeof raw !== "object") return base;
@@ -130,16 +182,21 @@ function normalizeState(raw) {
     normalized.progress[id] = normalizeNodeProgress(value);
   }
 
-  normalized.party = Array.isArray(raw.party)
-    ? raw.party.filter((member) => member && typeof member.name === "string")
-    : [];
-  normalized.partySize = clamp(Number(normalized.partySize) || 1, 1, 6);
+  normalized.party = normalizeParty(raw.party);
+  const rawSize = clamp(Number(raw.partySize) || 1, 1, 6);
+  normalized.partySize = normalized.party.length ? normalized.party.length : rawSize;
   normalized.activePlayer = clamp(
     Number(normalized.activePlayer) || 0,
     0,
     Math.max(normalized.party.length - 1, 0)
   );
-  normalized.tokens = Array.isArray(normalized.tokens) ? normalized.tokens : [];
+
+  const rawTokens = Array.isArray(raw.tokens) ? raw.tokens : [];
+  normalized.tokens = Array.from({ length: normalized.party.length }, (_, index) => {
+    const value = Number(rawTokens[index]);
+    return Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 1;
+  });
+
   normalized.codex = Array.isArray(raw.codex)
     ? raw.codex.filter((id) => typeof id === "string")
     : [];
@@ -165,6 +222,14 @@ function p0Node() {
   return nodeById.get("P0") || null;
 }
 
+function currentAct() {
+  if (currentNode) {
+    const found = acts.find((entry) => entry.act.id === currentNode.act);
+    if (found) return found;
+  }
+  return acts[0] || null;
+}
+
 /* ---------- сервисные ---------- */
 
 function persist() {
@@ -174,6 +239,7 @@ function persist() {
     notify("Прогресс не сохраняется: localStorage недоступен. Игра продолжится без сейва.");
   }
   renderHud();
+  renderParty();
 }
 
 function notify(message) {
@@ -189,10 +255,21 @@ function renderHud() {
   const sparks = $("#sparkCount");
   if (sparks) sparks.textContent = `искры: ${state.sparks}`;
   const music = $("#musicTag");
-  if (music && act) {
-    music.textContent = `♪ ${act.music}`;
-    music.title = `Музыка: ${act.music} (плейсхолдер)`;
+  const entry = currentAct();
+  if (music && entry) {
+    music.textContent = `♪ ${entry.act.music}`;
+    music.title = `Музыка: ${entry.act.music} (плейсхолдер)`;
   }
+}
+
+function renderParty() {
+  renderPartyBar({
+    root: $("#partyBar"),
+    party: state.party,
+    activeIndex: state.activePlayer,
+    tokens: state.tokens,
+    onHelp: useHelpToken
+  });
 }
 
 function starsText(stars) {
@@ -204,6 +281,42 @@ function articleTerm(id) {
   if (!codexData) return "";
   const article = codexData.articles.find((item) => item.id === id);
   return article ? article.term : "";
+}
+
+function activeMember() {
+  return state.party[state.activePlayer] || state.party[0] || { name: "Стажёр" };
+}
+
+function hintForCurrent() {
+  if (boss && currentNode && currentNode.type === "boss") {
+    const data = currentNode.bossData || {};
+    if (data.comic && data.comic.hint) return data.comic.hint;
+  }
+  if (Array.isArray(taskModules) && taskModules.length) {
+    const entry = taskModules.find((item) => !item.module.isSolved());
+    const task = (entry && currentNode && currentNode.taskData[entry.taskId]) || {};
+    const hints = task.hints || {};
+    const hint = hints.nudge || hints.rule || hints.solution;
+    if (hint) return hint;
+  }
+  return (currentNode && currentNode.sceneData && currentNode.sceneData.goal) || "Перечитай правило задачи.";
+}
+
+function useHelpToken(index) {
+  const member = state.party[index];
+  if (!member) return;
+  if (index === state.activePlayer) {
+    notify("Жетон тратит другой игрок: сейчас твой ход.");
+    return;
+  }
+  const left = Number(state.tokens[index]) || 0;
+  if (left <= 0) {
+    notify(`${member.name}: жетоны помощи на этот узел закончились.`);
+    return;
+  }
+  state.tokens[index] = left - 1;
+  notify(`Подсказка от ${member.name}: ${hintForCurrent()}`);
+  persist();
 }
 
 /* ---------- экраны ---------- */
@@ -222,18 +335,23 @@ function showTitle() {
   showScreen("title");
 }
 
+function allNodes() {
+  return acts.flatMap((entry) => entry.nodes);
+}
+
 function showMap() {
   renderMap({
     root: $("#mapBody"),
-    act,
-    nodes,
+    acts,
     progress: state.progress,
-    onOpen: enterNode
+    onOpen: enterNode,
+    upcoming: (actIndex && actIndex.upcoming) || []
   });
   const stats = $("#mapStats");
   if (stats) {
-    const done = nodes.filter((node) => state.progress[node.id] && state.progress[node.id].completed).length;
-    stats.textContent = `искры: ${state.sparks} · узлов: ${done} / ${nodes.length} · статей Кодекса: ${state.codex.length} · ранг: ${state.rank}`;
+    const list = allNodes();
+    const done = list.filter((node) => state.progress[node.id] && state.progress[node.id].completed).length;
+    stats.textContent = `искры: ${state.sparks} · узлов: ${done} / ${list.length} · статей Кодекса: ${state.codex.length} · ранг: ${state.rank}`;
   }
   showScreen("map");
 }
@@ -248,6 +366,11 @@ function showHub() {
     onReset: resetAll,
     onInventory: () => {
       if (hubApi) hubApi.showInventory();
+    },
+    onActivate: (index) => {
+      state.activePlayer = clamp(index, 0, Math.max(state.party.length - 1, 0));
+      persist();
+      showHub();
     }
   });
   showScreen("hub");
@@ -285,8 +408,13 @@ function allRequiredFound() {
 }
 
 function enterNode(node) {
+  const switched = !currentNode || currentNode.id !== node.id;
   currentNode = node;
   nodeProgress = ensureNode(node.id);
+  if (switched) {
+    state.activePlayer = 0;
+    state.tokens = Array.from({ length: state.party.length || 1 }, () => 1);
+  }
   buildNodeUi(node);
   persist();
 
@@ -343,6 +471,8 @@ function buildNodeUi(node) {
 
   $("#taskBody").replaceChildren();
   $("#bossBody").replaceChildren();
+  boss = null;
+  taskModules = [];
 
   if (node.id === "P0") initP0Tasks();
   else if (node.type === "boss") initBoss(node);
@@ -366,8 +496,7 @@ function updateSceneArt() {
   if (art) art.hidden = !isP0;
   if (placeholder) placeholder.hidden = isP0;
   if (isP0) return;
-  const icons = { P1: "🏫", P2: "🍲", P3: "⚗", P4: "🍽" };
-  $("#scenePlaceholderIcon").textContent = icons[currentNode.id] || "⚗";
+  $("#scenePlaceholderIcon").textContent = SCENE_ICONS[currentNode.id] || "⚗";
   $("#scenePlaceholderTitle").textContent = currentNode.sceneData.title;
 }
 
@@ -472,6 +601,7 @@ function updateP0Progress() {
 function handleP0Change(change) {
   if (change && change.type === "label" && change.correct === false) {
     nodeProgress.errors += 1;
+    passTurn();
   }
   const total = taskT2().jars.length;
   if (signs) signs.refresh();
@@ -560,7 +690,7 @@ function completeP0() {
   completeNode();
 }
 
-/* ---------- P1–P3: уроки ---------- */
+/* ---------- P1–P3, I1–I6: уроки ---------- */
 
 function initGenericTasks(node) {
   const body = $("#taskBody");
@@ -594,17 +724,25 @@ function createTaskModule(task, taskState, root) {
 
   switch (task.mechanic) {
     case "M1":
-      return createClassifyTask(common);
+      return task.mode === "match" ? createMatchTask(common) : createClassifyTask(common);
     case "M0":
-      return createComposeTask(common);
-    case "quiz":
-      return createQuizTask(common);
+      return task.mode === "spot" ? createSpotTask(common) : createComposeTask(common);
     case "M2":
       return createLensTask(common);
     case "M3":
       return createMassTask(common);
     case "M4":
       return createPipelineTask(common);
+    case "M5":
+      return createFormulaTask(common);
+    case "M6":
+      return createAtomsTask(common);
+    case "M7":
+      return createMrTask(common);
+    case "M8":
+      return createValencyTask(common);
+    case "quiz":
+      return createQuizTask(common);
     default:
       throw new Error(`неизвестная механика задачи ${task.id}: ${task.mechanic}`);
   }
@@ -637,17 +775,31 @@ function checkLessonComplete() {
   if (taskModules.every((entry) => entry.module.isSolved())) completeNode();
 }
 
-function handleError(message) {
+function passTurn() {
+  if (state.party.length < 2) return null;
+  state.activePlayer = nextActive(state.activePlayer, state.party.length);
+  renderParty();
+  return activeMember().name;
+}
+
+function handleError(message, options = {}) {
   if (!nodeProgress) return;
   nodeProgress.errors += 1;
-  notify(message);
+
+  let text = message;
+  let passed = null;
+  if (options.passTurn !== false) passed = passTurn();
+  if (!options.quiet) {
+    if (passed) text = `${message} Ход переходит к ${passed}.`;
+    notify(text);
+  }
   persist();
 }
 
-/* ---------- P4: босс ---------- */
+/* ---------- боссы ---------- */
 
 function initBoss(node) {
-  boss = createBoss({
+  const common = {
     root: $("#bossBody"),
     data: node.bossData,
     state: ensureTaskState(nodeProgress, "boss"),
@@ -655,10 +807,32 @@ function initBoss(node) {
     onChange: () => persist(),
     onError: handleError,
     onVictory: () => completeNode()
-  });
+  };
+
+  if (node.bossData && node.bossData.kind === "void") {
+    boss = createVoidBoss({
+      ...common,
+      onPhase: handleBossPhase
+    });
+  } else {
+    boss = createBoss(common);
+  }
+}
+
+function handleBossPhase(phaseIndex) {
+  if (state.party.length < 2) return;
+  state.activePlayer = phasePlayer(phaseIndex, state.party.length);
+  renderParty();
 }
 
 function showBoss() {
+  const node = currentNode;
+  const eyebrow = $("#bossEyebrow");
+  if (eyebrow) {
+    eyebrow.textContent = `${node.id} · босс · ${(node.mechanics || []).join(" + ")}`;
+  }
+  const heading = $("#bossHeading");
+  if (heading) heading.textContent = (node.bossData && node.bossData.title) || node.title;
   if (boss) boss.refresh();
   showScreen("boss");
 }
@@ -686,6 +860,9 @@ function completeNode() {
   }
   if (rewards.rank) state.rank = rewards.rank;
 
+  const member = state.party[state.activePlayer];
+  if (member) member.stars = (Number(member.stars) || 0) + stars;
+
   persist();
   showNodeResult();
 }
@@ -694,13 +871,15 @@ function showNodeResult() {
   if (!currentNode || !nodeProgress) return;
   const node = currentNode;
   const isBoss = node.type === "boss";
-  const hero = state.party[0] || { name: "Стажёр" };
+  const hero = activeMember();
   const rewards = node.rewards || {};
+  const victory =
+    isBoss && node.bossData && typeof node.bossData.victory === "string" ? node.bossData.victory : "";
 
   $("#resultEyebrow").textContent = `${node.id} · ${isBoss ? "победа" : "пройдено"}`;
-  $("#resultHeading").textContent = isBoss ? "Обед спасён" : "Узел пройден";
+  $("#resultHeading").textContent = isBoss ? "Победа" : "Узел пройден";
   $("#resultText").textContent = isBoss
-    ? `Пена оседает. ${hero.name}, обед спасён, страница Кодекса получена.`
+    ? victory || `${hero.name}, «${node.title}» повержен.`
     : `${hero.name}, узел «${node.title}» пройден.`;
   $("#resultStars").textContent = starsText(nodeProgress.stars);
 
@@ -713,6 +892,7 @@ function showNodeResult() {
     ["Ранг", state.rank]
   ];
   if (rewards.item) stats.push(["Предмет", rewards.item]);
+  if (!node.next) stats.push(["Дальше", "Акт II — анонс откроется на карте"]);
 
   $("#resultStats").replaceChildren(
     ...stats.map(([label, value]) => {
@@ -729,70 +909,143 @@ function showNodeResult() {
   showScreen("result");
 }
 
-/* ---------- стартовый экран ---------- */
+/* ---------- стартовый экран: партия 1–6 ---------- */
+
+function partyDefaults(t1) {
+  const styles = Array.isArray(t1.styles) ? t1.styles : [];
+  const colors = Array.isArray(t1.colors) ? t1.colors : [];
+  return Array.from({ length: 6 }, (_, index) => {
+    const member = state.party[index];
+    return {
+      name: member
+        ? member.name
+        : index === 0
+          ? t1.defaultName || "Стажёр"
+          : `Игрок ${index + 1}`,
+      style: member ? member.style : (styles[index % Math.max(styles.length, 1)] || {}).id || "alchemist",
+      color: member ? member.color : (colors[index % Math.max(colors.length, 1)] || {}).id || "amber"
+    };
+  });
+}
+
+function collectPartyFields() {
+  const root = $("#partyFields");
+  if (!root) return [];
+  const stored = [];
+  for (const row of root.querySelectorAll("[data-player]")) {
+    const index = Number(row.dataset.player);
+    stored[index] = {
+      name: row.querySelector(".player-name").value,
+      style: row.querySelector(".player-style").value,
+      color: row.querySelector(".player-color").value
+    };
+  }
+  return stored;
+}
+
+function buildSelect(options, value, className, name) {
+  const select = document.createElement("select");
+  select.className = className;
+  select.name = name;
+  for (const option of options) {
+    const item = document.createElement("option");
+    item.value = option.id;
+    item.textContent = option.name;
+    item.selected = option.id === value;
+    select.append(item);
+  }
+  return select;
+}
+
+function renderPartyFields() {
+  const node = p0Node();
+  const root = $("#partyFields");
+  const players = $("#players");
+  if (!node || !root || !players) return;
+
+  const t1 = node.taskData["P0-T1"];
+  const count = clamp(Number(players.value) || state.partySize || 1, 1, 6);
+  const defaults = partyDefaults(t1);
+  const previous = collectPartyFields();
+  const rows = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const values = previous[index] || defaults[index];
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "player-row";
+    fieldset.dataset.player = String(index);
+    const legend = document.createElement("legend");
+    legend.textContent = `Игрок ${index + 1}`;
+    fieldset.append(legend);
+
+    const nameLabel = document.createElement("label");
+    nameLabel.className = "field";
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = "Имя";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.maxLength = 20;
+    nameInput.required = true;
+    nameInput.className = "player-name";
+    nameInput.name = `player${index + 1}.name`;
+    nameInput.value = values.name;
+    if (index === 0) nameInput.id = "heroName";
+    nameLabel.append(nameSpan, nameInput);
+
+    const styleLabel = document.createElement("label");
+    styleLabel.className = "field";
+    const styleSpan = document.createElement("span");
+    styleSpan.textContent = "Стиль";
+    const styleSelect = buildSelect(
+      t1.styles || [],
+      values.style,
+      "player-style",
+      `player${index + 1}.style`
+    );
+    styleLabel.append(styleSpan, styleSelect);
+
+    const colorLabel = document.createElement("label");
+    colorLabel.className = "field";
+    const colorSpan = document.createElement("span");
+    colorSpan.textContent = "Цвет";
+    const colorSelect = buildSelect(
+      t1.colors || [],
+      values.color,
+      "player-color",
+      `player${index + 1}.color`
+    );
+    colorLabel.append(colorSpan, colorSelect);
+
+    fieldset.append(nameLabel, styleLabel, colorLabel);
+    rows.push(fieldset);
+  }
+
+  root.replaceChildren(...rows);
+}
 
 function buildPartyForm() {
   const node = p0Node();
   if (!node) return;
   const t1 = node.taskData["P0-T1"];
-  const hero = state.party[0] || null;
-
-  const nameInput = $("#heroName");
-  if (nameInput) nameInput.value = hero ? hero.name : t1.defaultName || nameInput.value;
-
-  const styleRoot = $("#styleOptions");
-  if (styleRoot) {
-    styleRoot.replaceChildren(
-      ...(t1.styles || []).map((style, index) => {
-        const label = document.createElement("label");
-        label.className = "chip-option";
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = "style";
-        input.value = style.id;
-        input.checked = hero ? hero.style === style.id : index === 0;
-        const span = document.createElement("span");
-        span.textContent = style.name;
-        label.append(input, span);
-        return label;
-      })
-    );
-  }
-
-  const colorRoot = $("#colorOptions");
-  if (colorRoot) {
-    colorRoot.replaceChildren(
-      ...(t1.colors || []).map((color, index) => {
-        const label = document.createElement("label");
-        label.className = "swatch-option";
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = "color";
-        input.value = color.id;
-        input.checked = hero ? hero.color === color.id : index === 0;
-        const span = document.createElement("span");
-        span.className = `swatch swatch--${color.id}`;
-        span.textContent = color.name;
-        label.append(input, span);
-        return label;
-      })
-    );
-  }
 
   const players = $("#players");
   if (players) {
     const min = t1.players && Number.isInteger(t1.players.min) ? t1.players.min : 1;
     const max = t1.players && Number.isInteger(t1.players.max) ? t1.players.max : 6;
+    const current = clamp(state.partySize || 1, min, max);
     const options = [];
     for (let count = min; count <= max; count += 1) {
       const option = document.createElement("option");
       option.value = String(count);
       option.textContent = String(count);
-      option.selected = count === state.partySize;
+      option.selected = count === current;
       options.push(option);
     }
     players.replaceChildren(...options);
+    players.onchange = renderPartyFields;
   }
+
+  renderPartyFields();
 }
 
 function renderContinue() {
@@ -803,8 +1056,9 @@ function renderContinue() {
     return;
   }
   const hero = state.party[0];
+  const list = allNodes();
   const done = Object.values(state.progress).filter((entry) => entry.completed).length;
-  $("#continueText").textContent = `${hero.name} · узлов пройдено ${done} из ${nodes.length || 5} · искры: ${state.sparks}`;
+  $("#continueText").textContent = `${hero.name} · узлов пройдено ${done} из ${list.length || 5} · искры: ${state.sparks}`;
   box.hidden = false;
 }
 
@@ -814,17 +1068,22 @@ function handleStart(event) {
   const data = new FormData(form);
   const t1 = taskT1();
 
-  const rawName = String(data.get("heroName") || "").trim();
-  const name = rawName || t1.defaultName || "Стажёр";
-  const style = String(data.get("style") || (t1.styles[0] && t1.styles[0].id) || "alchemist");
-  const color = String(data.get("color") || (t1.colors[0] && t1.colors[0].id) || "amber");
-  const players = clamp(Number(data.get("players")) || 1, 1, 6);
+  const count = clamp(Number(data.get("players")) || 1, 1, 6);
+  const party = [];
+  for (let index = 1; index <= count; index += 1) {
+    const rawName = String(data.get(`player${index}.name`) || "").trim();
+    const name =
+      rawName || (index === 1 ? t1.defaultName || "Стажёр" : `Игрок ${index}`);
+    const style = String(data.get(`player${index}.style`) || (t1.styles[0] && t1.styles[0].id) || "alchemist");
+    const color = String(data.get(`player${index}.color`) || (t1.colors[0] && t1.colors[0].id) || "amber");
+    party.push({ id: `p${index}`, name, style, color, stars: 0 });
+  }
 
-  state.party = [{ id: "p1", name, style, color }];
-  state.partySize = players;
-  state.mode = players > 1 ? "party" : "solo";
+  state.party = party;
+  state.partySize = count;
+  state.mode = count > 1 ? "party" : "solo";
   state.activePlayer = 0;
-  state.tokens = Array.from({ length: players }, () => 1);
+  state.tokens = Array.from({ length: count }, () => 1);
   state.progress = {};
   state.codex = [];
   state.inventory = [];
@@ -875,6 +1134,7 @@ function resetAll() {
 
   buildPartyForm();
   renderHud();
+  renderParty();
   showTitle();
   notify("Сохранение сброшено.");
 }
@@ -935,13 +1195,21 @@ function showBootError(error) {
 
 async function boot() {
   try {
-    act = await loadAct("prologue");
-    nodes = await loadNodes(act.nodes);
-    const dialogueList = await loadDialogues(act.nodes);
+    actIndex = await loadActIndex();
+    acts = [];
+    for (const id of actIndex.acts) {
+      const actData = await loadAct(id);
+      const actNodes = await loadNodes(actData.nodes);
+      const actDialogues = await loadDialogues(actData.nodes);
+      acts.push({ act: actData, nodes: actNodes, dialogues: actDialogues });
+    }
     codexData = await loadCodex();
+    nodes = acts.flatMap((entry) => entry.nodes);
     nodeById = new Map(nodes.map((node) => [node.id, node]));
-    dialogues = new Map(dialogueList.map((item) => [item.id, item]));
-    validateContent({ act, nodes, dialogues: dialogueList, codex: codexData });
+    dialogues = new Map(
+      acts.flatMap((entry) => entry.dialogues).map((item) => [item.id, item])
+    );
+    validateActs({ acts, codex: codexData });
   } catch (error) {
     showBootError(error);
     return;
@@ -950,6 +1218,7 @@ async function boot() {
   buildPartyForm();
   wireControls();
   renderHud();
+  renderParty();
   showTitle();
 }
 

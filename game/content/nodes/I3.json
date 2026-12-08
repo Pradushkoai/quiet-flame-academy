@@ -1,0 +1,134 @@
+{
+  "id": "I3",
+  "act": "act1",
+  "title": "Молекулярная мастерская",
+  "section": "§5–6",
+  "pages": [39, 46],
+  "type": "lesson",
+  "duration_min": 10,
+  "scene": "hall_workshop",
+  "dialogue": "I3",
+  "tasks": ["I3-T1", "I3-T2", "I3-T3"],
+  "mechanics": ["M1", "M5"],
+  "codex": ["molecule", "simple_substance", "complex_substance"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["§5", "§6", "molecule"],
+  "next": "I4",
+  "ac": [
+    "I3-T1: собраны молекулы H₂, O₂, H₂O, CO₂.",
+    "I3-T2: простые вещества O₂, H₂, Fe отделены от сложных H₂O, CO₂, NaCl.",
+    "I3-T3: модель H₃O исправлена на H₂O.",
+    "Ошибка объясняется и не блокирует."
+  ],
+  "sceneData": {
+    "id": "hall_workshop",
+    "title": "Мастерская моделей",
+    "goal": "Осмотри модели, стол сборки и «воду-переросток».",
+    "hotspots": [
+      {
+        "id": "models",
+        "label": "Готовые модели",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Молекула — группа атомов. Собери четыре молекулы.",
+        "rect": {"x": 6, "y": 8, "w": 32, "h": 27}
+      },
+      {
+        "id": "oversized",
+        "label": "«Вода-переросток»",
+        "required": true,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Это не вода. Это вода, которая объелась.",
+        "rect": {"x": 42, "y": 8, "w": 28, "h": 27}
+      },
+      {
+        "id": "bench",
+        "label": "Стол сборки",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "Смотри, я собрала воду!",
+        "rect": {"x": 6, "y": 44, "w": 32, "h": 30}
+      },
+      {
+        "id": "box",
+        "label": "Ящик атомов",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Лишний атом не прикрепится: у него нет крючка.",
+        "rect": {"x": 42, "y": 44, "w": 28, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "I3-T1": {
+      "id": "I3-T1",
+      "mechanic": "M5",
+      "mode": "build",
+      "prompt": "Собери четыре молекулы: H₂, O₂, H₂O, CO₂",
+      "palette": ["H", "O", "C"],
+      "targets": [
+        {"id": "h2", "name": "водород", "formula": "H2", "why": "Молекула водорода — два атома H."},
+        {"id": "o2", "name": "кислород", "formula": "O2", "why": "Молекула кислорода — два атома O."},
+        {"id": "h2o", "name": "вода", "formula": "H2O", "why": "В воде два атома H и один O."},
+        {"id": "co2", "name": "углекислый газ", "formula": "CO2", "why": "В углекислом газе один C и два O."}
+      ],
+      "hints": {
+        "nudge": "Индекс справа внизу показывает число атомов.",
+        "rule": "Формула записывает символы и индексы: H₂ — два атома водорода.",
+        "solution": "H₂, O₂, H₂O, CO₂."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Палитра H, O, C и поле сборки формул", "keyboard": true}
+    },
+    "I3-T2": {
+      "id": "I3-T2",
+      "mechanic": "M1",
+      "prompt": "Раздели вещества: простые и сложные",
+      "bins": [
+        {"id": "simple", "name": "Простое"},
+        {"id": "complex", "name": "Сложное"}
+      ],
+      "cards": [
+        {"id": "o2", "label": "O₂", "bin": "simple", "why": "O₂ состоит из атомов одного элемента — кислорода."},
+        {"id": "h2", "label": "H₂", "bin": "simple", "why": "H₂ состоит из атомов одного элемента — водорода."},
+        {"id": "fe", "label": "Fe", "bin": "simple", "why": "Железо Fe — простое вещество: один элемент."},
+        {"id": "h2o", "label": "H₂O", "bin": "complex", "why": "В H₂O атомы двух элементов — H и O."},
+        {"id": "co2", "label": "CO₂", "bin": "complex", "why": "В CO₂ атомы двух элементов — C и O."},
+        {"id": "nacl", "label": "NaCl", "bin": "complex", "why": "В NaCl атомы двух элементов — Na и Cl."}
+      ],
+      "hints": {
+        "nudge": "Посчитай, сколько разных элементов в записи.",
+        "rule": "Простое вещество — атомы одного элемента; сложное — разных элементов.",
+        "solution": "Простые: O₂, H₂, Fe. Сложные: H₂O, CO₂, NaCl."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Шесть формул и две корзины", "keyboard": true}
+    },
+    "I3-T3": {
+      "id": "I3-T3",
+      "mechanic": "M5",
+      "mode": "fix",
+      "prompt": "Исправь модель: H₃O — это не вода",
+      "broken": "H3O",
+      "palette": ["H", "O"],
+      "targets": [
+        {"id": "water", "name": "вода", "formula": "H2O", "why": "В воде H₂O два атома водорода и один атом кислорода."}
+      ],
+      "hints": {
+        "nudge": "Сколько атомов водорода в воде?",
+        "rule": "Вода — H₂O: два H и один O. Лишний водород не прикрепляется.",
+        "solution": "H₃O → H₂O: в воде два атома водорода, а не три."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Поле с моделью H₃O и возможность исправить индекс", "keyboard": true}
+    }
+  }
+}

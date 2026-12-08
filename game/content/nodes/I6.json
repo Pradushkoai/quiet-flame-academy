@@ -1,0 +1,144 @@
+{
+  "id": "I6",
+  "act": "act1",
+  "title": "Крючки валентности",
+  "section": "§9",
+  "pages": [52, 56],
+  "type": "lesson",
+  "duration_min": 9,
+  "scene": "hall_magnets",
+  "dialogue": "I6",
+  "tasks": ["I6-T1", "I6-T2", "I6-T3"],
+  "mechanics": ["M8"],
+  "codex": ["valency"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["§9", "valency"],
+  "next": "I7",
+  "ac": [
+    "I6-T1: собраны формулы по валентности: H₂O, CO₂, Al₂O₃, MgO, NaCl.",
+    "I6-T2: валентности определены: H I, O II, Al III, Mg II, Na I, Cl I.",
+    "I6-T3: обратная задача: по формулам Al₂O₃ и MgO найдена валентность металла.",
+    "Свободный крючок подсвечивается; ошибка не блокирует."
+  ],
+  "sceneData": {
+    "id": "hall_magnets",
+    "title": "Магнитная комната",
+    "goal": "Осмотри атомы-магниты, поле связей и таблицу валентностей.",
+    "hotspots": [
+      {
+        "id": "magnets",
+        "label": "Атомы-магниты",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "Почему у кислорода два крючка?",
+        "rect": {"x": 6, "y": 8, "w": 32, "h": 27}
+      },
+      {
+        "id": "field",
+        "label": "Поле связей",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Крючки — метафора. Но очень удобная. Как очки.",
+        "rect": {"x": 42, "y": 8, "w": 28, "h": 27}
+      },
+      {
+        "id": "table",
+        "label": "Таблица валентностей",
+        "required": true,
+        "speaker": "paragraph",
+        "speakerName": "Параграф",
+        "text": "Валентность показывает, сколько атомов водорода может присоединить атом.",
+        "rect": {"x": 6, "y": 44, "w": 32, "h": 30}
+      },
+      {
+        "id": "cat",
+        "label": "Кот на магните",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Ты не атом. Ты стажёр. У стажёров крючков не бывает.",
+        "rect": {"x": 42, "y": 44, "w": 28, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "I6-T1": {
+      "id": "I6-T1",
+      "mechanic": "M8",
+      "mode": "build",
+      "prompt": "Соедини атомы по валентности: H₂O, CO₂, Al₂O₃, MgO, NaCl",
+      "palette": ["H", "O", "C", "Al", "Mg", "Na", "Cl"],
+      "valencies": {"H": 1, "O": 2, "C": 4, "Al": 3, "Mg": 2, "Na": 1, "Cl": 1},
+      "targets": [
+        {"id": "h2o", "name": "вода", "formula": "H2O", "why": "2·I = 1·II: H₂O."},
+        {"id": "co2", "name": "углекислый газ", "formula": "CO2", "why": "1·IV = 2·II: CO₂."},
+        {"id": "al2o3", "name": "оксид алюминия", "formula": "Al2O3", "why": "2·III = 3·II: Al₂O₃."},
+        {"id": "mgo", "name": "оксид магния", "formula": "MgO", "why": "1·II = 1·II: MgO."},
+        {"id": "nacl", "name": "хлорид натрия", "formula": "NaCl", "why": "1·I = 1·I: NaCl."}
+      ],
+      "hints": {
+        "nudge": "Сумма валентностей атомов одного элемента должна равняться сумме у другого.",
+        "rule": "Все крючки должны быть заняты: число связей слева равно числу связей справа.",
+        "solution": "H₂O, CO₂, Al₂O₃, MgO, NaCl."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Палитра атомов с валентностями и поле сборки формул", "keyboard": true}
+    },
+    "I6-T2": {
+      "id": "I6-T2",
+      "mechanic": "M8",
+      "mode": "quiz",
+      "prompt": "Определи валентности элементов",
+      "elements": [
+        {"symbol": "H", "name": "водород", "answer": 1, "why": "У водорода валентность I."},
+        {"symbol": "O", "name": "кислород", "answer": 2, "why": "У кислорода валентность II."},
+        {"symbol": "Al", "name": "алюминий", "answer": 3, "why": "У алюминия валентность III."},
+        {"symbol": "Mg", "name": "магний", "answer": 2, "why": "У магния валентность II."},
+        {"symbol": "Na", "name": "натрий", "answer": 1, "why": "У натрия валентность I."},
+        {"symbol": "Cl", "name": "хлор", "answer": 1, "why": "У хлора валентность I."}
+      ],
+      "hints": {
+        "nudge": "Начни с водорода и кислорода: это самые частые валентности.",
+        "rule": "H — I, O — II, Al — III, Mg — II, Na — I, Cl — I.",
+        "solution": "H I, O II, Al III, Mg II, Na I, Cl I."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Шесть элементов и выбор валентности I, II, III", "keyboard": true}
+    },
+    "I6-T3": {
+      "id": "I6-T3",
+      "mechanic": "M8",
+      "mode": "reverse",
+      "prompt": "Обратная задача: по формуле определи валентность металла",
+      "items": [
+        {
+          "id": "al2o3",
+          "formula": "Al2O3",
+          "ask": "Al",
+          "answer": 3,
+          "why": "У кислорода II; 2·III = 3·II, значит у алюминия III."
+        },
+        {
+          "id": "mgo",
+          "formula": "MgO",
+          "ask": "Mg",
+          "answer": 2,
+          "why": "У кислорода II; 1·II = 1·II, значит у магния II."
+        }
+      ],
+      "hints": {
+        "nudge": "У кислорода валентность II. Подставь её в формулу.",
+        "rule": "Число связей: индекс металла × его валентность = индекс кислорода × 2.",
+        "solution": "Al₂O₃ — Al III; MgO — Mg II."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Две формулы и выбор валентности металла", "keyboard": true}
+    }
+  }
+}

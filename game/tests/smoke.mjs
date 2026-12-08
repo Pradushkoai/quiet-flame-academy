@@ -1,14 +1,22 @@
-// Smoke-проверка Пролога P0–P4: контент, разметка, механики, босс, карта, Кодекс.
+// Smoke-проверка Пролога P0–P4 и Акта I I1–I7: контент, разметка, механики,
+// боссы (пена и пустота), карта, партия и Кодекс.
 // Только Node built-in, без зависимостей. Запуск: node game/tests/smoke.mjs
 import { existsSync, readFileSync } from "node:fs";
 import {
+  compositionMatches,
+  formatFormula,
   isMassCorrect,
   massFraction,
+  nextActive,
   nextFoam,
   orderMatches,
+  parseFormula,
+  phasePlayer,
   sameSet,
   starsFor
 } from "../js/engine/rules.js";
+import { SAVE_VERSION } from "../js/engine/save.js";
+import { renderPartyBar } from "../js/engine/party.js";
 
 const root = new URL("../", import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), "utf8");
@@ -40,26 +48,51 @@ const files = [
   "js/engine/dom.js",
   "js/engine/map.js",
   "js/engine/codex.js",
+  "js/engine/party.js",
   "js/engine/boss.js",
+  "js/engine/boss-void.js",
   "js/engine/tasks/m1-sort.js",
   "js/engine/tasks/m9-signs.js",
   "js/engine/tasks/m1-classify.js",
+  "js/engine/tasks/m1-match.js",
   "js/engine/tasks/m0-compose.js",
+  "js/engine/tasks/m0-spot.js",
   "js/engine/tasks/quiz.js",
   "js/engine/tasks/m2-lens.js",
   "js/engine/tasks/m3-mass.js",
   "js/engine/tasks/m4-pipeline.js",
+  "js/engine/tasks/formula-builder.js",
+  "js/engine/tasks/m5-formula.js",
+  "js/engine/tasks/m6-atoms.js",
+  "js/engine/tasks/m7-mr.js",
+  "js/engine/tasks/m8-valency.js",
+  "content/acts/index.json",
   "content/acts/prologue.json",
+  "content/acts/act1.json",
   "content/nodes/P0.json",
   "content/nodes/P1.json",
   "content/nodes/P2.json",
   "content/nodes/P3.json",
   "content/nodes/P4.json",
+  "content/nodes/I1.json",
+  "content/nodes/I2.json",
+  "content/nodes/I3.json",
+  "content/nodes/I4.json",
+  "content/nodes/I5.json",
+  "content/nodes/I6.json",
+  "content/nodes/I7.json",
   "content/dialogues/P0.json",
   "content/dialogues/P1.json",
   "content/dialogues/P2.json",
   "content/dialogues/P3.json",
   "content/dialogues/P4.json",
+  "content/dialogues/I1.json",
+  "content/dialogues/I2.json",
+  "content/dialogues/I3.json",
+  "content/dialogues/I4.json",
+  "content/dialogues/I5.json",
+  "content/dialogues/I6.json",
+  "content/dialogues/I7.json",
   "content/codex.json",
   "tests/smoke.mjs"
 ];
@@ -85,9 +118,8 @@ const requiredIds = [
   "screen-result",
   "screen-codex",
   "partyForm",
-  "heroName",
-  "styleOptions",
-  "colorOptions",
+  "partyFields",
+  "partyBar",
   "players",
   "btnStart",
   "continueBox",
@@ -138,6 +170,7 @@ const requiredIds = [
   "btnLessonCodex",
   "btnLessonMap",
   "bossBody",
+  "bossEyebrow",
   "btnBossCodex",
   "resultEyebrow",
   "resultHeading",
@@ -197,9 +230,34 @@ for (const className of [
   ".foam-meter",
   ".foam-fill",
   ".codex-card",
-  ".scene-placeholder"
+  ".scene-placeholder",
+  ".party-bar",
+  ".party-chip",
+  ".party-list",
+  ".player-row",
+  ".spot-grid",
+  ".match-grid",
+  ".match-slot",
+  ".match-card",
+  ".formula-panel",
+  ".formula-target",
+  ".formula-palette",
+  ".atom-pool",
+  ".atom-chain",
+  ".pair-list",
+  ".mr-row",
+  ".valency-row",
+  ".foam-meter.is-void"
 ]) {
   ok(css.includes(className), `css/base.css: нет стиля ${className}`);
+}
+
+for (const className of [".party-chip", ".match-card", ".formula-symbol", ".valency-btn", ".spot-cell", ".mr-input"]) {
+  const escaped = className.replace(/\./g, "\\.");
+  ok(
+    new RegExp(`${escaped}\\{[^}]*min-height:48px`).test(css),
+    `css/base.css: у ${className} нет тач-цели min-height:48px`
+  );
 }
 
 /* ---------- JSON ---------- */
@@ -486,6 +544,329 @@ if (p4) {
   ok(p4.rewards && p4.rewards.sparks === 3, "P4: искры за босса +3");
 }
 
+/* ---------- Акт I: акты, узлы, контент I1–I7 ---------- */
+
+const actNodeIds = ["I1", "I2", "I3", "I4", "I5", "I6", "I7"];
+const actIndex = parseJSON("content/acts/index.json");
+const act1 = parseJSON("content/acts/act1.json");
+const act1Nodes = Object.fromEntries(actNodeIds.map((id) => [id, parseJSON(`content/nodes/${id}.json`)]));
+const act1Dialogues = Object.fromEntries(actNodeIds.map((id) => [id, parseJSON(`content/dialogues/${id}.json`)]));
+
+const formulaSet = (task) => new Set(((task && task.targets) || []).map((target) => target.formula));
+const subFormulas = (task) => ((task && task.targets) || []).map((target) => formatFormula(target.formula));
+
+for (const id of actNodeIds) {
+  checkFile(`content/nodes/${id}.json`);
+  checkFile(`content/dialogues/${id}.json`);
+}
+
+if (actIndex) {
+  const acts = Array.isArray(actIndex.acts) ? actIndex.acts : [];
+  ok(acts.includes("prologue"), "acts/index.json: нет prologue");
+  ok(acts.includes("act1"), "acts/index.json: нет act1");
+  const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
+  ok(
+    upcoming.some((entry) => entry.id === "act2" && entry.afterNode === "I7"),
+    "acts/index.json: нет анонса акта II после I7"
+  );
+}
+
+if (act1) {
+  ok(act1.id === "act1", "act1: id должен быть act1");
+  ok(Array.isArray(act1.nodes), "act1: нет nodes");
+  for (const id of actNodeIds) ok(Array.isArray(act1.nodes) && act1.nodes.includes(id), `act1: в nodes нет ${id}`);
+  ok(Array.isArray(act1.nodes) && act1.nodes.length === actNodeIds.length, "act1: в nodes лишние узлы");
+  ok(typeof act1.region === "string" && act1.region.length > 0, "act1: нет region");
+  ok(typeof act1.palette === "string" && act1.palette.length > 0, "act1: нет palette");
+  ok(typeof act1.music === "string" && act1.music.length > 0, "act1: нет music-плейсхолдера");
+}
+
+for (const id of actNodeIds) {
+  const node = act1Nodes[id];
+  if (!node) continue;
+  ok(node.id === id, `${id}: node.id должен быть ${id}`);
+  ok(node.act === "act1", `${id}: act должен ссылаться на act1`);
+  ok(typeof node.scene === "string" && node.scene.length > 0, `${id}: нет scene`);
+  ok(node.dialogue === id, `${id}: dialogue должен ссылаться на ${id}`);
+  ok(Array.isArray(node.tasks) && node.tasks.length >= 3, `${id}: меньше 3 задач`);
+  ok(Array.isArray(node.mechanics) && node.mechanics.length > 0, `${id}: нет механик`);
+  ok(Array.isArray(node.codex) && node.codex.length > 0, `${id}: нет статей Кодекса`);
+  ok(node.rewards && node.rewards.sparks >= 1, `${id}: нет награды sparks`);
+  ok(Array.isArray(node.ac) && node.ac.length >= 4, `${id}: AC не описаны`);
+  if (node.type !== "boss") {
+    for (const taskId of node.tasks || []) {
+      ok(node.taskData && node.taskData[taskId], `${id}: нет taskData.${taskId}`);
+    }
+  }
+  checkScene(node);
+}
+
+const ACT_SYMBOLS = ["H", "O", "C", "N", "Fe", "Al", "Cu", "S"];
+
+/* ---------- I1: пропавшие символы ---------- */
+
+const i1 = act1Nodes.I1;
+if (i1) {
+  const t1 = i1.taskData["I1-T1"] || {};
+  ok(t1.mechanic === "M1" && t1.mode === "match", "I1-T1: M1/match");
+  ok(sameSet((t1.slots || []).map((slot) => slot.id), ACT_SYMBOLS), "I1-T1: 8 символов H, O, C, N, Fe, Al, Cu, S");
+  ok((t1.cards || []).length === 8, "I1-T1: должно быть 8 карточек элементов");
+  const elementCards = {
+    hydrogen: "H",
+    oxygen: "O",
+    carbon: "C",
+    nitrogen: "N",
+    iron: "Fe",
+    aluminium: "Al",
+    copper: "Cu",
+    sulfur: "S"
+  };
+  for (const [cardId, symbol] of Object.entries(elementCards)) {
+    const card = (t1.cards || []).find((item) => item.id === cardId);
+    ok(card && card.slot === symbol, `I1-T1: ${cardId} должен вставать в клетку ${symbol}`);
+  }
+
+  const t2 = i1.taskData["I1-T2"] || {};
+  ok(t2.mechanic === "M1" && t2.mode === "match", "I1-T2: M1/match");
+  const mapCards = {
+    lightest: "H",
+    in_air: "O",
+    coal: "C",
+    most_air: "N",
+    nail: "Fe",
+    foil: "Al",
+    wire: "Cu",
+    volcano: "S"
+  };
+  for (const [cardId, symbol] of Object.entries(mapCards)) {
+    const card = (t2.cards || []).find((item) => item.id === cardId);
+    ok(card && card.slot === symbol, `I1-T2: ${cardId} должен указывать на ${symbol}`);
+  }
+
+  const t3 = i1.taskData["I1-T3"] || {};
+  ok(t3.mechanic === "M0" && t3.mode === "spot", "I1-T3: M0/spot");
+  const marked = (t3.cells || []).filter((cell) => cell.target);
+  ok(marked.length === 1, "I1-T3: должна быть ровно одна метка Беспорядка");
+  ok(marked[0] && marked[0].id === "cell_cu" && marked[0].label === "Cu", "I1-T3: метка — на клетке меди Cu");
+}
+
+/* ---------- I2: весы атомов ---------- */
+
+const i2 = act1Nodes.I2;
+if (i2) {
+  const ar = { H: 1, C: 12, N: 14, O: 16, Al: 27, Fe: 56 };
+
+  const t1 = i2.taskData["I2-T1"] || {};
+  ok(t1.mechanic === "M6" && t1.mode === "order", "I2-T1: M6/order");
+  ok((t1.atoms || []).length === 6, "I2-T1: должно быть 6 атомов");
+  for (const [symbol, value] of Object.entries(ar)) {
+    ok(
+      (t1.atoms || []).some((atom) => atom.id === symbol && atom.ar === value),
+      `I2-T1: Ar ${symbol} = ${value}`
+    );
+  }
+  ok(orderMatches(t1.answer, ["H", "C", "N", "O", "Al", "Fe"]), "I2-T1: порядок Ar H < C < N < O < Al < Fe");
+
+  const t2 = i2.taskData["I2-T2"] || {};
+  ok(t2.mechanic === "M6" && t2.mode === "compare", "I2-T2: M6/compare");
+  const pairChecks = { hc: ["H", "C"], no: ["N", "O"], alfe: ["Al", "Fe"] };
+  for (const [pairId, [left, right]] of Object.entries(pairChecks)) {
+    const pair = (t2.pairs || []).find((item) => item.id === pairId);
+    ok(
+      pair && pair.left === left && pair.right === right && pair.answer === "lt",
+      `I2-T2: пара ${pairId} — ${left} легче ${right}`
+    );
+  }
+  ok(
+    t2.hints && t2.hints.rule && t2.hints.rule.includes("углерод") && t2.hints.rule.includes("12"),
+    "I2-T2: эталон — углерод C = 12"
+  );
+
+  const t3 = i2.taskData["I2-T3"] || {};
+  ok(t3.mechanic === "M6" && t3.mode === "explain", "I2-T3: M6/explain");
+  const correct = (t3.options || []).filter((option) => option.correct);
+  ok(correct.length === 1, "I2-T3: один верный ответ");
+  ok(
+    correct[0] && correct[0].text.includes("1/12") && correct[0].text.includes("углерод"),
+    "I2-T3: ответ — сравнение с 1/12 массы атома углерода"
+  );
+}
+
+/* ---------- I3: молекулярная мастерская ---------- */
+
+const i3 = act1Nodes.I3;
+if (i3) {
+  const t1 = i3.taskData["I3-T1"] || {};
+  ok(t1.mechanic === "M5" && t1.mode === "build", "I3-T1: M5/build");
+  ok(sameSet([...formulaSet(t1)], ["H2", "O2", "H2O", "CO2"]), "I3-T1: молекулы H2, O2, H2O, CO2");
+  ok(
+    subFormulas(t1).every((formula) => /[₀₁₂₃₄₅₆₇₈₉]/.test(formula)),
+    "I3-T1: формулы показываются с нижними индексами H₂, O₂, H₂O, CO₂"
+  );
+
+  const t2 = i3.taskData["I3-T2"] || {};
+  ok(t2.mechanic === "M1", "I3-T2: механика M1");
+  const simple = (t2.cards || []).filter((card) => card.bin === "simple").map((card) => card.label);
+  const complex = (t2.cards || []).filter((card) => card.bin === "complex").map((card) => card.label);
+  ok(sameSet(simple, ["O₂", "H₂", "Fe"]), "I3-T2: простые — O₂, H₂, Fe");
+  ok(sameSet(complex, ["H₂O", "CO₂", "NaCl"]), "I3-T2: сложные — H₂O, CO₂, NaCl");
+
+  const t3 = i3.taskData["I3-T3"] || {};
+  ok(t3.mechanic === "M5" && t3.mode === "fix", "I3-T3: M5/fix");
+  ok(t3.broken === "H3O", "I3-T3: сломанная модель H3O");
+  ok(formulaSet(t3).has("H2O"), "I3-T3: исправление H3O → H2O");
+}
+
+/* ---------- I4: рунный конструктор ---------- */
+
+const i4 = act1Nodes.I4;
+if (i4) {
+  const t1 = i4.taskData["I4-T1"] || {};
+  ok(t1.mechanic === "M5" && t1.mode === "build", "I4-T1: M5/build");
+  ok(sameSet([...formulaSet(t1)], ["H2O", "CO2", "CH4", "NH3"]), "I4-T1: формулы H2O, CO2, CH4, NH3");
+
+  const t2 = i4.taskData["I4-T2"] || {};
+  const counts = t2.counts || {};
+  ok(t2.mechanic === "M5" && t2.mode === "read", "I4-T2: M5/read");
+  ok(t2.formula === "H2SO4", "I4-T2: читается H2SO4");
+  ok(counts.H === 2 && counts.S === 1 && counts.O === 4, "I4-T2: в H2SO4 2 H, 1 S, 4 O");
+
+  const t3 = i4.taskData["I4-T3"] || {};
+  ok(t3.mechanic === "M5" && t3.mode === "build", "I4-T3: M5/build");
+  ok(formulaSet(t3).has("NH3"), "I4-T3: формула аммиака NH3");
+}
+
+/* ---------- I5: вес руны ---------- */
+
+const i5 = act1Nodes.I5;
+if (i5) {
+  const t1 = i5.taskData["I5-T1"] || {};
+  ok(t1.mechanic === "M7" && t1.mode === "compute", "I5-T1: M7/compute");
+  const mrExpected = { H2O: 18, CO2: 44, CH4: 16, O2: 32, H2SO4: 98 };
+  for (const [formula, value] of Object.entries(mrExpected)) {
+    const item = (t1.formulas || []).find((entry) => entry.formula === formula);
+    ok(item && item.expected === value, `I5-T1: Mr(${formula}) = ${value}`);
+  }
+  const ar = t1.ar || {};
+  for (const item of t1.formulas || []) {
+    const counts = parseFormula(item.formula);
+    const sum = Object.entries(counts).reduce(
+      (total, [symbol, count]) => total + (Number(ar[symbol]) || 0) * count,
+      0
+    );
+    ok(sum === item.expected, `I5-T1: Mr(${item.formula}) не сходится с таблицей Ar (${sum})`);
+  }
+
+  const t2 = i5.taskData["I5-T2"] || {};
+  ok(t2.mechanic === "M7" && t2.mode === "order", "I5-T2: M7/order");
+  ok(orderMatches(t2.answer, ["H2SO4", "CO2", "O2", "H2O", "CH4"]), "I5-T2: порядок H₂SO₄ > CO₂ > O₂ > H₂O > CH₄");
+  const mrList = (t2.items || []).map((item) => item.mr);
+  ok(
+    mrList.length === 5 && mrList.every((value, index) => index === 0 || mrList[index - 1] >= value),
+    "I5-T2: Mr в наборе идут по убыванию"
+  );
+
+  const t3 = i5.taskData["I5-T3"] || {};
+  const correct = (t3.options || []).filter((option) => option.correct);
+  ok(t3.mechanic === "M7" && t3.mode === "explain", "I5-T3: M7/explain");
+  ok(correct.length === 1, "I5-T3: один верный ответ");
+  ok(
+    correct[0] && correct[0].text.includes("сумма") && correct[0].text.includes("атомных масс"),
+    "I5-T3: ответ — Mr есть сумма относительных атомных масс всех атомов"
+  );
+}
+
+/* ---------- I6: крючки валентности ---------- */
+
+const i6 = act1Nodes.I6;
+if (i6) {
+  const t1 = i6.taskData["I6-T1"] || {};
+  ok(t1.mechanic === "M8" && t1.mode === "build", "I6-T1: M8/build");
+  ok(sameSet([...formulaSet(t1)], ["H2O", "CO2", "Al2O3", "MgO", "NaCl"]), "I6-T1: H2O, CO2, Al2O3, MgO, NaCl");
+  const valencies = t1.valencies || {};
+  const expectedValency = { H: 1, O: 2, Al: 3, Mg: 2, Na: 1, Cl: 1 };
+  for (const [symbol, value] of Object.entries(expectedValency)) {
+    ok(valencies[symbol] === value, `I6-T1: валентность ${symbol} = ${value}`);
+  }
+  ok(
+    subFormulas(t1).includes("Al₂O₃") && subFormulas(t1).includes("MgO"),
+    "I6-T1: Al₂O₃ и MgO показываются с индексами"
+  );
+
+  const t2 = i6.taskData["I6-T2"] || {};
+  ok(t2.mechanic === "M8" && t2.mode === "quiz", "I6-T2: M8/quiz");
+  for (const [symbol, value] of Object.entries(expectedValency)) {
+    ok(
+      (t2.elements || []).some((element) => element.symbol === symbol && element.answer === value),
+      `I6-T2: у ${symbol} должна быть валентность ${value}`
+    );
+  }
+
+  const t3 = i6.taskData["I6-T3"] || {};
+  ok(t3.mechanic === "M8" && t3.mode === "reverse", "I6-T3: M8/reverse");
+  const reverse = Object.fromEntries((t3.items || []).map((item) => [item.formula, item.answer]));
+  ok(reverse.Al2O3 === 3, "I6-T3: обратная задача Al2O3 → Al III");
+  ok(reverse.MgO === 2, "I6-T3: обратная задача MgO → Mg II");
+}
+
+/* ---------- I7: босс «пустота» ---------- */
+
+const i7 = act1Nodes.I7;
+if (i7) {
+  ok(i7.type === "boss", "I7: тип должен быть boss");
+  const boss = i7.bossData || {};
+  ok(boss.kind === "void", "I7: босс типа void");
+  const meter = boss.meter || {};
+  ok(meter.name === "пустота", "I7: метр пустоты");
+  ok(meter.start === 100, "I7: пустота стартует со 100");
+  ok(meter.goal === 0, "I7: цель пустоты — 0");
+  ok(meter.good === -20 && meter.bad === 10, "I7: верное −20, ошибка +10");
+  ok(meter.cap === 100, "I7: cap 100");
+  ok(nextFoam(100, meter, "good") === 80, "I7: верное действие снижает пустоту со 100 до 80");
+  ok(nextFoam(0, meter, "bad") === 10, "I7: ошибка добавляет 10");
+  ok(nextFoam(95, meter, "bad") === 100, "I7: пустота доходит до 100");
+  ok(nextFoam(0, meter, "good") === 0, "I7: пустота не уходит ниже нуля");
+
+  const phases = Array.isArray(boss.phases) ? boss.phases : [];
+  ok(phases.length === 3, "I7: три фазы");
+  ok(phases[0] && phases[0].mechanic === "M1", "I7 фаза 1: M1 (символы)");
+  ok(phases[1] && phases[1].mechanic === "M5", "I7 фаза 2: M5 (формулы)");
+  ok(phases[2] && phases[2].mechanic === "M8", "I7 фаза 3: M8 (валентность)");
+  for (const phase of phases) {
+    ok(phase.task && phase.task.mechanic === phase.mechanic, `I7 фаза ${phase.id}: задача не совпадает с механикой`);
+    ok(Array.isArray(i7.tasks) && i7.tasks.includes(phase.id), `I7: в tasks нет фазы ${phase.id}`);
+  }
+  const phase1 = (phases[0] && phases[0].task) || {};
+  ok(sameSet((phase1.slots || []).map((slot) => slot.id), ACT_SYMBOLS), "I7-B1: 8 символов H, O, C, N, Fe, Al, Cu, S");
+  ok(sameSet([...formulaSet((phases[1] && phases[1].task) || {})], ["H2O", "CO2", "CH4"]), "I7-B2: H2O, CO2, CH4");
+  ok(sameSet([...formulaSet((phases[2] && phases[2].task) || {})], ["Al2O3", "MgO", "NaCl"]), "I7-B3: Al2O3, MgO, NaCl");
+
+  ok(
+    boss.comic && boss.comic.text.includes("пуст") && typeof boss.comic.hint === "string" && boss.comic.hint.length > 0,
+    "I7: на 100 — комичная сцена и обязательная подсказка"
+  );
+  ok(typeof boss.victory === "string" && boss.victory.length > 0, "I7: победа описана");
+  ok(i7.rewards && i7.rewards.rank === "Подмастерье", "I7: ранг Подмастерье");
+  ok(i7.rewards && i7.rewards.item === "periodic_table", "I7: награда periodic_table");
+  ok(i7.rewards && i7.rewards.sparks === 3, "I7: искры за босса +3");
+  ok(Array.isArray(i7.codex) && i7.codex.includes("periodic"), "I7: в Кодексе узла есть periodic");
+}
+
+/* ---------- диалоги Акта I ---------- */
+
+for (const id of actNodeIds) {
+  const dialogue = act1Dialogues[id];
+  if (!dialogue) continue;
+  ok(dialogue.id === id, `${id}: dialogue.id должен быть ${id}`);
+  ok(Array.isArray(dialogue.lines) && dialogue.lines.length >= 8, `${id}: меньше 8 реплик`);
+  ok(dialogue.speakers && typeof dialogue.speakers === "object", `${id}: нет списка speakers`);
+  for (const line of dialogue.lines || []) {
+    ok(dialogue.speakers && dialogue.speakers[line.speaker], `${id}: неизвестный говорящий ${line.speaker}`);
+    ok(typeof line.text === "string" && line.text.length > 0, `${id}: пустая реплика у ${line.speaker}`);
+  }
+  ok(Array.isArray(dialogue.choices), `${id}: choices должен быть массивом`);
+}
+
 /* ---------- диалоги ---------- */
 
 for (const id of nodeIds) {
@@ -510,6 +891,23 @@ if (codex) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
   ok(new Set(ids).size === ids.length, "Кодекс: повторяются id статей");
+  ok(articles.length === 18, `Кодекс: должно быть 18 статей (сейчас ${articles.length})`);
+  for (const id of [
+    "atom",
+    "element",
+    "symbol",
+    "periodic",
+    "Ar",
+    "molecule",
+    "simple_substance",
+    "complex_substance",
+    "formula",
+    "index",
+    "Mr",
+    "valency"
+  ]) {
+    ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
+  }
   for (const article of articles) {
     ok(article.term && article.short, `Кодекс: статья ${article.id} без term/short`);
     ok(article.example, `Кодекс: статья ${article.id} без примера`);
@@ -529,14 +927,59 @@ ok(starsFor(0) === 3, "rules: 0 ошибок — 3 звезды");
 ok(starsFor(2) === 2, "rules: 2 ошибки — 2 звезды");
 ok(starsFor(3) === 1, "rules: 3 ошибки — 1 звезда");
 
+/* ---------- формулы, состав, партия (M15) ---------- */
+
+ok(parseFormula("H2SO4").H === 2 && parseFormula("H2SO4").S === 1 && parseFormula("H2SO4").O === 4, "rules: parseFormula читает H2SO4");
+ok(parseFormula("Al2O3").Al === 2 && parseFormula("Al2O3").O === 3, "rules: parseFormula читает Al2O3");
+ok(formatFormula("H2SO4") === "H₂SO₄", "rules: formatFormula делает нижние индексы H₂SO₄");
+ok(formatFormula("Al2O3") === "Al₂O₃", "rules: formatFormula делает Al₂O₃");
+ok(
+  compositionMatches([{ symbol: "H", count: 2 }, { symbol: "O", count: 1 }], "H2O"),
+  "rules: compositionMatches собирает H2O"
+);
+ok(
+  !compositionMatches([{ symbol: "H", count: 3 }, { symbol: "O", count: 1 }], "H2O"),
+  "rules: compositionMatches ловит лишний атом H"
+);
+ok(
+  compositionMatches([{ symbol: "Al", count: 2 }, { symbol: "O", count: 3 }], { Al: 2, O: 3 }),
+  "rules: compositionMatches принимает объект состава"
+);
+
+ok(typeof phasePlayer === "function", "rules: нет phasePlayer");
+ok(phasePlayer(0, 3) === 0 && phasePlayer(1, 3) === 1, "rules: phasePlayer отдаёт фазу активному игроку");
+ok(phasePlayer(3, 3) === 0 && phasePlayer(4, 3) === 1, "rules: phasePlayer раздаёт фазы по кругу партии");
+ok(phasePlayer(2, 0) === 0, "rules: phasePlayer не делит на ноль");
+ok(typeof nextActive === "function", "rules: нет nextActive");
+ok(nextActive(0, 3) === 1 && nextActive(2, 3) === 0, "rules: nextActive передаёт ход по кругу");
+ok(nextActive(0, 1) === 0, "rules: nextActive с одним игроком остаётся на нём");
+
+ok(typeof renderPartyBar === "function", "party.js: нет renderPartyBar");
+const partySource = read("js/engine/party.js");
+ok(partySource.includes("is-active"), "party.js: активный игрок не подсвечивается");
+ok(partySource.includes("party-help"), "party.js: нет кнопки «Помочь»");
+ok(partySource.includes("жетоны"), "party.js: не показываются жетоны помощи");
+
 /* ---------- маркеры логики ---------- */
 
 const markers = {
-  "js/engine/content.js": ["loadAct", "loadNodes", "loadDialogues", "loadCodex", "validateContent"],
   "js/engine/scene.js": ["sceneData", "hotspots", "is-found", "aria-pressed", "required"],
   "js/engine/dialogue.js": ["lines", "dialogueDone", "onComplete", "К задаче"],
   "js/engine/save.js": ["localStorage", "version", "migrate", "reset"],
-  "js/engine/rules.js": ["massFraction", "isMassCorrect", "orderMatches", "nextFoam", "starsFor", "sameSet"],
+  "js/engine/rules.js": [
+    "massFraction",
+    "isMassCorrect",
+    "orderMatches",
+    "nextFoam",
+    "starsFor",
+    "sameSet",
+    "phasePlayer",
+    "nextActive",
+    "compositionMatches",
+    "formatFormula",
+    "parseFormula"
+  ],
+  "js/engine/content.js": ["loadActIndex", "loadAct", "loadNodes", "loadDialogues", "loadCodex", "validateContent"],
   "js/engine/map.js": ["isNodeUnlocked", "map-stars", "renderHub"],
   "js/engine/codex.js": ["codex-card", "is-locked", "is-open"],
   "js/engine/boss.js": ["nextFoam", "foam-fill", "comic", "orderMatches"],
@@ -548,6 +991,21 @@ const markers = {
   "js/engine/tasks/m2-lens.js": ["×1000", "particles", "lens-stage", "classify"],
   "js/engine/tasks/m3-mass.js": ["isMassCorrect", "mass-slider", "massFraction"],
   "js/engine/tasks/m4-pipeline.js": ["station-chain", "station-btn", "orderMatches", "components"],
+  "js/engine/tasks/m1-match.js": ["match-grid", "match-card", "match-slot", "aria-pressed"],
+  "js/engine/tasks/m0-spot.js": ["spot-grid", "spot-cell", "is-found", "target"],
+  "js/engine/tasks/formula-builder.js": [
+    "compositionMatches",
+    "compositionDelta",
+    "formula-palette",
+    "formula-target",
+    "parseFormula"
+  ],
+  "js/engine/tasks/m5-formula.js": ["createBuildChallenge", "createReadChallenge", "partsFromFormula"],
+  "js/engine/tasks/m6-atoms.js": ["atom-pool", "atom-chain", "pair-list", "ar"],
+  "js/engine/tasks/m7-mr.js": ["mr-input", "atom-pool", "atom-chain", "parseFormula"],
+  "js/engine/tasks/m8-valency.js": ["valency-btn", "romanValency"],
+  "js/engine/boss-void.js": ["createVoidBoss", "is-void", "nextFoam", "comic"],
+  "js/engine/party.js": ["renderPartyBar", "party-chip", "is-active", "onHelp"],
   "js/main.js": [
     "showMap",
     "showHub",
@@ -559,7 +1017,12 @@ const markers = {
     "starsFor",
     "renderMap",
     "renderHub",
-    "renderCodex"
+    "renderCodex",
+    "loadActIndex",
+    "createVoidBoss",
+    "renderPartyBar",
+    "phasePlayer",
+    "nextActive"
   ]
 };
 
@@ -606,7 +1069,8 @@ for (const phrase of phrases) {
 
 ok(js.includes("quiet-flame-academy"), "main.js: нет ключа localStorage");
 ok(js.includes("partySize") && js.includes("activePlayer"), "main.js: стартовый экран не сохраняет партию");
-ok(read("js/engine/save.js").includes("SAVE_VERSION = 2"), "save.js: версия сейва должна быть 2");
+ok(read("js/engine/save.js").includes("SAVE_VERSION = 3"), "save.js: версия сейва должна быть 3");
+ok(SAVE_VERSION === 3, "save.js: SAVE_VERSION должен быть 3");
 ok(js.includes("save.load"), "main.js: сейв не загружается при старте");
 ok(js.includes("save.reset"), "main.js: нет сброса сейва");
 ok(js.includes("state.codex") && js.includes("state.inventory"), "main.js: сейв не хранит Кодекс/инвентарь");

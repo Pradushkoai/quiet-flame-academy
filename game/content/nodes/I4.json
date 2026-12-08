@@ -1,0 +1,125 @@
+{
+  "id": "I4",
+  "act": "act1",
+  "title": "Рунный конструктор",
+  "section": "§7",
+  "pages": [47, 49],
+  "type": "lesson",
+  "duration_min": 9,
+  "scene": "hall_door",
+  "dialogue": "I4",
+  "tasks": ["I4-T1", "I4-T2", "I4-T3"],
+  "mechanics": ["M5"],
+  "codex": ["formula", "index"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["§7", "formula", "index"],
+  "next": "I5",
+  "ac": [
+    "I4-T1: собраны формулы H₂O, CO₂, CH₄, NH₃.",
+    "I4-T2: H₂SO₄ прочитана: 2 H, 1 S, 4 O.",
+    "I4-T3: собрана формула аммиака NH₃.",
+    "Ошибка подсвечивает индекс и не блокирует."
+  ],
+  "sceneData": {
+    "id": "hall_door",
+    "title": "Рунная дверь",
+    "goal": "Осмотри дверь, руны и свиток с формулами.",
+    "hotspots": [
+      {
+        "id": "door_lock",
+        "label": "Рунный замок",
+        "required": true,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Формула — не заклинание. Это запись состава.",
+        "rect": {"x": 6, "y": 8, "w": 32, "h": 27}
+      },
+      {
+        "id": "runes",
+        "label": "Руны",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "Я прочитаю! Аш-два-о!",
+        "rect": {"x": 42, "y": 8, "w": 28, "h": 27}
+      },
+      {
+        "id": "scroll",
+        "label": "Свиток с формулами",
+        "required": true,
+        "speaker": "paragraph",
+        "speakerName": "Параграф",
+        "text": "Формула читается по символам и индексам.",
+        "rect": {"x": 6, "y": 44, "w": 32, "h": 30}
+      },
+      {
+        "id": "cat",
+        "label": "Кот у двери",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "У двери есть замок. Этого достаточно.",
+        "rect": {"x": 42, "y": 44, "w": 28, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "I4-T1": {
+      "id": "I4-T1",
+      "mechanic": "M5",
+      "mode": "build",
+      "prompt": "Собери формулы: H₂O, CO₂, CH₄, NH₃",
+      "palette": ["H", "O", "C", "N"],
+      "targets": [
+        {"id": "h2o", "name": "вода", "formula": "H2O", "why": "Вода: 2 H и 1 O."},
+        {"id": "co2", "name": "углекислый газ", "formula": "CO2", "why": "Углекислый газ: 1 C и 2 O."},
+        {"id": "ch4", "name": "метан", "formula": "CH4", "why": "Метан: 1 C и 4 H."},
+        {"id": "nh3", "name": "аммиак", "formula": "NH3", "why": "Аммиак: 1 N и 3 H."}
+      ],
+      "hints": {
+        "nudge": "Число атомов пишется справа внизу — это индекс.",
+        "rule": "Формула — запись состава: символы элементов и индексы.",
+        "solution": "H₂O, CO₂, CH₄, NH₃."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Палитра H, O, C, N и поле сборки формул", "keyboard": true}
+    },
+    "I4-T2": {
+      "id": "I4-T2",
+      "mechanic": "M5",
+      "mode": "read",
+      "prompt": "Прочитай H₂SO₄: сколько атомов каждого элемента?",
+      "formula": "H2SO4",
+      "counts": {"H": 2, "S": 1, "O": 4},
+      "parts": ["H", "S", "O"],
+      "hints": {
+        "nudge": "Индекс относится только к символу перед ним.",
+        "rule": "H₂SO₄: 2 атома H, 1 атом S, 4 атома O.",
+        "solution": "H₂SO₄ — 2 H, 1 S, 4 O."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Формула H₂SO₄ и степперы числа атомов", "keyboard": true}
+    },
+    "I4-T3": {
+      "id": "I4-T3",
+      "mechanic": "M5",
+      "mode": "build",
+      "prompt": "Собери формулу аммиака",
+      "palette": ["H", "N"],
+      "targets": [
+        {"id": "nh3", "name": "аммиак", "formula": "NH3", "why": "Аммиак — NH₃: один N и три H."}
+      ],
+      "hints": {
+        "nudge": "Сколько атомов водорода у аммиака?",
+        "rule": "Аммиак записывают NH₃.",
+        "solution": "NH₃."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Палитра H, N и поле сборки формулы аммиака", "keyboard": true}
+    }
+  }
+}

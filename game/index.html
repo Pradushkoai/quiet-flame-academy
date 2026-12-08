@@ -20,37 +20,26 @@
     </p>
   </header>
 
+  <div id="partyBar" class="party-bar" role="group" aria-label="Партия" hidden></div>
+
   <main id="stage">
     <!-- ================= TITLE / PARTY ================= -->
     <section id="screen-title" class="screen" aria-labelledby="titleHeading">
-      <p class="eyebrow">Пролог · P0–P4</p>
+      <p class="eyebrow">Пролог и Акт I · P0–I7</p>
       <h1 id="titleHeading">Академия<br>Тихого Пламени</h1>
-      <p class="lead">Дело о перевёрнутой тележке. Осмотри ворота, проведи тесты, разберись с телами, смесями и разделением — без спешки и без таймера.</p>
+      <p class="lead">Дело о перевёрнутой тележке, Зал элементов и Пустотный элементаль. Осмотри сцены, проведи тесты, собери формулы — без спешки и без таймера.</p>
 
       <form id="partyForm" class="panel" autocomplete="off">
-        <h2>Создай героя</h2>
-
-        <label class="field" for="heroName">
-          <span>Имя героя</span>
-          <input id="heroName" name="heroName" type="text" maxlength="20" value="Стажёр" required>
-        </label>
-
-        <fieldset class="field-group">
-          <legend>Стиль</legend>
-          <div id="styleOptions" class="chips"></div>
-        </fieldset>
-
-        <fieldset class="field-group">
-          <legend>Цвет</legend>
-          <div id="colorOptions" class="swatches"></div>
-        </fieldset>
+        <h2>Создай партию</h2>
 
         <label class="field" for="players">
           <span>Игроков в партии</span>
           <select id="players" name="players"></select>
         </label>
 
-        <p class="note">Партия — до 6 героев. В Прологе активен один герой, остальные подключатся позже.</p>
+        <div id="partyFields" class="party-fields"></div>
+
+        <p class="note">До 6 героев: имя, стиль и цвет у каждого. Активный игрок ходит, остальные тратят жетоны помощи; ошибка передаёт ход.</p>
         <button id="btnStart" class="btn btn-primary" type="submit">Начать</button>
       </form>
 
@@ -375,10 +364,10 @@
       </div>
     </section>
 
-    <!-- ================= BOSS (P4) ================= -->
+    <!-- ================= BOSS (P4, I7) ================= -->
     <section id="screen-boss" class="screen" hidden aria-labelledby="bossHeading">
       <div class="screen-head">
-        <p class="eyebrow">P4 · босс · M2 + M4</p>
+        <p id="bossEyebrow" class="eyebrow">P4 · босс · M2 + M4</p>
         <h2 id="bossHeading">Буря в колбе</h2>
       </div>
       <div id="bossBody" class="panel boss-panel"></div>
@@ -412,7 +401,7 @@
   </main>
 
   <footer class="foot">
-    <p>Пролог · P0–P4 · движок M2/M3 · контент из JSON</p>
+    <p>Пролог и Акт I · P0–I7 · движок M0–M9 · контент из JSON</p>
   </footer>
 </div>
 

@@ -1,0 +1,25 @@
+{
+  "id": "I2",
+  "node": "I2",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Массы атомов ничтожно малы. Поэтому мы сравниваем их с эталоном — атомом углерода. Всё в химии относительно, кроме моих очков. Их снова нет."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Они у вас на голове."},
+    {"speaker": "master", "portrait": "neutral", "text": "Относительно. Всё относительно."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если эталон потеряется?"},
+    {"speaker": "cat", "portrait": "curious", "text": "Тогда будем сравнивать с очками Магистра. Они тоже ничтожно малы."},
+    {"speaker": "master", "portrait": "neutral", "text": "Это ненаучно."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это точно."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что делать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Упорядочить атомы. Собрать пары. Объяснить, почему Ar безразмерна."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И не взвешивать кота. Он уже объяснял."},
+    {"speaker": "rita", "portrait": "curious", "text": "А кота можно?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Не можно. Он эталон."}
+  ],
+  "choices": []
+}

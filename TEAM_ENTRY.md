@@ -15,8 +15,8 @@
    цикл этапа, git-протокол, стоп-условия);
 3. `PROGRESS.md` — текущее состояние, чек-листы и следующий шаг (если файла
    нет — особый случай, см. §2);
-4. `START_TEAMLEAD.md` — бриф текущего этапа (M2); для следующих этапов — раздел
-   этапа в `TEAM_EXECUTION_PROMPT.md`;
+4. `START_TEAMLEAD.md` — бриф текущего этапа (см. `START_TEAMLEAD.md`); для
+   следующих этапов — раздел этапа в `TEAM_EXECUTION_PROMPT.md`;
 5. документы текущего этапа из `design/full-spec/` (индекс — `design/full-spec/README.md`,
    план — `design/full-spec/15-implementation-backlog.md`).
 
@@ -75,8 +75,8 @@ git log --oneline -- game    # только если game/ существует
 
 | Факт | Что делать |
 |---|---|
-| `game/` нет и коммитов по игре нет | Создать `PROGRESS.md` из шаблона ниже: `current_stage: M2`, `status: not_started`, `next_action` — M2, `last_commit` — из `git log` |
-| `game/` и/или коммиты по игре уже есть | Реконструировать состояние из `git log` и содержимого `game/`: определить, что уже сделано, поставить `status: in_progress`, найти первый незакрытый этап/пункт и продолжить **с него**. M2 заново не запускать |
+| `game/` нет и коммитов по игре нет | Создать `PROGRESS.md` из шаблона ниже: `current_stage: <stage>` (первый этап карты), `status: not_started`, `next_action` — `<stage>: ...`, `last_commit` — из `git log` |
+| `game/` и/или коммиты по игре уже есть | Реконструировать состояние из `git log` и содержимого `game/`: определить, что уже сделано, поставить `status: in_progress`, найти первый незакрытый этап/пункт и продолжить **с него**. Пройденные этапы заново не запускать |
 
 **Шаг 3.** Создай `PROGRESS.md`: frontmatter из шаблона + раздел «Текущее
 состояние» (этап, что сделано, следующее действие) + карта этапов M2–M8 и FINAL.
@@ -85,11 +85,11 @@ git log --oneline -- game    # только если game/ существует
 
 ```yaml
 ---
-current_stage: M2
+current_stage: <stage>
 status: not_started
 last_commit: "<первые 7 символов из git log -1 --format=%h>"
 last_update: "YYYY-MM-DD"
-next_action: "M2: <одно конкретное следующее действие>"
+next_action: "<stage>: одно следующее действие"
 blockers: []
 ---
 ```

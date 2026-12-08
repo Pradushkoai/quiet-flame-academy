@@ -1,0 +1,25 @@
+{
+  "id": "I4",
+  "node": "I4",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "cat", "portrait": "neutral", "text": "Формула — не заклинание. Это запись состава. Но дверь об этом не знает, поэтому придётся собрать."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Согласно пункту 7.1, формула читается по символам и индексам. Согласно 7.2, вслух — можно. Согласно 7.3, не надо."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я прочитаю! Аш-два-о!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это было почти торжественно."},
+    {"speaker": "master", "portrait": "neutral", "text": "Соберите H₂O, CO₂, CH₄, NH₃. И прочитайте H₂SO₄."},
+    {"speaker": "rita", "portrait": "curious", "text": "А почему у серной кислоты столько всего?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потому что она серная. Не спрашивай."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если индекс не тот?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Дверь обидится. И рассыплет символы."},
+    {"speaker": "rita", "portrait": "curious", "text": "У двери есть чувства?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "У двери есть замок. Этого достаточно."}
+  ],
+  "choices": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "I6",
+  "node": "I6",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "curious", "text": "Почему у кислорода два крючка?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потому что валентность два. Не спрашивай почему. Спрашивай как соединить."},
+    {"speaker": "rita", "portrait": "curious", "text": "А почему у меня тогда ноль?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты не атом. Ты стажёр. У стажёров крючков не бывает."},
+    {"speaker": "master", "portrait": "neutral", "text": "Крючки — метафора. Но очень удобная. Как очки. Где мои очки?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "На вас."},
+    {"speaker": "master", "portrait": "neutral", "text": "Это уже было."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это работает."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Собрать H₂O, CO₂, Al₂O₃, MgO, NaCl?"},
+    {"speaker": "master", "portrait": "neutral", "text": "И обратную задачу: по формуле — валентность."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если крючок лишний?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он не соединится. Как люди, которые не подходят друг другу."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Это грустно."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это химия."}
+  ],
+  "choices": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "I7",
+  "node": "I7",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"},
+    "elemental": {"name": "Элементаль", "role": "Пустотный элементаль"},
+    "periodic": {"name": "Периодик", "role": "Живая таблица"}
+  },
+  "lines": [
+    {"speaker": "elemental", "portrait": "neutral", "text": "Мне нечем быть. У меня всё пусто. Отдайте символы."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Он грустит!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он пустой. Это разные вещи. Хотя иногда совпадает."},
+    {"speaker": "master", "portrait": "neutral", "text": "Он не злой. Он просто не заполнен. Как моя ведомость."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Согласно описи, он экспонат. Согласно факту — голодный экспонат."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Мы можем его заполнить?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Символами. Формулами. Валентностью. По частям."},
+    {"speaker": "rita", "portrait": "curious", "text": "А он подобреет?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он наполнится. Доброта — потом."},
+    {"speaker": "elemental", "portrait": "curious", "text": "Вы... не отбираете?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Мы возвращаем. Разница есть."},
+    {"speaker": "elemental", "portrait": "neutral", "text": "Тогда я... подожду."},
+    {"speaker": "rita", "portrait": "happy", "text": "Он ждёт!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он учится. Это лучше."},
+    {"speaker": "master", "portrait": "happy", "text": "Таблица восстановлена. Периодик, добро пожаловать в Академию."},
+    {"speaker": "periodic", "portrait": "neutral", "text": "Гр-р-р."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он говорит \"спасибо\"."},
+    {"speaker": "rita", "portrait": "curious", "text": "А я думала, он говорит \"пусто\"."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он говорит и то, и другое. Он таблица."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Кхм. На клетках — метка. \"Мастерская Беспорядка\"."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Начинается. Опять."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я возьму плащ!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты возьмёшь огнетушитель. Плащ — потом."}
+  ],
+  "choices": []
+}

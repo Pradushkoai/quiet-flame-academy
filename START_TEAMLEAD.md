@@ -1,12 +1,12 @@
-# Стартовый бриф тимлида — M2
+# Стартовый бриф тимлида — M5
 
 > **Запуск:** `TEAM_ENTRY.md` — единственный параметр команды.
 > **Контракт:** `TEAM_EXECUTION_PROMPT.md`.
 > **Состояние:** `PROGRESS.md`.
-> Этот файл — бриф текущего этапа M2.
+> Этот файл — бриф текущего этапа M5.
 
 Ты тимлид проекта **«Академия Тихого Пламени»** — образовательной RPG по химии 7 класса.
-Документация закрыта; текущий спринт — **M2: движок + P0 из JSON**.
+Документация закрыта; Пролог и Акт I играются; текущий спринт — **M5: PWA/мобильный**.
 
 > Тимлид и команда — **глобальные**, одинаковые для всех проектов.
 > Не создавай project-local агентов. Этот файл — проектное дополнение к глобальному
@@ -28,10 +28,10 @@
    - `AGENTS.md` — правила проекта;
    - `design/full-spec/README.md` — индекс production-пакета;
    - `design/full-spec/15-implementation-backlog.md` — спринты и структура `game/`;
-   - `design/full-spec/05-node-specs.md` — P0;
-   - `design/full-spec/12-node-data.md` — P0;
    - `design/full-spec/09-tech-qa-production.md` — схемы, state machine, сейв;
-   - `prototype/README.md` — референс расследования.
+   - `design/10-tech-and-production.md` — платформа, офлайн, PWA;
+   - `game/index.html`, `game/js/main.js`, `game/js/engine/save.js` — текущая точка
+     входа, загрузка контента и сейв.
 3. Проверь `git status`. Рабочее дерево должно быть чистым или понятным.
 4. Тимлид **не правит код**; код правит `programmer`. Если у тебя есть права на
    `edit`/`write` в `game/` — не используй их для реализации, только для ревью.
@@ -44,57 +44,68 @@
   `11-dialogues-acts-2-5.md`.
 - Визуальный прототип «Ворота»: painterly-концепт + SVG-схема, расследование
   «Дело о перевёрнутой тележке», Кодекс, smoke-тест `prototype/tests/smoke.mjs`.
-- Кода игры ещё нет; `game/` создаётся с нуля.
+- **M2–M4 готовы:** `game/` играет Пролог P0–P4 и Акт I I1–I7 из JSON — сцена,
+  диалог, механики M1–M9, боссы («Буря в колбе», «Пустотный элементаль»), карта,
+  Кодекс, партия 1–6, сейв v3, `node game/tests/smoke.mjs` — 1757 проверок.
 
-## 2. Текущий спринт M2
+## 2. Текущий спринт M5
 
-**Outcome:** P0 играется из JSON в новом `game/`, с сейвом и smoke-тестом.
+**Outcome:** игра устанавливается на Android и запускается офлайн из кэша,
+вертикальный срез (Пролог + Акт I) играется без сети.
 
 Scope:
 
-1. Каркас `game/index.html`, `game/css/base.css`, `game/js/main.js`.
-2. Загрузчик контента `engine/content.js`: `content/acts/prologue.json`,
-   `content/nodes/P0.json`.
-3. Сцена и диалог: `engine/scene.js`, `engine/dialogue.js`.
-4. Задача P0: 4 банки, 3 инструмента, 2 теста на банку, таблица улик,
-   4 ярлыка. Механики M1 (сортировка/ярлыки) и M9 (наблюдения).
-5. Сейв: `engine/save.js`, localStorage, версия, сброс.
-6. Smoke-тест: `game/tests/smoke.mjs`.
+1. `game/manifest.webmanifest`: `name`, `short_name`, `start_url`, `scope`,
+   `display: standalone`, `theme_color`, `background_color`, иконки 192/512
+   (+ `maskable`).
+2. `game/sw.js`: precache оболочки (`index.html`, `css/`, `js/`, `content/`,
+   иконки), версионированный кэш, удаление старых кэшей, стратегии
+   (cache-first для оболочки, network-first/stale-while-revalidate для контента).
+3. `game/js/pwa.js`: регистрация service worker, `beforeinstallprompt`,
+   кнопка/баннер установки, обработка обновления (`skipWaiting` + перезагрузка),
+   индикатор офлайн-режима.
+4. `game/index.html`: `<link rel="manifest">`, `theme-color`, `apple-touch-icon`,
+   подключение `js/pwa.js`, регистрация в текущей точке входа.
+5. `game/css/base.css`: install-баннер, offline-плашка, `safe-area-inset-*`,
+   мобильные правки без изменения стиля сцены.
+6. `game/assets/icons/`: иконки 192×192, 512×512, maskable, apple-touch.
+7. `game/tests/smoke.mjs`: статические проверки — манифест (поля, иконки,
+   `display`), список precache покрывает оболочку и контент Пролога/Акта I.
 
-Не делать в этом спринте: P1–P4, Акт I, боссов, карту, ПВА, Android, финальный
-арт/звук, новые диалоги и шутки.
+Не делать в этом спринте: Акты II–V (M6), Android/Capacitor (M8), новый арт/звук,
+изменение сюжета, диалогов и механик, переписывание `prototype/`.
 
 ## 3. Файлы
 
 ```
 game/
-  index.html
-  css/base.css
-  js/main.js
-  js/engine/content.js
-  js/engine/scene.js
-  js/engine/dialogue.js
-  js/engine/save.js
-  js/engine/tasks/m1-sort.js
-  js/engine/tasks/m9-signs.js
-  content/acts/prologue.json
-  content/nodes/P0.json
-  content/dialogues/P0.json
-  tests/smoke.mjs
+  manifest.webmanifest
+  sw.js
+  index.html                    — manifest, theme-color, apple-touch-icon, pwa.js
+  css/base.css                  — install-баннер, offline, safe-area
+  js/pwa.js                     — регистрация SW, install, update, offline
+  js/main.js                    — подключение pwa.js в точке входа (если нужно)
+  assets/icons/
+  tests/smoke.mjs               — проверки манифеста и precache
 ```
 
-`prototype/` — только референс; не переписывать его под M2.
+`prototype/` — только референс; не переписывать его под M5.
 
 ## 4. Acceptance criteria
 
-- [ ] P0 проходится из JSON: 4 банки, 3 инструмента, 8 тестов (2 на банку).
-- [ ] Тест даёт данные, а не «правильно/неправильно»; вывод можно исправить.
-- [ ] После 2 тестов банка блокируется с объяснением.
-- [ ] Таблица улик заполняется; 4 ярлыка проверяются.
-- [ ] Сейв/загрузка/сброс работают; прогресс P0 сохраняется.
+- [ ] Манифест валиден: `name`, `short_name`, `start_url`, `display: standalone`,
+      `theme_color`, иконки 192 и 512 (в т. ч. `maskable`).
+- [ ] Service worker регистрируется без ошибок и кэширует оболочку и контент
+      Пролога/Акта I.
+- [ ] Офлайн: после первого запуска Пролог P0–P4 и Акт I I1–I7 проходятся без сети.
+- [ ] Установка: Chrome на Android показывает установку; приложение открывается
+      в standalone-режиме, без адресной строки.
+- [ ] Обновление: новая версия SW активируется, старый кэш удаляется, сейв v3
+      не теряется.
+- [ ] 60 fps на среднем Android: без длинных задач в main thread, без мигания сцены.
+- [ ] 390×844 и 1280×800; `safe-area` учтён; тач-цели ≥ 48 px.
+- [ ] Console errors = 0; нет клик-заглушек.
 - [ ] `node game/tests/smoke.mjs` — зелёный.
-- [ ] 390×844 и 1280×800; тач-цели ≥ 48 px.
-- [ ] Console errors = 0; нет клик-заглушки.
 - [ ] `git diff` не содержит изменений вне `game/`.
 
 ## 5. Как проверить
@@ -104,8 +115,11 @@ cd game
 python -m http.server 8141 --bind 127.0.0.1
 ```
 
-Открыть <http://127.0.0.1:8141/>. Пройти P0, проверить 8 тестов, ярлыки,
-таблицу улик, сейв после перезагрузки, консоль.
+Открыть <http://127.0.0.1:8141/>. Service worker работает только в secure context:
+`localhost`/`127.0.0.1` подходят, `file://` — нет. В DevTools → Application проверить
+Manifest (без ошибок, иконки), Service Workers (activated), Cache Storage (оболочка и
+контент). Включить Offline и пройти P0–P4 и I1–I7. Lighthouse — раздел PWA
+(installable, offline). На Android — «Установить приложение», запуск из иконки.
 
 Скриншот:
 
@@ -164,12 +178,9 @@ Force, `reset --hard`, `clean`, `commit --amend`, `--no-verify` — запрещ
 
 ## 9. Что дальше (не начинать в этом спринте)
 
-- M3: Пролог целиком (P0–P4, босс, Кодекс, звёзды).
-- M4: Акт I (I1–I7, M6/M7/M8).
-- M5: PWA/мобильный.
-- M6: Акты II–V.
-- M7: полировка/QA.
-- M8: Android.
+- M6: Акты II–V и финал (23 узла, 5 боссов, M9–M13).
+- M7: полировка/QA (звук, доступность, баланс, плейтесты).
+- M8: Android (Capacitor, APK/AAB).
 
 ## Приложение: исторический спринт 1
 

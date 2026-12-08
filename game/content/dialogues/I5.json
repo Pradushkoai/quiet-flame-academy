@@ -1,0 +1,24 @@
+{
+  "id": "I5",
+  "node": "I5",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Относительная молекулярная масса — это сумма... сумма..."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Сумма атомных масс. Вы это знаете. Вы это написали на доске."},
+    {"speaker": "master", "portrait": "neutral", "text": "Я проверял вас!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Вы проверяли себя. И проиграли."},
+    {"speaker": "rita", "portrait": "curious", "text": "А можно я посчитаю?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Можно. Только не взвешивай кота."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Я не буду."},
+    {"speaker": "cat", "portrait": "curious", "text": "Ты уже посмотрела на весы. Я видел."},
+    {"speaker": "hero", "portrait": "neutral", "text": "H₂O — восемнадцать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Проверьте. Весы не любят уверенности без расчёта."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А кот не любит, когда его используют как гирю."}
+  ],
+  "choices": []
+}
