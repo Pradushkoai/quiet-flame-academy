@@ -1,0 +1,34 @@
+{
+  "id": "P4",
+  "node": "P4",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "gavrila": {"name": "Гаврила", "role": "повар"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Кто добавил в суп дрожжи?"},
+    {"speaker": "rita", "portrait": "happy", "text": "Я добавила надежду!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Надежда — не реагент."},
+    {"speaker": "gavrila", "portrait": "neutral", "text": "Я увольняюсь. В философию."},
+    {"speaker": "master", "portrait": "neutral", "text": "Так. Спокойно. Это всего лишь неоднородная смесь с амбициями."},
+    {"speaker": "cat", "portrait": "curious", "text": "С амбициями и уткой. Смотрите, пена!"},
+    {"speaker": "rita", "portrait": "happy", "text": "Какая красивая!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Какая мокрая."},
+    {"speaker": "master", "portrait": "neutral", "text": "Фаза первая: определить тип смеси. Фаза вторая: выбрать метод. Фаза третья: порядок."},
+    {"speaker": "cat", "portrait": "curious", "text": "Фаза четвёртая: не паниковать."},
+    {"speaker": "master", "portrait": "neutral", "text": "Это не фаза, это состояние."},
+    {"speaker": "cat", "portrait": "neutral", "text": "У меня — состояние."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если пена дойдёт до ста?"},
+    {"speaker": "cat", "portrait": "curious", "text": "Тогда она примет форму утки. Второй раз."},
+    {"speaker": "rita", "portrait": "curious", "text": "А потом?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потом мы скажем, что так и планировали."},
+    {"speaker": "master", "portrait": "happy", "text": "Победа! Обед спасён. Весы... чуть ровнее."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И страница. Смотрите: символы стёрты."},
+    {"speaker": "rita", "portrait": "curious", "text": "Это элементаль!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это проблема. Элементаль — потом."}
+  ],
+  "choices": []
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Академия Тихого Пламени — Пролог: Ворота</title>
+<title>Академия Тихого Пламени — Пролог</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/base.css">
 </head>
@@ -23,9 +23,9 @@
   <main id="stage">
     <!-- ================= TITLE / PARTY ================= -->
     <section id="screen-title" class="screen" aria-labelledby="titleHeading">
-      <p class="eyebrow">Пролог · P0 · Ворота</p>
+      <p class="eyebrow">Пролог · P0–P4</p>
       <h1 id="titleHeading">Академия<br>Тихого Пламени</h1>
-      <p class="lead">Дело о перевёрнутой тележке. Осмотри ворота, проведи тесты и подпиши банки — без спешки и без таймера.</p>
+      <p class="lead">Дело о перевёрнутой тележке. Осмотри ворота, проведи тесты, разберись с телами, смесями и разделением — без спешки и без таймера.</p>
 
       <form id="partyForm" class="panel" autocomplete="off">
         <h2>Создай героя</h2>
@@ -50,7 +50,7 @@
           <select id="players" name="players"></select>
         </label>
 
-        <p class="note">Партия — до 6 героев. В M2 активен один герой, остальные подключатся позже.</p>
+        <p class="note">Партия — до 6 героев. В Прологе активен один герой, остальные подключатся позже.</p>
         <button id="btnStart" class="btn btn-primary" type="submit">Начать</button>
       </form>
 
@@ -64,12 +64,30 @@
       <p id="bootError" class="boot-error" role="alert" hidden></p>
     </section>
 
+    <!-- ================= MAP ================= -->
+    <section id="screen-map" class="screen" hidden aria-labelledby="mapHeading">
+      <div id="mapBody"></div>
+      <div class="panel panel-quiet">
+        <p id="mapStats" class="progress-line"></p>
+        <div class="actions">
+          <button id="btnMapCodex" class="btn" type="button">Кодекс</button>
+          <button id="btnMapHub" class="btn" type="button">Хаб</button>
+          <button id="btnMapReset" class="btn btn-ghost" type="button">Сбросить сохранение</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HUB ================= -->
+    <section id="screen-hub" class="screen" hidden aria-labelledby="hubHeading">
+      <div id="hubBody"></div>
+    </section>
+
     <!-- ================= SCENE (M0) ================= -->
     <section id="screen-scene" class="screen" hidden aria-labelledby="sceneHeading">
       <div class="screen-head">
         <p class="eyebrow">M0 · Обследование сцены</p>
         <h2 id="sceneHeading">Ворота Академии</h2>
-        <p class="lead" id="sceneGoal">Осмотри 3 объекта: тележка, вывеска, кот.</p>
+        <p class="lead" id="sceneGoal">Осмотри 3 объекта.</p>
       </div>
 
       <div class="scene-frame">
@@ -238,6 +256,10 @@
 
           <path d="M0 602 Q250 572 500 600 T1000 590 L1000 640 L0 640 Z" fill="#06181c"/>
         </svg>
+        <div id="sceneArtPlaceholder" class="scene-placeholder" hidden>
+          <span id="scenePlaceholderIcon" aria-hidden="true">⚗</span>
+          <p id="scenePlaceholderTitle">Сцена</p>
+        </div>
         <div id="hotspots" class="hotspots"></div>
       </div>
 
@@ -253,7 +275,7 @@
 
     <!-- ================= DIALOGUE ================= -->
     <section id="screen-dialogue" class="screen" hidden aria-labelledby="speaker">
-      <p class="eyebrow">P0 · Диалог</p>
+      <p id="dialogueEyebrow" class="eyebrow">P0 · Диалог</p>
       <div class="dialogue-card panel">
         <div id="portrait" class="portrait" data-who="cat" aria-hidden="true">Л</div>
         <div class="dialogue-body">
@@ -268,7 +290,7 @@
       </div>
     </section>
 
-    <!-- ================= TASK: INVESTIGATION ================= -->
+    <!-- ================= TASK: P0 INVESTIGATION ================= -->
     <section id="screen-task" class="screen" hidden aria-labelledby="taskHeading">
       <div class="screen-head">
         <p class="eyebrow">M9 + M1 · Расследование</p>
@@ -339,26 +361,58 @@
       </div>
     </section>
 
+    <!-- ================= LESSON (P1–P3) ================= -->
+    <section id="screen-lesson" class="screen" hidden aria-labelledby="lessonTitle">
+      <div class="screen-head">
+        <p id="lessonEyebrow" class="eyebrow">P1 · §1</p>
+        <h2 id="lessonTitle">Урок</h2>
+        <p id="lessonProgress" class="progress-line">заданий 0/0</p>
+      </div>
+      <div id="taskBody" class="task-body"></div>
+      <div class="actions">
+        <button id="btnLessonCodex" class="btn" type="button">Кодекс</button>
+        <button id="btnLessonMap" class="btn btn-ghost" type="button">На карту</button>
+      </div>
+    </section>
+
+    <!-- ================= BOSS (P4) ================= -->
+    <section id="screen-boss" class="screen" hidden aria-labelledby="bossHeading">
+      <div class="screen-head">
+        <p class="eyebrow">P4 · босс · M2 + M4</p>
+        <h2 id="bossHeading">Буря в колбе</h2>
+      </div>
+      <div id="bossBody" class="panel boss-panel"></div>
+      <div class="actions">
+        <button id="btnBossCodex" class="btn" type="button">Кодекс</button>
+      </div>
+    </section>
+
     <!-- ================= RESULT ================= -->
     <section id="screen-result" class="screen" hidden aria-labelledby="resultHeading">
       <div class="screen-head">
-        <p class="eyebrow">Пролог · P0 пройден</p>
-        <h2 id="resultHeading">Дело закрыто</h2>
+        <p id="resultEyebrow" class="eyebrow">Пролог</p>
+        <h2 id="resultHeading">Узел пройден</h2>
       </div>
       <div class="panel">
         <p id="resultText" class="lead"></p>
+        <p id="resultStars" class="result-stars" aria-label="Звёзды"></p>
         <ul id="resultStats" class="stats"></ul>
-        <p class="note">Полное продолжение пролога — P1–P4 — в следующем спринте.</p>
       </div>
       <div class="actions">
-        <button id="btnPlayAgain" class="btn btn-primary" type="button">Играть снова</button>
-        <button id="btnResultReset" class="btn btn-ghost" type="button">Сбросить сохранение</button>
+        <button id="btnToHub" class="btn btn-primary" type="button">В хаб</button>
+        <button id="btnToMap" class="btn" type="button">На карту</button>
+        <button id="btnResultCodex" class="btn btn-ghost" type="button">Кодекс</button>
       </div>
+    </section>
+
+    <!-- ================= CODEX ================= -->
+    <section id="screen-codex" class="screen" hidden aria-labelledby="codexHeading">
+      <div id="codexBody"></div>
     </section>
   </main>
 
   <footer class="foot">
-    <p>Пролог · P0 · движок M2 · контент из JSON</p>
+    <p>Пролог · P0–P4 · движок M2/M3 · контент из JSON</p>
   </footer>
 </div>
 

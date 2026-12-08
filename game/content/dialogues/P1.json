@@ -1,0 +1,25 @@
+{
+  "id": "P1",
+  "node": "P1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Итак: стол — тело. Стекло — вещество. Стеклянный стол — и то и другое, и повод для личного кризиса."},
+    {"speaker": "cat", "portrait": "curious", "text": "Кота не сортируй. Кот — это состояние души."},
+    {"speaker": "master", "portrait": "neutral", "text": "Лакмус, вылезь. Ты тело."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Спорно."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я принесла образцы! Некоторые даже подписаны!"},
+    {"speaker": "cat", "portrait": "curious", "text": "Некоторые даже правильно."},
+    {"speaker": "master", "portrait": "neutral", "text": "Ваша задача — разложить карточки. И не попасться на чашку."},
+    {"speaker": "hero", "portrait": "neutral", "text": "На какую чашку?"},
+    {"speaker": "master", "portrait": "neutral", "text": "На стеклянную. Она тело, но сделана из вещества. Как студент: тело, но состоит из сомнений."},
+    {"speaker": "cat", "portrait": "curious", "text": "И сахара. Он в кармане."},
+    {"speaker": "master", "portrait": "neutral", "text": "После сортировки покажите состав трёх предметов. Наука любит конкретику."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И не любит, когда её едят."}
+  ],
+  "choices": []
+}

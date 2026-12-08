@@ -1,6 +1,6 @@
 // Сейв в localStorage. Любая ошибка хранилища не должна ломать игру.
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export function createSave({ key = "quiet-flame-academy", version = SAVE_VERSION } = {}) {
   let usable = probe();
@@ -21,7 +21,8 @@ export function createSave({ key = "quiet-flame-academy", version = SAVE_VERSION
     const next = { ...raw };
     if (!Number.isInteger(next.version)) next.version = 0;
     if (next.version < version) {
-      // v0 → v1: прогресс P0 раньше не сохранялся; недостающие поля дополняет main.
+      // v1 → v2: добавлены прогресс P1–P4, Кодекс, звёзды, инвентарь и ранг.
+      // Недостающие поля дополняет main: старый прогресс P0 сохраняется.
       next.version = version;
     }
     return next;

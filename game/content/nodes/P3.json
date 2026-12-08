@@ -1,0 +1,141 @@
+{
+  "id": "P3",
+  "act": "act0",
+  "title": "Практикум: разделение",
+  "section": "ПР1",
+  "pages": [24, 24],
+  "type": "practice",
+  "duration_min": 12,
+  "scene": "lab",
+  "dialogue": "P3",
+  "tasks": ["P3-T1", "P3-T2", "P3-T3"],
+  "mechanics": ["M4"],
+  "codex": ["separation"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["ПР1", "separation"],
+  "next": "P4",
+  "ac": [
+    "P3-T1: определены компоненты смеси: песок, соль, вода.",
+    "P3-T2: выбраны 4 метода разделения.",
+    "P3-T3: порядок отстаивание → фильтрование → перегонка (частичная) → выпаривание остатка.",
+    "Неверный порядок даёт данные и ошибку, но не блокирует.",
+    "Безопасность: горячая посуда, работа с учителем."
+  ],
+  "sceneData": {
+    "id": "lab",
+    "title": "Лаборатория",
+    "goal": "Осмотри практикум: смесь, станции, фильтр.",
+    "hotspots": [
+      {
+        "id": "mixture",
+        "label": "Смесь",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Песок, соль и вода. Разделим по порядку.",
+        "rect": {"x": 6, "y": 8, "w": 30, "h": 28}
+      },
+      {
+        "id": "stations",
+        "label": "Станции",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "План: отстаиваем, фильтруем, выпариваем, перегоняем.",
+        "rect": {"x": 42, "y": 8, "w": 30, "h": 28}
+      },
+      {
+        "id": "filter",
+        "label": "Фильтр",
+        "required": true,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "А что не пройдёт через бумагу?",
+        "rect": {"x": 6, "y": 44, "w": 30, "h": 30}
+      },
+      {
+        "id": "burner",
+        "label": "Горелка",
+        "required": false,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Горячая посуда: работай с учителем.",
+        "rect": {"x": 42, "y": 44, "w": 26, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "P3-T1": {
+      "id": "P3-T1",
+      "mechanic": "M4",
+      "mode": "components",
+      "prompt": "Определи компоненты смеси",
+      "mixture": {"label": "песок, соль, вода", "components": ["sand", "salt", "water"]},
+      "options": [
+        {"id": "sand", "name": "песок", "property": "не растворяется, тяжелее воды", "correct": true},
+        {"id": "salt", "name": "соль", "property": "растворяется в воде", "correct": true},
+        {"id": "water", "name": "вода", "property": "растворитель", "correct": true},
+        {"id": "sugar", "name": "сахар", "property": "растворяется, но его здесь нет", "correct": false},
+        {"id": "oil", "name": "масло", "property": "не смешивается с водой, но его здесь нет", "correct": false}
+      ],
+      "hints": {
+        "nudge": "Что осядет, что растворится, что останется жидким?",
+        "rule": "Компонент — вещество, которое уже есть в смеси.",
+        "solution": "Песок — нерастворим и тяжелее; соль — растворима; вода — растворитель."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Выбор компонентов смеси", "keyboard": true}
+    },
+    "P3-T2": {
+      "id": "P3-T2",
+      "mechanic": "M4",
+      "mode": "methods",
+      "prompt": "Выбери методы разделения",
+      "options": [
+        {"id": "settling", "name": "отстаивание", "correct": true},
+        {"id": "filtering", "name": "фильтрование", "correct": true},
+        {"id": "distillation", "name": "перегонка (частичная)", "correct": true},
+        {"id": "evaporation", "name": "выпаривание остатка", "correct": true},
+        {"id": "magnet", "name": "магнит", "correct": false, "why": "Магнит не заберёт ни песок, ни соль, ни воду."},
+        {"id": "freezing", "name": "замораживание", "correct": false, "why": "Замораживание не разделит эту смесь на компоненты."}
+      ],
+      "hints": {
+        "nudge": "Каждый метод убирает свой компонент.",
+        "rule": "Песок — фильтр, соль — выпаривание, вода — перегонка.",
+        "solution": "Отстаивание, фильтрование, перегонка (частичная), выпаривание остатка."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Выбор методов разделения", "keyboard": true}
+    },
+    "P3-T3": {
+      "id": "P3-T3",
+      "mechanic": "M4",
+      "mode": "order",
+      "prompt": "Выстрой станции по порядку и запусти поток",
+      "stations": [
+        {"id": "settling", "name": "Отстаивание", "why": "Песок оседает."},
+        {"id": "filtering", "name": "Фильтрование", "why": "Фильтр задерживает песок."},
+        {"id": "distillation", "name": "Перегонка (частичная)", "why": "Вода испаряется и конденсируется; не до суха."},
+        {"id": "evaporation", "name": "Выпаривание остатка", "why": "Вода уходит, соль остаётся."}
+      ],
+      "answer": ["settling", "filtering", "distillation", "evaporation"],
+      "errors": {
+        "evaporation-before-distillation": "Если выпарить всё до перегонки, перегонять будет нечего: останется соль.",
+        "filter-before-settling": "Сначала песок оседает — так фильтр не забьётся.",
+        "distillation-before-filtering": "Песок забьёт фильтр, если не отфильтровать раньше."
+      },
+      "safety": "Горячая посуда: работай с учителем.",
+      "hints": {
+        "nudge": "С чего начать: что осядет?",
+        "rule": "Отстаивание → фильтрование → перегонка → выпаривание.",
+        "solution": "Отстаивание, фильтрование, перегонка (частичная), выпаривание остатка."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Четыре станции и порядок запуска", "keyboard": true}
+    }
+  }
+}

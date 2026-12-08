@@ -3,8 +3,8 @@
   "title": "Пролог",
   "region": "academy_gate",
   "rank": "novice",
-  "nodes": ["P0"],
+  "nodes": ["P0", "P1", "P2", "P3", "P4"],
   "palette": "amber_teal",
   "music": "gate_placeholder",
-  "description": "Ворота Академии Тихого Пламени: первое дело стажёра."
+  "description": "Ворота Академии Тихого Пламени: первое дело стажёра и путь до босса «Буря в колбе»."
 }

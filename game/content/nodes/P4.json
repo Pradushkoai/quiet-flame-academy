@@ -1,0 +1,122 @@
+{
+  "id": "P4",
+  "act": "act0",
+  "title": "Буря в колбе",
+  "section": "§1–2, ПР1",
+  "pages": [16, 24],
+  "type": "boss",
+  "duration_min": 10,
+  "scene": "dining_hall",
+  "dialogue": "P4",
+  "tasks": ["P4-B1", "P4-B2", "P4-B3"],
+  "mechanics": ["M2", "M4"],
+  "codex": ["separation", "mixture"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 3,
+    "item": "prologue_page",
+    "rank": "Ученик",
+    "tools": ["funnel", "filter", "burner"]
+  },
+  "tags": ["boss", "mixture", "separation"],
+  "next": null,
+  "ac": [
+    "P4-B1: 3 раунда типа смеси: суп, процеженный бульон, компот с фруктами.",
+    "P4-B2: метод для каждого слоя: песок — фильтрование, соль — выпаривание, вода — перегонка.",
+    "P4-B3: порядок отстаивание → фильтрование → перегонка (частичная) → выпаривание остатка.",
+    "Метр пены 0→100: верное −20, ошибка +10; 100 — не проигрыш.",
+    "Победа: пена оседает, обед спасён, страница с пустыми клетками.",
+    "Награда: ранг Ученик, страница, инструменты, искры."
+  ],
+  "sceneData": {
+    "id": "dining_hall",
+    "title": "Столовая",
+    "goal": "Осмотри столовую: котёл, пена, кот на люстре.",
+    "hotspots": [
+      {
+        "id": "cauldron",
+        "label": "Котёл «Вечный обед»",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Кто добавил в суп дрожжи?",
+        "rect": {"x": 8, "y": 10, "w": 30, "h": 32}
+      },
+      {
+        "id": "foam",
+        "label": "Пена",
+        "required": true,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "С амбициями и уткой. Смотрите, пена!",
+        "rect": {"x": 44, "y": 8, "w": 28, "h": 30}
+      },
+      {
+        "id": "cat",
+        "label": "Кот на люстре",
+        "required": true,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "У меня — состояние.",
+        "rect": {"x": 76, "y": 8, "w": 20, "h": 26}
+      },
+      {
+        "id": "table",
+        "label": "Обеденный стол",
+        "required": false,
+        "speaker": "gavrila",
+        "speakerName": "Гаврила",
+        "text": "Я увольняюсь. В философию.",
+        "rect": {"x": 8, "y": 50, "w": 30, "h": 26}
+      }
+    ]
+  },
+  "bossData": {
+    "id": "P4-B",
+    "title": "Буря в колбе",
+    "meter": {"name": "пена", "start": 0, "goal": 100, "good": -20, "bad": 10, "cap": 100},
+    "phases": [
+      {
+        "id": "P4-B1",
+        "mechanic": "M2",
+        "title": "Фаза 1: тип смеси",
+        "types": [
+          {"id": "homogeneous", "name": "Однородная"},
+          {"id": "heterogeneous", "name": "Неоднородная"}
+        ],
+        "rounds": [
+          {"id": "soup", "label": "суп", "answer": "heterogeneous", "why": "В супе видны кусочки овощей и крупы — смесь неоднородная."},
+          {"id": "broth", "label": "процеженный бульон", "answer": "homogeneous", "why": "Процеженный бульон прозрачен: частиц не видно — смесь однородная."},
+          {"id": "compote", "label": "компот с фруктами", "answer": "heterogeneous", "why": "В компоте видны кусочки фруктов — смесь неоднородная."}
+        ]
+      },
+      {
+        "id": "P4-B2",
+        "mechanic": "M4",
+        "title": "Фаза 2: метод для слоя",
+        "layers": [
+          {"id": "sand", "label": "песок", "answer": "filtering", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "Песок нерастворим — его отделяют фильтрованием."},
+          {"id": "salt", "label": "соль", "answer": "evaporation", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "Соль растворена — её выделяют выпариванием."},
+          {"id": "water", "label": "вода", "answer": "distillation", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "Воду отделяют перегонкой."}
+        ]
+      },
+      {
+        "id": "P4-B3",
+        "mechanic": "M4",
+        "title": "Фаза 3: порядок",
+        "stations": [
+          {"id": "settling", "name": "Отстаивание"},
+          {"id": "filtering", "name": "Фильтрование"},
+          {"id": "distillation", "name": "Перегонка (частичная)"},
+          {"id": "evaporation", "name": "Выпаривание остатка"}
+        ],
+        "answer": ["settling", "filtering", "distillation", "evaporation"]
+      }
+    ],
+    "comic": {
+      "text": "Пена принимает форму утки. Второй раз. Обед пока не спасён, но кот аплодирует.",
+      "hint": "Не паникуй: сначала отстаивание, потом фильтрование, затем частичная перегонка и выпаривание остатка."
+    },
+    "victory": "Пена оседает. Обед спасён. Весы чуть ровнее, а на странице Кодекса — пустые клетки."
+  }
+}

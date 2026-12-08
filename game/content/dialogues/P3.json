@@ -1,0 +1,24 @@
+{
+  "id": "P3",
+  "node": "P3",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "happy", "text": "План: отстаиваем, фильтруем, выпариваем, перегоняем. И не пуфнем."},
+    {"speaker": "cat", "portrait": "curious", "text": "Три из четырёх — точно."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я всё проверила!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты проверила, что оно пуфнет."},
+    {"speaker": "master", "portrait": "neutral", "text": "Главное — порядок. Как в жизни. И в химии. И в очереди в столовую."},
+    {"speaker": "cat", "portrait": "curious", "text": "И в плане Риты. Там порядок тоже... есть."},
+    {"speaker": "hero", "portrait": "neutral", "text": "С чего начать?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "С вопроса: что осядет?"},
+    {"speaker": "rita", "portrait": "curious", "text": "А что не пройдёт через бумагу?"},
+    {"speaker": "master", "portrait": "neutral", "text": "А что испарится? Запишем все три."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И не перепутай: если сначала выпарить, перегонять будет нечего. Кроме соли. И сожаления."}
+  ],
+  "choices": []
+}

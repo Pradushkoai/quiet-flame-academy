@@ -1,0 +1,26 @@
+{
+  "id": "P2",
+  "node": "P2",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "gavrila": {"name": "Гаврила", "role": "повар"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "happy", "text": "Это компот. Я добавила всё, что нашла. Получился... опыт."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это не компот. Это преступление против вкуса."},
+    {"speaker": "gavrila", "portrait": "neutral", "text": "Я двадцать лет варю суп. Я знаю, как выглядит преступление."},
+    {"speaker": "master", "portrait": "happy", "text": "Прекрасно! Наглядно: неоднородная смесь. Видно все компоненты. И все сожалеют."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если добавить соли?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда будет солёное преступление."},
+    {"speaker": "master", "portrait": "neutral", "text": "Сначала классифицируйте шесть смесей. Потом приготовьте рассол для огурцов. Пять процентов. Кот привередлив."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот не привередлив. Кот профессионал."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я всё проверю!"},
+    {"speaker": "cat", "portrait": "curious", "text": "Ты проверь, что кот не синеет от вида пересола."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Кто?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот. От вида. Он не пробует — правила важнее."}
+  ],
+  "choices": []
+}
