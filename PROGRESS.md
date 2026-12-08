@@ -1,7 +1,7 @@
 ---
 current_stage: M2
 status: not_started
-last_commit: "a41bdf3"
+last_commit: "a417816"
 last_update: "2026-12-08"
 next_action: "M2: create game/ skeleton and make P0 playable from JSON"
 blockers: []
@@ -84,7 +84,8 @@ blockers: []
 
 | Дата | Этап | Коммит | Статус | Заметка |
 |---|---|---|---|---|
-| 2026-12-08 | setup | `a41bdf3` | done | создана точка входа и контракт |
+| 2026-12-08 | setup | `a41bdf3` | done | документация и аудит |
+| 2026-12-08 | setup | `a417816` | done | создана точка входа, контракт и состояние |
 
 ## 6. Допущения
 
