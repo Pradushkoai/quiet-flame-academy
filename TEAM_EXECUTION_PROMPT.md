@@ -69,14 +69,14 @@ review-проход: сначала реализация, потом прове�
 |---|---|---|---|
 | M0 | done | документация | `design/full-spec/` |
 | M1 | done | арт-прототип «Ворота» | `prototype/` |
-| **M2** | **следующий** | движок + P0 из JSON | `15`, `09`, P0 в `05`/`12`/`06` |
-| M3 | pending | Пролог целиком | P0–P4, `05`/`12`/`06` |
-| M4 | pending | Акт I | I1–I7, `05`/`12`/`06` |
-| M5 | pending | PWA/мобильный | `09` §6, `11-ux` |
-| M6 | pending | Акты II–V + финал | 23 узла, `11`, `12`, `07` |
-| M7 | pending | полировка/QA | `13`, `08`, `09` |
-| M8 | pending | Android | `09` §6, `10` |
-| FINAL | pending | финальная приёмка | §11 |
+| **M2** | **следующий** | движок + P0 из JSON | `design/full-spec/15-implementation-backlog.md`, `design/full-spec/09-tech-qa-production.md`, P0 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
+| M3 | pending | Пролог целиком | P0–P4 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
+| M4 | pending | Акт I | I1–I7 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
+| M5 | pending | PWA/мобильный | `design/full-spec/09-tech-qa-production.md` (§6), `design/11-ux-wireframes.md` |
+| M6 | pending | Акты II–V + финал | 23 узла: `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/11-dialogues-acts-2-5.md`, `design/full-spec/07-bosses.md` |
+| M7 | pending | полировка/QA | `design/full-spec/13-balance-qa.md`, `design/full-spec/08-art-audio-assets.md`, `design/full-spec/09-tech-qa-production.md` |
+| M8 | pending | Android | `design/full-spec/09-tech-qa-production.md` (§6), `design/10-tech-and-production.md` |
+| FINAL | pending | финальная приёмка | §11 этого файла |
 
 ### M2 — движок + P0
 
@@ -132,12 +132,18 @@ review-проход: сначала реализация, потом прове�
 4. **Тесты.** Запусти smoke и добавь проверки на новый код.
 5. **Ревью.** Пройди AC как тестировщик, проверь 390×844 и 1280×800,
    console errors = 0, отсутствие клик-заглушек.
-6. **Коммит.** `git status`, `git diff`, `git add` точных файлов,
-   `git diff --cached --check`, коммит.
-7. **Push.** `git push origin HEAD`. Если push упал — стоп и отчёт.
-8. **Состояние.** Обнови `PROGRESS.md`: чекбоксы, `last_commit`,
-   `next_action`, `last_update`, журнал.
+6. **Состояние.** Обнови `PROGRESS.md` **до** коммита: чекбоксы, `status`,
+   `next_action`, `last_commit`, `last_update`, журнал.
+   `last_commit` — последний коммит до этого обновления
+   (`git log -1 --format=%h`). После коммита он отстаёт на один — это нормально:
+   при resume доверяем `git log` (`TEAM_ENTRY.md` §4/§6).
+7. **Коммит.** `git status`, `git diff`, `git add <точные файлы>` — вместе с
+   `PROGRESS.md`, без чужих изменений; `git diff --cached --check`, затем коммит:
+   `feat(<stage>): ...` если этап завершён, `wip(<stage>): ...` если работа
+   прервана внутри этапа.
+8. **Push.** `git push origin HEAD`. Если push упал — стоп и отчёт.
 9. **Отчёт.** 5–8 строк: что сделано, что проверено, что дальше.
+   `PROGRESS.md` не остаётся незакоммиченным.
 10. **Следующий этап.** Только если текущий `done` и все AC закрыты.
 
 ---
@@ -149,7 +155,9 @@ review-проход: сначала реализация, потом прове�
 1. Прочитай `TEAM_ENTRY.md`.
 2. Прочитай `PROGRESS.md`.
 3. Сверь `last_commit` с `git log`.
-4. Если дерево грязное — не очищай; продолжи или сделай checkpoint.
+4. Если дерево грязное — не очищай; раздели изменения на свои (в scope
+   этапа) и чужие (`TEAM_ENTRY.md` §5): свои — продолжай или checkpoint,
+   чужие — не коммить и не перезаписывать.
 5. Если `STATUS: in_progress` — найди первый невыполненный AC.
 6. Если `STATUS: done`, но чекбоксы не все — вернись к невыполненным.
 7. Если `STATUS: blocked` — проверь блокер; если снят, продолжай.
@@ -183,8 +191,15 @@ git push origin HEAD
 
 Типы коммитов: `feat`, `fix`, `test`, `docs`, `refactor`, `chore`, `wip`.
 
-После каждого этапа — обязательный commit + push. Внутри этапа при
-прерывании — checkpoint `wip(<stage>): ...` + push + обновление `PROGRESS.md`.
+После каждого этапа — обязательный commit + push. Порядок фиксирован:
+обновить `PROGRESS.md` (§5 п. 6) → `git add` точных файлов вместе с ним →
+коммит `feat(<stage>): ...` (этап завершён) или `wip(<stage>): ...`
+(работа прервана) → push. `PROGRESS.md` не остаётся незакоммиченным.
+
+При блокере (§10) — то же самое до остановки: `status: blocked`, блокер в
+`blockers`, checkpoint `wip(<stage>): blocked ...`. Если push невозможен —
+оставить обновлённое состояние в дереве и указать это в отчёте
+(`TEAM_ENTRY.md` §5).
 
 ---
 
@@ -211,7 +226,11 @@ blockers: []
 - `done` — только если все AC этапа отмечены и есть коммит.
 - `blockers` — конкретные, с ссылкой на файл/ошибку.
 - `next_action` — одно следующее действие, а не список.
-- После каждого коммита обновлять `last_commit` и журнал.
+- Обновлять состояние (чекбоксы, `status`, `next_action`, `last_commit`, журнал)
+  **до** коммита, в том же коммите (§5 п. 6–7), а не после push.
+- `last_commit` — последний коммит перед этим обновлением; после коммита он
+  отстаёт на один, и это нормально: при resume доверяем `git log`
+  (`TEAM_ENTRY.md` §4).
 - Не удалять историю; добавлять записи.
 
 ---
