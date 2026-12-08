@@ -21,7 +21,7 @@
 | Android | после веб-версии |
 
 **Текущие правки и что переделываем:** [`REWORK.md`](REWORK.md) — «что есть / как будет».
-**Старт команды:** [`START_TEAMLEAD.md`](START_TEAMLEAD.md) — бриф тимлида на текущий спринт.
+**Бриф M2:** [`START_TEAMLEAD.md`](START_TEAMLEAD.md) — задача текущего этапа.
 **План полной документации:** [`PLAN.md`](PLAN.md) — этапы, гейты, рубрика качества.
 **Промт для исполнителя:** [`IMPLEMENTATION_PROMPT.md`](IMPLEMENTATION_PROMPT.md) — исторический промт документации.
 
