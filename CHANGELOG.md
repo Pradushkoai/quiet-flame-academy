@@ -3,6 +3,14 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.3.0] — 2026-12-08
+
+### Добавлено
+- `design/full-spec/` — production-пакет:
+  story bible, humor bible, 18 механик, 17 experiment cards,
+  35 node-specs, диалоги, 7 боссов, арт/звук, техконтракт, QA и трассировка.
+- Пакет закрывает документацию до кода; реализация не начата.
+
 ## [0.2.7] — 2026-12-07
 
 ### Добавлено
