@@ -23,13 +23,17 @@
 - Production-пакет: `design/full-spec/README.md`; при расхождении приоритет у
   `full-spec/`.
 - Запуск команды: `TEAM_ENTRY.md`; правила — `TEAM_EXECUTION_PROMPT.md`;
-  состояние — `PROGRESS.md`. После каждого этапа — commit + push + обновление
-  `PROGRESS.md`.
+  состояние — `PROGRESS.md`.
+- После каждого этапа: перед коммитом обновить `PROGRESS.md` и `CHANGELOG.md`;
+  при смене этапа синхронизировать статус в `README.md`, `AGENTS.md`,
+  `START_TEAMLEAD.md` и `design/full-spec/15-implementation-backlog.md`.
+  Документация входит в тот же коммит, что и этап.
+- Код расходится с `design/full-spec/` — правится код; смена продуктового
+  решения — отдельный `docs:`-коммит с обоснованием.
 - При изменении цифр (узлы, боссы, статьи, механики) обновлять все файлы, где они
   упомянуты.
 - Новый термин — статья в `design/08-codex-and-education.md` + тег в задаче.
 - Новый узел — `design/04-campaign.md` + сценарий акта.
-- Изменения фиксировать в `CHANGELOG.md`.
 
 ## Проверка перед пушем
 

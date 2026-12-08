@@ -3,6 +3,15 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.4.3] — 2026-12-08
+
+### Добавлено
+- Правила ведения документации: перед коммитом этапа обновлять `PROGRESS.md` и
+  `CHANGELOG.md`; при смене этапа синхронизировать статус в `README.md`,
+  `AGENTS.md`, `START_TEAMLEAD.md`, `design/full-spec/15-implementation-backlog.md`.
+- Код приводится к `design/full-spec/`; смена продуктового решения — отдельный
+  `docs:`-коммит с обоснованием.
+
 ## [0.4.2] — 2026-12-08
 
 ### Добавлено
