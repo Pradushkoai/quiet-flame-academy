@@ -25,12 +25,26 @@
 **План полной документации:** [`PLAN.md`](PLAN.md) — этапы, гейты, рубрика качества.
 **Промт для исполнителя:** [`IMPLEMENTATION_PROMPT.md`](IMPLEMENTATION_PROMPT.md) — исторический промт документации.
 
+## Запуск команды
+
+В текстовом параметре команды передай:
+
+```text
+TEAM_ENTRY.md
+```
+
+Точка входа сама подхватит [`TEAM_EXECUTION_PROMPT.md`](TEAM_EXECUTION_PROMPT.md)
+и [`PROGRESS.md`](PROGRESS.md), определит место остановки и продолжит работу.
+
 ## Что в репозитории
 
 ```
 quiet-flame-academy/
   design/          — полный проектный пакет игры
   prototype/       — визуальный прототип экрана «Ворота»
+  TEAM_ENTRY.md    — точка входа для запуска команды
+  TEAM_EXECUTION_PROMPT.md — контракт разработки M2–M8
+  PROGRESS.md      — состояние и журнал возобновлений
   README.md        — этот файл
   CHANGELOG.md     — история версий
   CONTRIBUTING.md  — правила работы

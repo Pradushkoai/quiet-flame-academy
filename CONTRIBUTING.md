@@ -22,6 +22,9 @@
 - Игра: `design/README.md` — карта документов.
 - Production-пакет: `design/full-spec/README.md`; при расхождении приоритет у
   `full-spec/`.
+- Запуск команды: `TEAM_ENTRY.md`; правила — `TEAM_EXECUTION_PROMPT.md`;
+  состояние — `PROGRESS.md`. После каждого этапа — commit + push + обновление
+  `PROGRESS.md`.
 - При изменении цифр (узлы, боссы, статьи, механики) обновлять все файлы, где они
   упомянуты.
 - Новый термин — статья в `design/08-codex-and-education.md` + тег в задаче.

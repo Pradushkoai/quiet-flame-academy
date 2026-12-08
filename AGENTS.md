@@ -30,8 +30,11 @@ design/full-spec/ — production-пакет: story bible, humor bible, 18 мех
                    17 опытов, 35 node-specs + node-data, диалоги, боссы,
                    арт/звук, техконтракт, QA, трассировка, backlog
 prototype/       — визуальный прототип экрана «Ворота» (HTML/SVG/JS)
+TEAM_ENTRY.md    — точка входа для команды (параметр запуска)
+TEAM_EXECUTION_PROMPT.md — контракт последовательной разработки M2–M8
+PROGRESS.md      — состояние, чек-листы, журнал возобновлений
 REWORK.md        — журнал переделок: что есть и как будет
-START_TEAMLEAD.md — стартовый бриф тимлида для первого спринта
+START_TEAMLEAD.md — бриф текущего этапа M2
 README.md        — описание проекта
 CHANGELOG.md     — история версий
 CONTRIBUTING.md  — правила работы
@@ -53,7 +56,9 @@ M2 (движок + P0 из JSON).
 ## Команда
 
 - Пайплайн: `teamlead` → `programmer` → `teamlead` (ревью) → `tester` → `teamlead`.
-- Точка входа: `START_TEAMLEAD.md`. С него начинается текущий спринт M2.
+- Запуск: в текстовом параметре команды передаётся `TEAM_ENTRY.md`.
+- Контракт исполнения: `TEAM_EXECUTION_PROMPT.md`; состояние — `PROGRESS.md`.
+- `START_TEAMLEAD.md` — бриф текущего этапа M2.
 - Тимлид и команда **глобальные** (`~/.config/opencode/agents/`), одинаковые для всех
   проектов. Project-local агентов не создавать; проектные нюансы — в этом файле и
   `START_TEAMLEAD.md`.
