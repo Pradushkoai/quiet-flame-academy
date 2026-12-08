@@ -1,12 +1,12 @@
-# Стартовый бриф тимлида — M5
+# Стартовый бриф тимлида — M6
 
 > **Запуск:** `TEAM_ENTRY.md` — единственный параметр команды.
 > **Контракт:** `TEAM_EXECUTION_PROMPT.md`.
 > **Состояние:** `PROGRESS.md`.
-> Этот файл — бриф текущего этапа M5.
+> Этот файл — бриф текущего этапа M6.
 
 Ты тимлид проекта **«Академия Тихого Пламени»** — образовательной RPG по химии 7 класса.
-Документация закрыта; Пролог и Акт I играются; текущий спринт — **M5: PWA/мобильный**.
+Документация закрыта; Пролог, Акт I и PWA играются; текущий спринт — **M6: Акты II–V и финал**.
 
 > Тимлид и команда — **глобальные**, одинаковые для всех проектов.
 > Не создавай project-local агентов. Этот файл — проектное дополнение к глобальному
@@ -28,10 +28,17 @@
    - `AGENTS.md` — правила проекта;
    - `design/full-spec/README.md` — индекс production-пакета;
    - `design/full-spec/15-implementation-backlog.md` — спринты и структура `game/`;
+   - `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md` —
+     узлы II1–II5, III1–III6, IV1–IV6, V1–V5, F1 (AC, задания, ответы);
+   - `design/full-spec/11-dialogues-acts-2-5.md`, `design/full-spec/06-dialogues.md`
+     — диалоги Актов II–V и финала;
+   - `design/full-spec/03-mechanics-bible.md` — механики M9–M13;
+   - `design/full-spec/07-bosses.md` — 5 боссов и фазы;
+   - `design/full-spec/04-experiments.md` — химия и safety;
    - `design/full-spec/09-tech-qa-production.md` — схемы, state machine, сейв;
-   - `design/10-tech-and-production.md` — платформа, офлайн, PWA;
-   - `game/index.html`, `game/js/main.js`, `game/js/engine/save.js` — текущая точка
-     входа, загрузка контента и сейв.
+   - `design/full-spec/10-traceability.md` — матрица «узел → механика → Кодекс»;
+   - `game/js/main.js`, `game/js/engine/content.js`, `game/js/engine/scene.js`,
+     `game/js/engine/boss.js` — текущая загрузка контента и боссы.
 3. Проверь `git status`. Рабочее дерево должно быть чистым или понятным.
 4. Тимлид **не правит код**; код правит `programmer`. Если у тебя есть права на
    `edit`/`write` в `game/` — не используй их для реализации, только для ревью.
@@ -40,73 +47,101 @@
 
 - 12 основных документов `design/` + 16 production-файлов `design/full-spec/`.
 - 35 node-specs и 35 node-data, 18 механик, 17 опытов, 7 боссов, 72 статьи.
-- Полные диалоги: Пролог/Акт I/финал — `06-dialogues.md`, Акты II–V —
+- Полные диалоги всех актов: Пролог/Акт I/финал — `06-dialogues.md`, Акты II–V —
   `11-dialogues-acts-2-5.md`.
 - Визуальный прототип «Ворота»: painterly-концепт + SVG-схема, расследование
   «Дело о перевёрнутой тележке», Кодекс, smoke-тест `prototype/tests/smoke.mjs`.
-- **M2–M4 готовы:** `game/` играет Пролог P0–P4 и Акт I I1–I7 из JSON — сцена,
+- **M2–M5 готовы:** `game/` играет Пролог P0–P4 и Акт I I1–I7 из JSON — сцена,
   диалог, механики M1–M9, боссы («Буря в колбе», «Пустотный элементаль»), карта,
-  Кодекс, партия 1–6, сейв v3, `node game/tests/smoke.mjs` — 1757 проверок.
+  Кодекс, партия 1–6, сейв v3, `node game/tests/smoke.mjs` — 1972 проверки.
+- **PWA:** `game/manifest.webmanifest`, `game/sw.js` с офлайн-кэшем Пролога и
+  Акта I, установка/обновление, offline-индикатор, safe-area, иконки
+  (`game/assets/icons/`), `game/js/pwa.js`.
 
-## 2. Текущий спринт M5
+## 2. Текущий спринт M6
 
-**Outcome:** игра устанавливается на Android и запускается офлайн из кэша,
-вертикальный срез (Пролог + Акт I) играется без сети.
+**Outcome:** вся кампания играется от P0 до финала: Акты II–V и финал F1
+проходятся на тех же правилах, что Пролог и Акт I, с 5 боссами, финальным
+выбором и эпилогом; линия не рвётся на переходах между актами.
 
 Scope:
 
-1. `game/manifest.webmanifest`: `name`, `short_name`, `start_url`, `scope`,
-   `display: standalone`, `theme_color`, `background_color`, иконки 192/512
-   (+ `maskable`).
-2. `game/sw.js`: precache оболочки (`index.html`, `css/`, `js/`, `content/`,
-   иконки), версионированный кэш, удаление старых кэшей, стратегии
-   (cache-first для оболочки, network-first/stale-while-revalidate для контента).
-3. `game/js/pwa.js`: регистрация service worker, `beforeinstallprompt`,
-   кнопка/баннер установки, обработка обновления (`skipWaiting` + перезагрузка),
-   индикатор офлайн-режима.
-4. `game/index.html`: `<link rel="manifest">`, `theme-color`, `apple-touch-icon`,
-   подключение `js/pwa.js`, регистрация в текущей точке входа.
-5. `game/css/base.css`: install-баннер, offline-плашка, `safe-area-inset-*`,
-   мобильные правки без изменения стиля сцены.
-6. `game/assets/icons/`: иконки 192×192, 512×512, maskable, apple-touch.
-7. `game/tests/smoke.mjs`: статические проверки — манифест (поля, иконки,
-   `display`), список precache покрывает оболочку и контент Пролога/Акта I.
+1. 23 узла (22 + финал) из `05-node-specs.md` / `12-node-data.md`:
+   - Акт II — II1–II5 (5 узлов);
+   - Акт III — III1–III6 (6 узлов);
+   - Акт IV — IV1–IV6 (6 узлов);
+   - Акт V — V1–V5 (5 узлов);
+   - финал — F1.
+2. Механики M9–M13: M9 «Наблюдение признаков», M10 «Весы уравнений»,
+   M11 «Сборка прибора и газ», M12 «Кислотно-щелочная дуэль», M13 «Очистка воды»;
+   M9 уже есть в `game/js/engine/tasks/m9-signs.js` — расширить, не дублировать.
+3. Диалоги Актов II–V и финала из `11-dialogues-acts-2-5.md` и `06-dialogues.md`
+   (финал): в `game/content/dialogues/`, без дословного копирования учебника.
+4. 5 боссов по `07-bosses.md` и фазам: II5 «Хаос Несбалансированных Реакций»,
+   III6 «Пепельный голем», IV6 «Соляной страж», V5 «Кислотный туман»,
+   F1 «Разрыв Равновесия».
+5. Акты в `game/content/acts/` + `acts/index.json`: переходы, карта, звёзды,
+   искры, открытие статей Кодекса по `10-traceability.md`.
+6. Финальный выбор и эпилог по `06-dialogues.md`; трассировка без дыр:
+   каждый узел → механика → статья Кодекса.
+7. `game/tests/smoke.mjs`: прохождение каждого нового узла, боссов, финала;
+   статические проверки контента актов.
+8. `game/sw.js`: precache покрывает новый контент — офлайн работает и после M6.
 
-Не делать в этом спринте: Акты II–V (M6), Android/Capacitor (M8), новый арт/звук,
-изменение сюжета, диалогов и механик, переписывание `prototype/`.
+Не делать в этом спринте: полировку/звук/доступность (M7), Android/Capacitor (M8),
+новый арт, изменение сюжета, механик и диалогов сверх `design/full-spec/`,
+переписывание `prototype/` и PWA-слоя.
 
 ## 3. Файлы
 
 ```
 game/
-  manifest.webmanifest
-  sw.js
-  index.html                    — manifest, theme-color, apple-touch-icon, pwa.js
-  css/base.css                  — install-баннер, offline, safe-area
-  js/pwa.js                     — регистрация SW, install, update, offline
-  js/main.js                    — подключение pwa.js в точке входа (если нужно)
-  assets/icons/
-  tests/smoke.mjs               — проверки манифеста и precache
+  content/
+    acts/
+      act2.json … act5.json
+      final.json
+      index.json                  — состав актов, порядок узлов
+    nodes/
+      II1.json … II5.json
+      III1.json … III6.json
+      IV1.json … IV6.json
+      V1.json … V5.json
+      F1.json
+    dialogues/
+      II1.json … F1.json
+    codex.json                    — статьи Актов II–V и финала
+  js/engine/tasks/
+    m9-signs.js                   — M9: расширение под II/III/IV/V
+    m10-balance.js                — M10 «Весы уравнений»
+    m11-apparatus.js              — M11 «Сборка прибора и газ»
+    m12-titration.js              — M12 «Кислотно-щелочная дуэль»
+    m13-water.js                  — M13 «Очистка воды»
+  js/engine/
+    boss.js                       — фазы 5 новых боссов
+    map.js                        — карта Актов II–V и финала
+  sw.js                           — precache нового контента
+  tests/smoke.mjs                 — прохождение всех узлов M6
 ```
 
-`prototype/` — только референс; не переписывать его под M5.
+`prototype/` — только референс; не переписывать его под M6.
 
 ## 4. Acceptance criteria
 
-- [ ] Манифест валиден: `name`, `short_name`, `start_url`, `display: standalone`,
-      `theme_color`, иконки 192 и 512 (в т. ч. `maskable`).
-- [ ] Service worker регистрируется без ошибок и кэширует оболочку и контент
-      Пролога/Акта I.
-- [ ] Офлайн: после первого запуска Пролог P0–P4 и Акт I I1–I7 проходятся без сети.
-- [ ] Установка: Chrome на Android показывает установку; приложение открывается
-      в standalone-режиме, без адресной строки.
-- [ ] Обновление: новая версия SW активируется, старый кэш удаляется, сейв v3
-      не теряется.
-- [ ] 60 fps на среднем Android: без длинных задач в main thread, без мигания сцены.
-- [ ] 390×844 и 1280×800; `safe-area` учтён; тач-цели ≥ 48 px.
-- [ ] Console errors = 0; нет клик-заглушек.
-- [ ] `node game/tests/smoke.mjs` — зелёный.
-- [ ] `git diff` не содержит изменений вне `game/`.
+Берутся из `design/full-spec/15-implementation-backlog.md` (§ M6) и `PROGRESS.md`
+(раздел «M6. Акты II–V + финал»).
+
+- [ ] 23 узла (22 + финал) играются: II1–II5, III1–III6, IV1–IV6, V1–V5, F1.
+- [ ] M9–M13 реализованы и используются узлами по `10-traceability.md`.
+- [ ] 5 боссов работают по фазам: II5, III6, IV6, V5, F1.
+- [ ] Диалоги Актов II–V и финала подключены; дословного текста учебника нет.
+- [ ] Финальный выбор и эпилог; после F1 — завершение кампании без обрыва.
+- [ ] Трассировка без дыр: узел → механика → статья Кодекса.
+- [ ] Все AC узлов из `05-node-specs.md` / `12-node-data.md` закрыты.
+- [ ] Сейв v3 читается, прогресс Актов II–V сохраняется и восстанавливается.
+- [ ] PWA: офлайн-запуск работает с контентом M6 (precache обновлён).
+- [ ] `node game/tests/smoke.mjs` — зелёный; console errors = 0.
+- [ ] 390×844 и 1280×800; тач-цели ≥ 48 px; нет клик-заглушек.
+- [ ] 12+, химия и safety — по `04-experiments.md`.
 
 ## 5. Как проверить
 
@@ -115,11 +150,9 @@ cd game
 python -m http.server 8141 --bind 127.0.0.1
 ```
 
-Открыть <http://127.0.0.1:8141/>. Service worker работает только в secure context:
-`localhost`/`127.0.0.1` подходят, `file://` — нет. В DevTools → Application проверить
-Manifest (без ошибок, иконки), Service Workers (activated), Cache Storage (оболочка и
-контент). Включить Offline и пройти P0–P4 и I1–I7. Lighthouse — раздел PWA
-(installable, offline). На Android — «Установить приложение», запуск из иконки.
+Открыть <http://127.0.0.1:8141/>. Пройти Пролог, Акт I и новые Акты II–V до F1.
+В DevTools → Application: Service Workers (activated), Cache Storage — контент
+актов II–V и финала в precache. Включить Offline и повторить проход по новым узлам.
 
 Скриншот:
 
@@ -178,9 +211,8 @@ Force, `reset --hard`, `clean`, `commit --amend`, `--no-verify` — запрещ
 
 ## 9. Что дальше (не начинать в этом спринте)
 
-- M6: Акты II–V и финал (23 узла, 5 боссов, M9–M13).
-- M7: полировка/QA (звук, доступность, баланс, плейтесты).
-- M8: Android (Capacitor, APK/AAB).
+- M7: полировка/QA (звук, доступность, баланс, плейтесты по `13-balance-qa.md`).
+- M8: Android (Capacitor, иконки, splash, APK/AAB).
 
 ## Приложение: исторический спринт 1
 

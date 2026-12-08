@@ -1,9 +1,9 @@
 ---
-current_stage: M5
+current_stage: M6
 status: not_started
-last_commit: "6fc0a86"
+last_commit: "0ab9399"
 last_update: "2026-12-08"
-next_action: "M5: PWA install + offline"
+next_action: "M6: implement Acts II–V + final"
 blockers: []
 ---
 
@@ -14,10 +14,10 @@ blockers: []
 
 ## 1. Текущее состояние
 
-- **Этап:** M5 — PWA/мобильный.
+- **Этап:** M6 — Акты II–V + финал.
 - **Статус:** `not_started`.
-- **Последний коммит:** `6fc0a86` (перед коммитом M4).
-- **Следующее действие:** manifest, service worker, офлайн-оболочка.
+- **Последний коммит:** `0ab9399` (M5 принят тестировщиком).
+- **Следующее действие:** M6 — 23 узла (22 + финал), M9–M13, 5 боссов (II5, III6, IV6, V5, F1).
 - **Блокеры:** нет.
 
 > `last_commit` — коммит перед обновлением этого состояния. Если `git log`
@@ -33,8 +33,8 @@ blockers: []
 | M2 — движок + P0 | `done` | P0 из JSON, сейв, smoke |
 | **M3 — Пролог** | `done` | P0–P4, 45–50 мин |
 | M4 — Акт I | `done` | I1–I7, 60–70 мин |
-| M5 — PWA/мобильный | `not_started` | install + offline |
-| M6 — Акты II–V + финал | `pending` | 23 узла, 5 боссов |
+| M5 — PWA/мобильный | `done` | install + offline |
+| M6 — Акты II–V + финал | `not_started` | 23 узла, 5 боссов |
 | M7 — полировка/QA | `pending` | QA-план, плейтесты |
 | M8 — Android | `pending` | APK/AAB |
 | FINAL — приёмка | `pending` | §11 execution prompt |
@@ -67,8 +67,8 @@ blockers: []
 - [x] 60–70 минут; партия 1–6.
 
 ### M5. PWA/мобильный
-- [ ] Manifest, service worker, офлайн-оболочка.
-- [ ] Установка на Android, офлайн-запуск, 60 fps.
+- [x] Manifest, service worker, офлайн-оболочка.
+- [x] Установка на Android, офлайн-запуск, 60 fps.
 
 ### M6. Акты II–V + финал
 - [ ] 23 узла (22 + финал), M9–M13.
@@ -95,6 +95,7 @@ blockers: []
 | 2026-12-08 | M2 | `abde0e0` | done | P0 из JSON: сцена, диалог, тесты, ярлыки, отчёт, сейв, smoke 315 |
 | 2026-12-08 | M3 | d3b6bec | done | Пролог P0–P4: P1–P3, босс, карта, Кодекс, сейв, smoke 867 |
 | 2026-12-08 | M4 | 6fc0a86 | done | Акт I I1–I7: M5–M8, void-босс, партия 1–6, Кодекс, smoke 1757 |
+| 2026-12-08 | M5 | 0ab9399 | done | PWA: manifest, SW, офлайн, install, smoke 1972 |
 
 ## 6. Допущения
 

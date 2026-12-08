@@ -22,6 +22,17 @@ const root = new URL("../", import.meta.url);
 const read = (name) => readFileSync(new URL(name, root), "utf8");
 const has = (name) => existsSync(new URL(name, root));
 
+function pngSize(name) {
+  try {
+    const buffer = readFileSync(new URL(name, root));
+    if (buffer.length < 24) return null;
+    if (buffer.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") return null;
+    return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+  } catch (error) {
+    return null;
+  }
+}
+
 const failures = [];
 let checks = 0;
 
@@ -94,6 +105,13 @@ const files = [
   "content/dialogues/I6.json",
   "content/dialogues/I7.json",
   "content/codex.json",
+  "manifest.webmanifest",
+  "sw.js",
+  "js/pwa.js",
+  "assets/icons/icon-192.png",
+  "assets/icons/icon-512.png",
+  "assets/icons/maskable-512.png",
+  "assets/icons/apple-touch-icon-180.png",
   "tests/smoke.mjs"
 ];
 files.forEach(checkFile);
@@ -1075,6 +1093,185 @@ ok(js.includes("save.load"), "main.js: сейв не загружается пр
 ok(js.includes("save.reset"), "main.js: нет сброса сейва");
 ok(js.includes("state.codex") && js.includes("state.inventory"), "main.js: сейв не хранит Кодекс/инвентарь");
 ok(js.includes("state.sparks"), "main.js: сейв не хранит искры");
+
+/* ---------- PWA: манифест, иконки, service worker, установка ---------- */
+
+const manifest = parseJSON("manifest.webmanifest");
+ok(Boolean(manifest), "manifest.webmanifest: файл не читается как JSON");
+
+if (manifest) {
+  ok(typeof manifest.name === "string" && manifest.name.length > 3, "manifest: нет name");
+  ok(
+    typeof manifest.short_name === "string" && manifest.short_name.length > 0 && manifest.short_name.length <= 12,
+    "manifest: short_name пустой или длиннее 12 символов"
+  );
+  ok(manifest.lang === "ru", "manifest: lang должен быть ru");
+  ok(manifest.start_url === "./", "manifest: start_url должен быть \"./\"");
+  ok(manifest.scope === "./", "manifest: scope должен быть \"./\"");
+  ok(manifest.display === "standalone", "manifest: display должен быть standalone");
+  ok(/^#[0-9a-f]{6}$/i.test(manifest.theme_color || ""), "manifest: theme_color должен быть hex");
+  ok(/^#[0-9a-f]{6}$/i.test(manifest.background_color || ""), "manifest: background_color должен быть hex");
+  ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, "manifest: меньше 3 иконок");
+
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+  const purposeOf = (icon) => String(icon.purpose || "any").split(/\s+/);
+
+  function findIcon(size, purpose) {
+    return icons.find(
+      (icon) => icon.sizes === `${size}x${size}` && purposeOf(icon).includes(purpose)
+    );
+  }
+
+  for (const size of [192, 512]) {
+    const icon = findIcon(size, "any");
+    ok(Boolean(icon), `manifest: нет иконки ${size}×${size} с purpose=any`);
+    if (icon) {
+      ok(icon.type === "image/png", `manifest: иконка ${size} должна быть image/png`);
+    }
+  }
+  const maskable = findIcon(512, "maskable");
+  ok(Boolean(maskable), "manifest: нет maskable-иконки 512×512");
+
+  for (const icon of icons) {
+    ok(typeof icon.src === "string" && icon.src.length > 0, "manifest: иконка без src");
+    if (typeof icon.src !== "string") continue;
+    ok(has(icon.src), `manifest: нет файла иконки ${icon.src}`);
+    const dims = pngSize(icon.src);
+    ok(Boolean(dims), `manifest: ${icon.src} не является PNG`);
+    const declared = /^(\d+)x(\d+)$/.exec(icon.sizes || "");
+    if (dims && declared) {
+      ok(
+        dims.width === Number(declared[1]) && dims.height === Number(declared[2]),
+        `manifest: ${icon.src} — ${dims.width}×${dims.height}, а заявлено ${icon.sizes}`
+      );
+    }
+  }
+
+  const appleTouch = pngSize("assets/icons/apple-touch-icon-180.png");
+  ok(Boolean(appleTouch), "нет apple-touch-icon-180.png");
+  ok(
+    appleTouch && appleTouch.width === 180 && appleTouch.height === 180,
+    "apple-touch-icon-180.png должен быть 180×180"
+  );
+}
+
+ok(html.includes('rel="manifest" href="manifest.webmanifest"'), "index.html: нет ссылки на manifest");
+ok(/<meta name="theme-color" content="#[0-9a-f]{6}">/i.test(html), "index.html: нет theme-color");
+ok(html.includes('rel="apple-touch-icon"'), "index.html: нет apple-touch-icon");
+ok(html.includes("viewport-fit=cover"), "index.html: viewport без viewport-fit=cover (safe-area)");
+ok(/<script type="module" src="js\/pwa\.js">/.test(html), "index.html: не подключён js/pwa.js");
+for (const id of ["pwaInstall", "pwaUpdate", "netStatus", "btnPwaInstall", "btnPwaUpdate"]) {
+  ok(html.includes(`id="${id}"`), `index.html: нет id="${id}"`);
+}
+
+const sw = read("sw.js");
+ok(/const VERSION = "[^"]+"/.test(sw), "sw.js: нет версии кэша");
+ok(sw.includes("-shell-${VERSION}") && sw.includes("-content-${VERSION}"), "sw.js: нет версионированных кэшей оболочки/контента");
+ok(sw.includes("skipWaiting"), "sw.js: нет skipWaiting для обновления");
+ok(sw.includes("clients.claim"), "sw.js: нет clientsClaim");
+ok(sw.includes("SKIP_WAITING"), "sw.js: нет сообщения SKIP_WAITING");
+ok(sw.includes("caches.delete"), "sw.js: старые кэши не удаляются");
+ok(sw.includes("addAll"), "sw.js: нет precache через cache.addAll");
+ok(/cacheFirst/.test(sw), "sw.js: нет cache-first для оболочки");
+ok(/staleWhileRevalidate/.test(sw), "sw.js: нет stale-while-revalidate для контента");
+ok(/request\.mode === "navigate"/.test(sw), "sw.js: навигация не обрабатывается отдельно");
+
+function parsePrecache(name) {
+  const match = sw.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`));
+  if (!match) return [];
+  return [...match[1].matchAll(/"([^"]+)"/g)].map((entry) => entry[1]);
+}
+
+const precacheShell = parsePrecache("PRECACHE_SHELL");
+const precacheContent = parsePrecache("PRECACHE_CONTENT");
+const allPrecache = [...precacheShell, ...precacheContent];
+const normalizeEntry = (entry) => (entry === "./" ? "index.html" : entry.replace(/^\.\//, ""));
+const precached = new Set(allPrecache.map(normalizeEntry));
+
+ok(precacheShell.length >= 30, "sw.js: оболочка в precache меньше 30 файлов");
+ok(precacheContent.length >= 25, "sw.js: контент в precache меньше 25 файлов");
+ok(precached.has("index.html"), "sw.js: в precache нет index.html");
+ok(precached.has("manifest.webmanifest"), "sw.js: в precache нет manifest.webmanifest");
+ok(precached.has("css/base.css"), "sw.js: в precache нет css/base.css");
+ok(precached.has("content/codex.json"), "sw.js: в precache нет content/codex.json");
+for (const path of files.filter((name) => name.endsWith(".js") && name !== "sw.js")) {
+  ok(precached.has(path), `sw.js: в precache нет ${path}`);
+}
+for (const id of [...nodeIds, ...actNodeIds]) {
+  ok(precached.has(`content/nodes/${id}.json`), `sw.js: в precache нет узла ${id}`);
+  ok(precached.has(`content/dialogues/${id}.json`), `sw.js: в precache нет диалога ${id}`);
+}
+for (const icon of ["icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon-180.png"]) {
+  ok(precached.has(`assets/icons/${icon}`), `sw.js: в precache нет иконки ${icon}`);
+}
+for (const entry of allPrecache) {
+  ok(has(normalizeEntry(entry)), `sw.js: precache ссылается на отсутствующий файл ${entry}`);
+}
+
+const pwa = read("js/pwa.js");
+for (const marker of [
+  "serviceWorker",
+  "beforeinstallprompt",
+  "btnPwaInstall",
+  "btnPwaUpdate",
+  "SKIP_WAITING",
+  "controllerchange",
+  "navigator.onLine",
+  "addEventListener(\"offline\"",
+  "addEventListener(\"online\""
+]) {
+  ok(pwa.includes(marker), `js/pwa.js: не найден маркер «${marker}»`);
+}
+ok(/catch \(error\)/.test(pwa), "js/pwa.js: ошибки SW не перехватываются");
+
+ok(css.includes(".pwa-banner"), "css/base.css: нет стилей install-баннера");
+ok(css.includes(".net-status"), "css/base.css: нет стилей офлайн-плашки");
+ok(css.includes("env(safe-area-inset"), "css/base.css: не учтён safe-area-inset");
+ok(/\.pwa-banner \.btn\{[^}]*min-height:48px/.test(css), "css/base.css: у кнопок баннера нет тач-цели 48px");
+
+/* баннер центрируется автоотступами: animation fade-in заканчивается transform:none
+   и перезаписывает любой translateX(-50%), из-за чего баннер уезжал за правый край */
+const bannerRules = [...css.matchAll(/\.pwa-banner\{([^}]*)\}/g)].map((match) => match[1]);
+ok(bannerRules.length > 0, "css/base.css: нет правила .pwa-banner");
+const bannerBase = bannerRules[0] || "";
+const bannerNarrow = bannerRules.find((rule) => /100% - 16px/.test(rule)) || bannerBase;
+
+ok(!/transform\s*:/.test(bannerBase), "css/base.css: .pwa-banner центрируется через transform — его перезаписывает анимация fade-in");
+ok(!/translateX/.test(bannerBase), "css/base.css: .pwa-banner использует translateX — анимация fade-in его сбрасывает");
+ok(
+  /left\s*:\s*0/.test(bannerBase) && /right\s*:\s*0/.test(bannerBase),
+  "css/base.css: .pwa-banner не растянут на left:0/right:0"
+);
+ok(
+  /margin\s*:[^;]*auto/.test(bannerBase) || /margin-inline\s*:[^;]*auto/.test(bannerBase),
+  "css/base.css: .pwa-banner не центрируется auto-отступами"
+);
+ok(/flex-wrap\s*:\s*wrap/.test(bannerBase), "css/base.css: .pwa-banner без flex-wrap — кнопки не перенесутся");
+ok(/animation\s*:\s*fade-in/.test(bannerBase), "css/base.css: у .pwa-banner пропала анимация появления");
+
+function bannerWidth(rule, viewport) {
+  const capped = /width\s*:\s*min\(\s*(\d+)px\s*,\s*calc\(100%\s*-\s*(\d+)px\)\s*\)/.exec(rule);
+  if (capped) return Math.min(Number(capped[1]), viewport - Number(capped[2]));
+  const fluid = /width\s*:\s*calc\(100%\s*-\s*(\d+)px\)/.exec(rule);
+  if (fluid) return viewport - Number(fluid[1]);
+  return NaN;
+}
+
+for (const viewport of [390, 1280]) {
+  const rule = viewport <= 520 ? bannerNarrow : bannerBase;
+  const width = bannerWidth(rule, viewport);
+  ok(
+    Number.isFinite(width) && width > 0 && width <= viewport - 16,
+    `css/base.css: баннер не влезает в ${viewport}px (ширина ${width})`
+  );
+  const side = (viewport - width) / 2;
+  ok(side >= 8, `css/base.css: баннер ${width}px на ${viewport}px — поля по краям ${side}px < 8px`);
+}
+
+for (const id of ["btnPwaInstall", "btnPwaLater", "btnPwaUpdate", "btnPwaDismiss"]) {
+  const button = new RegExp(`<button id="${id}" class="[^"]*btn[^"]*"`).test(html);
+  ok(button, `index.html: кнопка ${id} без класса btn (тач-цель 48px)`);
+}
 
 /* ---------- итог ---------- */
 
