@@ -17,6 +17,11 @@
 | `08-art-audio-assets.md` | Character DNA, локации, UI, ассет-лист, звук |
 | `09-tech-qa-production.md` | схемы данных, QA, backlog, трассировка |
 | `10-traceability.md` | матрица § → узел → механика → опыт → ассет → звук → AC |
+| `11-dialogues-acts-2-5.md` | полные диалоги Актов II–V |
+| `12-node-data.md` | точные задания, ответы, подсказки по всем узлам |
+| `13-balance-qa.md` | пороги, лимиты, QA-кейсы, приёмка |
+| `14-consistency-audit.md` | аудит объёма, решения, готовность к коду |
+| `15-implementation-backlog.md` | структура `game/`, спринты M1–M8, первый код-спринт |
 
 ## Правила
 
