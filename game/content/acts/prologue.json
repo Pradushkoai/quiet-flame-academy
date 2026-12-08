@@ -1,0 +1,10 @@
+{
+  "id": "act0",
+  "title": "Пролог",
+  "region": "academy_gate",
+  "rank": "novice",
+  "nodes": ["P0"],
+  "palette": "amber_teal",
+  "music": "gate_placeholder",
+  "description": "Ворота Академии Тихого Пламени: первое дело стажёра."
+}

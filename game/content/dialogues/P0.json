@@ -1,0 +1,33 @@
+{
+  "id": "P0",
+  "node": "P0",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "из окна"}
+  },
+  "lines": [
+    {"speaker": "cat", "portrait": "neutral", "text": "Стой. Это место происшествия."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Это ворота."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Место происшествия — это где я сижу."},
+    {"speaker": "master", "portrait": "happy", "text": "Свежий ум! Обожаю свежие умы. Особенно с утра."},
+    {"speaker": "cat", "portrait": "curious", "text": "Он не это имел в виду. Надеюсь."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Это не я! Оно само!"},
+    {"speaker": "master", "portrait": "happy", "text": "Добро пожаловать в Академию Тихого Пламени. Я — Магистр Октавиан Пропорций. А вы, стало быть... как вас?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он забыл имя. Он всегда забывает."},
+    {"speaker": "master", "portrait": "neutral", "text": "Я не забыл. Я проверял вас."},
+    {"speaker": "cat", "portrait": "curious", "text": "Вы проверяли себя. И проиграли."},
+    {"speaker": "master", "portrait": "neutral", "text": "Так. Тележка перевёрнута, ярлыки разлетелись. Наука начинается с беспорядка. Или с уборки."},
+    {"speaker": "cat", "portrait": "neutral", "text": "С уборки."},
+    {"speaker": "master", "portrait": "neutral", "text": "Запишем: с уборки."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Слушай, стажёр. У меня лапы. У тебя руки. У нас проблема."},
+    {"speaker": "master", "portrait": "neutral", "text": "Разберите ярлыки. И не пробуйте на вкус: это лаборатория, а не кухня."},
+    {"speaker": "cat", "portrait": "curious", "text": "Два теста на банку. Третий — за мой счёт."},
+    {"speaker": "master", "portrait": "neutral", "text": "За чей счёт?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "За счёт любопытства."},
+    {"speaker": "master", "portrait": "neutral", "text": "Запишем: «любопытство»."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И «не пробовать». Это важнее."}
+  ],
+  "choices": []
+}

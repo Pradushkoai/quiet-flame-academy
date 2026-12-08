@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Академия Тихого Пламени — Пролог: Ворота</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<a class="skip-link" href="#stage">К содержимому</a>
+
+<div id="app">
+  <header id="hud">
+    <p class="hud-brand"><span class="hud-mark" aria-hidden="true">✦</span> Академия Тихого Пламени</p>
+    <p class="hud-meta">
+      <span id="musicTag" class="hud-chip" title="Музыка — плейсхолдер">♪ —</span>
+      <span id="sparkCount" class="hud-chip">искры: 0</span>
+    </p>
+  </header>
+
+  <main id="stage">
+    <!-- ================= TITLE / PARTY ================= -->
+    <section id="screen-title" class="screen" aria-labelledby="titleHeading">
+      <p class="eyebrow">Пролог · P0 · Ворота</p>
+      <h1 id="titleHeading">Академия<br>Тихого Пламени</h1>
+      <p class="lead">Дело о перевёрнутой тележке. Осмотри ворота, проведи тесты и подпиши банки — без спешки и без таймера.</p>
+
+      <form id="partyForm" class="panel" autocomplete="off">
+        <h2>Создай героя</h2>
+
+        <label class="field" for="heroName">
+          <span>Имя героя</span>
+          <input id="heroName" name="heroName" type="text" maxlength="20" value="Стажёр" required>
+        </label>
+
+        <fieldset class="field-group">
+          <legend>Стиль</legend>
+          <div id="styleOptions" class="chips"></div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Цвет</legend>
+          <div id="colorOptions" class="swatches"></div>
+        </fieldset>
+
+        <label class="field" for="players">
+          <span>Игроков в партии</span>
+          <select id="players" name="players"></select>
+        </label>
+
+        <p class="note">Партия — до 6 героев. В M2 активен один герой, остальные подключатся позже.</p>
+        <button id="btnStart" class="btn btn-primary" type="submit">Начать</button>
+      </form>
+
+      <div id="continueBox" class="panel panel-quiet" hidden>
+        <h2>Сохранение найдено</h2>
+        <p id="continueText"></p>
+        <button id="btnContinue" class="btn" type="button">Продолжить</button>
+      </div>
+
+      <button id="btnReset" class="btn btn-ghost" type="button">Сбросить сохранение</button>
+      <p id="bootError" class="boot-error" role="alert" hidden></p>
+    </section>
+
+    <!-- ================= SCENE (M0) ================= -->
+    <section id="screen-scene" class="screen" hidden aria-labelledby="sceneHeading">
+      <div class="screen-head">
+        <p class="eyebrow">M0 · Обследование сцены</p>
+        <h2 id="sceneHeading">Ворота Академии</h2>
+        <p class="lead" id="sceneGoal">Осмотри 3 объекта: тележка, вывеска, кот.</p>
+      </div>
+
+      <div class="scene-frame">
+        <svg id="sceneArt" viewBox="0 0 1000 640" preserveAspectRatio="none" role="img" aria-label="Ворота Академии: перевёрнутая тележка с банками, вывеска, кот Лакмус, Магистр и окно Риты">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#041318"/>
+              <stop offset=".55" stop-color="#0a2a30"/>
+              <stop offset="1" stop-color="#123c42"/>
+            </linearGradient>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#27464b"/>
+              <stop offset="1" stop-color="#102a2f"/>
+            </linearGradient>
+            <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#35626a"/>
+              <stop offset="1" stop-color="#173238"/>
+            </linearGradient>
+            <radialGradient id="moonGlow">
+              <stop offset="0" stop-color="#ffe6b0" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#ffe6b0" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gateGlow">
+              <stop offset="0" stop-color="#ffcf87" stop-opacity=".8"/>
+              <stop offset="1" stop-color="#ff9f2e" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="win" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe0a3"/>
+              <stop offset="1" stop-color="#ff9f2e"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#bfe3dd" stop-opacity=".55"/>
+              <stop offset=".5" stop-color="#7fb7b2" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#dff6f0" stop-opacity=".4"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="1000" height="640" fill="url(#sky)"/>
+
+          <g fill="#ffe9bd">
+            <circle cx="60" cy="70" r="1.8" opacity=".8"/>
+            <circle cx="210" cy="40" r="1.4" opacity=".6"/>
+            <circle cx="300" cy="96" r="1.6" opacity=".7"/>
+            <circle cx="430" cy="52" r="1.2" opacity=".55"/>
+            <circle cx="520" cy="110" r="1.5" opacity=".6"/>
+            <circle cx="700" cy="40" r="1.7" opacity=".7"/>
+            <circle cx="880" cy="70" r="1.3" opacity=".6"/>
+            <circle cx="950" cy="130" r="1.8" opacity=".7"/>
+            <circle cx="160" cy="180" r="1.2" opacity=".45"/>
+            <circle cx="480" cy="180" r="1.3" opacity=".45"/>
+            <circle cx="940" cy="30" r="1.2" opacity=".6"/>
+          </g>
+
+          <circle cx="120" cy="100" r="90" fill="url(#moonGlow)"/>
+          <circle cx="120" cy="100" r="38" fill="#ffe6b0" opacity=".92"/>
+          <circle cx="134" cy="90" r="34" fill="#0a2a30" opacity=".55"/>
+
+          <path d="M0 470 Q150 400 310 460 T650 452 T1000 470 L1000 640 L0 640 Z" fill="#0a2429"/>
+          <path d="M0 540 Q220 480 460 530 T1000 520 L1000 640 L0 640 Z" fill="#0b2024"/>
+
+          <g id="academy">
+            <rect x="520" y="120" width="470" height="500" fill="url(#wall)" stroke="#0a2429" stroke-width="4"/>
+            <path d="M505 124 L755 48 L1005 124 Z" fill="url(#roof)"/>
+            <rect x="520" y="86" width="78" height="534" fill="url(#wall)" stroke="#0a2429" stroke-width="4"/>
+            <path d="M512 90 L559 34 L606 90 Z" fill="url(#roof)"/>
+            <rect x="912" y="86" width="78" height="534" fill="url(#wall)" stroke="#0a2429" stroke-width="4"/>
+            <path d="M904 90 L951 34 L998 90 Z" fill="url(#roof)"/>
+
+            <g fill="url(#win)" opacity=".9">
+              <rect x="612" y="318" width="22" height="34" rx="3"/>
+              <rect x="864" y="150" width="22" height="34" rx="3"/>
+              <rect x="864" y="210" width="22" height="34" rx="3"/>
+              <rect x="864" y="300" width="22" height="34" rx="3"/>
+              <rect x="540" y="150" width="22" height="34" rx="3"/>
+              <rect x="540" y="220" width="22" height="34" rx="3"/>
+              <rect x="930" y="140" width="22" height="34" rx="3"/>
+              <rect x="930" y="200" width="22" height="34" rx="3"/>
+            </g>
+
+            <path d="M642 620 L642 452 Q642 376 722 376 Q802 376 802 452 L802 620 Z" fill="#071b20"/>
+            <path d="M660 620 L660 458 Q660 396 722 396 Q784 396 784 458 L784 620 Z" fill="#0d3038" stroke="#3f6f74" stroke-width="3"/>
+            <ellipse cx="722" cy="520" rx="90" ry="120" fill="url(#gateGlow)" opacity=".65"/>
+
+            <g id="ritaWindow">
+              <rect x="790" y="146" width="92" height="82" rx="6" fill="#0a2026" stroke="#c08a3e" stroke-width="4"/>
+              <rect x="798" y="154" width="76" height="66" rx="4" fill="url(#win)" opacity=".85"/>
+              <circle cx="836" cy="180" r="12" fill="#3b2418" opacity=".8"/>
+              <path d="M816 220 Q836 190 856 220 Z" fill="#3b2418" opacity=".8"/>
+              <path d="M836 154 V220 M798 187 H874" stroke="#7a4a1c" stroke-width="3" opacity=".7"/>
+            </g>
+
+            <g id="signBoard">
+              <line x1="630" y1="132" x2="630" y2="166" stroke="#8a5a2b" stroke-width="4"/>
+              <line x1="770" y1="132" x2="770" y2="166" stroke="#8a5a2b" stroke-width="4"/>
+              <rect x="608" y="164" width="184" height="78" rx="10" fill="#c08a3e" stroke="#5f3c17" stroke-width="5"/>
+              <text x="700" y="196" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#2a1a0d" letter-spacing="1">АКАДЕМИЯ</text>
+              <text x="700" y="224" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#2a1a0d" letter-spacing="1">ТИХОГО ПЛАМЕНИ</text>
+            </g>
+          </g>
+
+          <g id="masterFigure">
+            <path d="M438 286 L486 526 L392 526 Z" fill="#0d3038" stroke="#26555c" stroke-width="3"/>
+            <circle cx="439" cy="258" r="23" fill="#e6c79c"/>
+            <path d="M404 240 Q439 182 474 240 Z" fill="#1b3f46"/>
+            <rect x="398" y="236" width="82" height="10" rx="5" fill="#26555c"/>
+            <line x1="489" y1="298" x2="489" y2="520" stroke="#c08a3e" stroke-width="6"/>
+            <circle cx="489" cy="326" r="16" fill="#ffd79a" opacity=".9"/>
+            <circle cx="489" cy="326" r="30" fill="#ffd79a" opacity=".22"/>
+          </g>
+
+          <g id="cartFigure">
+            <g transform="rotate(-9 190 468)">
+              <rect x="62" y="446" width="252" height="30" rx="8" fill="#8a5a2b" stroke="#4d2f14" stroke-width="4"/>
+              <rect x="80" y="476" width="216" height="14" rx="6" fill="#6f4620"/>
+            </g>
+            <line x1="112" y1="412" x2="264" y2="398" stroke="#6f4620" stroke-width="8"/>
+            <g fill="none" stroke="#c08a3e" stroke-width="8">
+              <circle cx="112" cy="410" r="34"/>
+              <circle cx="264" cy="396" r="34"/>
+            </g>
+            <g stroke="#c08a3e" stroke-width="3" opacity=".8">
+              <line x1="112" y1="376" x2="112" y2="444"/>
+              <line x1="78" y1="410" x2="146" y2="410"/>
+              <line x1="264" y1="362" x2="264" y2="430"/>
+              <line x1="230" y1="396" x2="298" y2="396"/>
+            </g>
+            <g stroke="#4d2f14" stroke-width="9" stroke-linecap="round">
+              <line x1="80" y1="446" x2="58" y2="404"/>
+              <line x1="296" y1="452" x2="320" y2="412"/>
+            </g>
+          </g>
+
+          <g id="jarsArt">
+            <g>
+              <rect x="66" y="512" width="34" height="46" rx="7" fill="url(#glass)" stroke="#bfe3dd" stroke-width="2"/>
+              <rect x="64" y="505" width="38" height="11" rx="4" fill="#c08a3e"/>
+              <rect x="72" y="534" width="22" height="18" rx="3" fill="#f6e9cf"/>
+            </g>
+            <g>
+              <rect x="118" y="528" width="34" height="46" rx="7" fill="url(#glass)" stroke="#bfe3dd" stroke-width="2"/>
+              <rect x="116" y="521" width="38" height="11" rx="4" fill="#c08a3e"/>
+              <rect x="124" y="550" width="22" height="18" rx="3" fill="#f1e2c4"/>
+            </g>
+            <g>
+              <rect x="286" y="522" width="34" height="46" rx="7" fill="url(#glass)" stroke="#bfe3dd" stroke-width="2"/>
+              <rect x="284" y="515" width="38" height="11" rx="4" fill="#c08a3e"/>
+              <rect x="292" y="544" width="22" height="18" rx="3" fill="#e2b56a"/>
+            </g>
+            <g>
+              <rect x="240" y="558" width="34" height="42" rx="7" fill="url(#glass)" stroke="#bfe3dd" stroke-width="2"/>
+              <rect x="238" y="551" width="38" height="11" rx="4" fill="#8a5a2b"/>
+              <rect x="246" y="578" width="22" height="16" rx="3" fill="#a9803f"/>
+            </g>
+          </g>
+
+          <g id="catFigure">
+            <path d="M352 384 Q404 372 402 330" fill="none" stroke="#0c2f36" stroke-width="14" stroke-linecap="round"/>
+            <ellipse cx="322" cy="352" rx="40" ry="46" fill="#0c2f36"/>
+            <circle cx="322" cy="298" r="30" fill="#0c2f36"/>
+            <path d="M296 282 L288 254 L312 268 Z" fill="#0c2f36"/>
+            <path d="M348 282 L356 254 L332 268 Z" fill="#0c2f36"/>
+            <circle cx="311" cy="296" r="3.4" fill="#ffd79a"/>
+            <circle cx="333" cy="296" r="3.4" fill="#ffd79a"/>
+            <path d="M316 310 Q322 314 328 310" fill="none" stroke="#ffd79a" stroke-width="2" opacity=".7"/>
+          </g>
+
+          <path d="M0 602 Q250 572 500 600 T1000 590 L1000 640 L0 640 Z" fill="#06181c"/>
+        </svg>
+        <div id="hotspots" class="hotspots"></div>
+      </div>
+
+      <div class="panel scene-panel">
+        <p id="hotspotCount" class="progress-line">Найдено 0 из 3</p>
+        <p id="sceneText" class="scene-text" aria-live="polite">Нажми на объект на сцене.</p>
+        <div class="actions">
+          <button id="btnToDialogue" class="btn btn-primary" type="button" disabled>Дальше</button>
+          <button id="btnShowHint" class="btn btn-ghost" type="button" aria-pressed="false">Показать объекты</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DIALOGUE ================= -->
+    <section id="screen-dialogue" class="screen" hidden aria-labelledby="speaker">
+      <p class="eyebrow">P0 · Диалог</p>
+      <div class="dialogue-card panel">
+        <div id="portrait" class="portrait" data-who="cat" aria-hidden="true">Л</div>
+        <div class="dialogue-body">
+          <p id="speaker" class="speaker">Лакмус</p>
+          <p id="line" class="line">…</p>
+          <p id="dialogueProgress" class="dialogue-progress">1 / 1</p>
+          <div class="actions">
+            <button id="btnNext" class="btn btn-primary" type="button">Далее</button>
+            <button id="btnSkipDialogue" class="btn btn-ghost" type="button">К задаче</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TASK: INVESTIGATION ================= -->
+    <section id="screen-task" class="screen" hidden aria-labelledby="taskHeading">
+      <div class="screen-head">
+        <p class="eyebrow">M9 + M1 · Расследование</p>
+        <h2 id="taskHeading">Дело о перевёрнутой тележке</h2>
+        <p class="lead">Выбери банку, затем инструмент. На каждую банку — 2 теста: данные важнее догадки.</p>
+        <p id="progressText" class="progress-line">тесты 0/8 · ярлыки 0/4</p>
+      </div>
+
+      <div class="task-grid">
+        <section class="panel" aria-labelledby="jarsTitle">
+          <h3 id="jarsTitle">Банки</h3>
+          <div id="jars" class="jars"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="toolsTitle">
+          <h3 id="toolsTitle">Инструменты</h3>
+          <div id="tools" class="tools"></div>
+          <p class="note">Вода — растворимость. Лупа — форма частиц. Нагрев — плавление и тление.</p>
+          <div class="actions">
+            <button id="btnTaskHint" class="btn btn-ghost" type="button">Подсказка</button>
+            <button id="btnTaskReset" class="btn btn-ghost" type="button">Сбросить задачу</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="evidenceTitle">
+        <h3 id="evidenceTitle">Таблица улик</h3>
+        <div class="table-wrap">
+          <table id="evidence">
+            <thead>
+              <tr>
+                <th scope="col">Банка</th>
+                <th scope="col">Вода</th>
+                <th scope="col">Лупа</th>
+                <th scope="col">Нагрев</th>
+                <th scope="col">Вывод</th>
+              </tr>
+            </thead>
+            <tbody id="evidenceBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="labelsTitle">
+        <h3 id="labelsTitle">Подпиши банки</h3>
+        <p id="labelTarget" class="target-line">Сначала выбери банку в списке банок.</p>
+        <p class="note">Сначала выбери банку, потом ярлык. Вывод можно исправить — ошибка не блокирует.</p>
+        <div id="labels" class="labels"></div>
+        <div class="actions">
+          <button id="btnOpenReport" class="btn" type="button" hidden>К отчёту</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= REPORT ================= -->
+    <section id="screen-report" class="screen" hidden aria-labelledby="reportHeading">
+      <div class="screen-head">
+        <p class="eyebrow">Итог · P0</p>
+        <h2 id="reportHeading">Итоговый отчёт</h2>
+      </div>
+      <div id="report" class="panel">
+        <div id="reportTable" class="table-wrap"></div>
+        <p id="reportStatus" class="report-status" aria-live="polite"></p>
+      </div>
+      <div class="actions">
+        <button id="btnFixLabels" class="btn btn-ghost" type="button">Исправить выводы</button>
+        <button id="btnDone" class="btn btn-primary" type="button">Завершить</button>
+      </div>
+    </section>
+
+    <!-- ================= RESULT ================= -->
+    <section id="screen-result" class="screen" hidden aria-labelledby="resultHeading">
+      <div class="screen-head">
+        <p class="eyebrow">Пролог · P0 пройден</p>
+        <h2 id="resultHeading">Дело закрыто</h2>
+      </div>
+      <div class="panel">
+        <p id="resultText" class="lead"></p>
+        <ul id="resultStats" class="stats"></ul>
+        <p class="note">Полное продолжение пролога — P1–P4 — в следующем спринте.</p>
+      </div>
+      <div class="actions">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">Играть снова</button>
+        <button id="btnResultReset" class="btn btn-ghost" type="button">Сбросить сохранение</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Пролог · P0 · движок M2 · контент из JSON</p>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

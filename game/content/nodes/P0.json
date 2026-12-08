@@ -1,0 +1,197 @@
+{
+  "id": "P0",
+  "act": "act0",
+  "title": "Ворота",
+  "section": "—",
+  "pages": [10, 28],
+  "type": "tutorial",
+  "duration_min": 10,
+  "scene": "gate",
+  "dialogue": "P0",
+  "tasks": ["P0-T1", "P0-T2", "P0-T3", "P0-T4"],
+  "mechanics": ["M0", "M1", "M9"],
+  "codex": ["substance", "body", "mixture"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["tutorial", "investigation"],
+  "next": "P1",
+  "ac": [
+    "P0-T1: создан герой — имя, стиль, цвет, 1–6 игроков.",
+    "P0-T4: найдены 3 обязательных объекта: тележка, вывеска, кот.",
+    "P0-T2: 8 тестов — по 2 на каждую из 4 банок; третий тест блокируется с объяснением.",
+    "Таблица улик заполняется данными тестов, а не оценкой «верно/неверно».",
+    "P0-T3: 4 ярлыка подписаны; ошибку можно исправить, она не блокирует.",
+    "Итоговый отчёт: банка, наблюдения, вывод."
+  ],
+  "sceneData": {
+    "id": "gate",
+    "title": "Ворота Академии",
+    "goal": "Осмотри 3 объекта: тележка, вывеска, кот.",
+    "hotspots": [
+      {
+        "id": "cart",
+        "label": "Перевёрнутая тележка",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Тележка перевёрнута, ярлыки разлетелись.",
+        "rect": {"x": 5, "y": 58, "w": 29, "h": 32}
+      },
+      {
+        "id": "sign",
+        "label": "Вывеска",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Добро пожаловать в Академию Тихого Пламени.",
+        "rect": {"x": 55, "y": 18, "w": 24, "h": 19}
+      },
+      {
+        "id": "cat",
+        "label": "Кот Лакмус",
+        "required": true,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Место происшествия — это где я сижу.",
+        "rect": {"x": 24, "y": 37, "w": 15, "h": 21}
+      },
+      {
+        "id": "gate",
+        "label": "Ворота",
+        "required": false,
+        "speaker": "hero",
+        "speakerName": "Герой",
+        "text": "Это ворота.",
+        "rect": {"x": 52, "y": 39, "w": 23, "h": 51}
+      },
+      {
+        "id": "rita",
+        "label": "Окно",
+        "required": false,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "Это не я! Оно само!",
+        "rect": {"x": 80, "y": 20, "w": 12, "h": 20}
+      },
+      {
+        "id": "master",
+        "label": "Магистр",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Он не это имел в виду. Надеюсь.",
+        "rect": {"x": 34.5, "y": 58, "w": 14, "h": 24}
+      }
+    ]
+  },
+  "taskData": {
+    "P0-T1": {
+      "id": "P0-T1",
+      "mechanic": "system",
+      "prompt": "Создай героя/партию",
+      "defaultName": "Стажёр",
+      "styles": [
+        {"id": "alchemist", "name": "Алхимик"},
+        {"id": "naturalist", "name": "Натуралист"},
+        {"id": "engineer", "name": "Инженер"}
+      ],
+      "colors": [
+        {"id": "amber", "name": "Янтарь"},
+        {"id": "teal", "name": "Бирюза"},
+        {"id": "copper", "name": "Медь"},
+        {"id": "violet", "name": "Фиалка"}
+      ],
+      "players": {"min": 1, "max": 6},
+      "a11y": {"alt": "Создание героя", "keyboard": true}
+    },
+    "P0-T2": {
+      "id": "P0-T2",
+      "mechanic": "M9",
+      "prompt": "Проведи 2 теста на каждую банку",
+      "testsPerJar": 2,
+      "tools": [
+        {"id": "water", "name": "Вода", "field": "water", "hint": "растворение", "icon": "≈"},
+        {"id": "magnifier", "name": "Лупа", "field": "magnifier", "hint": "форма частиц", "icon": "◎"},
+        {"id": "heat", "name": "Нагрев", "field": "heat", "hint": "плавление и тление", "icon": "▲"}
+      ],
+      "jars": [
+        {
+          "id": "A",
+          "label": "Банка A",
+          "substance": "salt",
+          "observations": {
+            "water": "растворяется",
+            "magnifier": "белые кристаллы",
+            "heat": "не плавится"
+          }
+        },
+        {
+          "id": "B",
+          "label": "Банка B",
+          "substance": "sugar",
+          "observations": {
+            "water": "растворяется",
+            "magnifier": "мелкая пудра",
+            "heat": "плавится и темнеет"
+          }
+        },
+        {
+          "id": "C",
+          "label": "Банка C",
+          "substance": "sand",
+          "observations": {
+            "water": "не растворяется",
+            "magnifier": "жёлтые зёрна",
+            "heat": "не плавится"
+          }
+        },
+        {
+          "id": "D",
+          "label": "Банка D",
+          "substance": "shavings",
+          "observations": {
+            "water": "не растворяется",
+            "magnifier": "щепки",
+            "heat": "тлеет"
+          }
+        }
+      ],
+      "hints": {
+        "nudge": "Начни с лупы: посмотри на форму частиц.",
+        "rule": "Сверь таблицу улик: двух признаков достаточно для вывода.",
+        "solution": "Соль и сахар растворяются, но по-разному ведут себя при нагреве."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Четыре банки и три инструмента", "keyboard": true}
+    },
+    "P0-T3": {
+      "id": "P0-T3",
+      "mechanic": "M1",
+      "prompt": "Подпиши банки",
+      "substances": [
+        {"id": "salt", "name": "соль"},
+        {"id": "sugar", "name": "сахарная пудра"},
+        {"id": "sand", "name": "речной песок"},
+        {"id": "shavings", "name": "опилки"}
+      ],
+      "answer": {"A": "salt", "B": "sugar", "C": "sand", "D": "shavings"},
+      "hints": {
+        "nudge": "Сравни форму частиц и поведение в воде.",
+        "rule": "Соль и сахар различает нагрев.",
+        "solution": "A — соль, B — сахарная пудра, C — речной песок, D — опилки."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Подпиши четыре банки", "keyboard": true}
+    },
+    "P0-T4": {
+      "id": "P0-T4",
+      "mechanic": "M0",
+      "prompt": "Найди 3 объекта",
+      "answer": ["cart", "sign", "cat"],
+      "a11y": {"alt": "Обследование сцены у ворот", "keyboard": true}
+    }
+  }
+}

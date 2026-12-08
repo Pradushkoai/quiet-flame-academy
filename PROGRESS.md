@@ -1,9 +1,9 @@
 ---
-current_stage: M2
+current_stage: M3
 status: not_started
-last_commit: "f2a85d5"
+last_commit: "abde0e0"
 last_update: "2026-12-08"
-next_action: "M2: create game/ skeleton and make P0 playable from JSON"
+next_action: "M3: implement Prologue P0–P4"
 blockers: []
 ---
 
@@ -14,10 +14,10 @@ blockers: []
 
 ## 1. Текущее состояние
 
-- **Этап:** M2 — движок + P0 из JSON.
+- **Этап:** M3 — Пролог целиком.
 - **Статус:** `not_started`.
-- **Последний коммит:** `f2a85d5` (точка входа и контракт; код ещё не начат).
-- **Следующее действие:** создать `game/` и довести P0 до играбельного состояния.
+- **Последний коммит:** `abde0e0` (перед коммитом M2).
+- **Следующее действие:** реализовать Пролог P0–P4.
 - **Блокеры:** нет.
 
 > `last_commit` — коммит перед обновлением этого состояния. Если `git log`
@@ -30,8 +30,8 @@ blockers: []
 |---|---|---|
 | M0 — документация | `done` | `design/full-spec/` собран |
 | M1 — арт-прототип | `done` | `prototype/` работает |
-| **M2 — движок + P0** | `not_started` | P0 из JSON, сейв, smoke |
-| M3 — Пролог | `pending` | P0–P4, 45–50 мин |
+| M2 — движок + P0 | `done` | P0 из JSON, сейв, smoke |
+| **M3 — Пролог** | `not_started` | P0–P4, 45–50 мин |
 | M4 — Акт I | `pending` | I1–I7, 60–70 мин |
 | M5 — PWA/мобильный | `pending` | install + offline |
 | M6 — Акты II–V + финал | `pending` | 23 узла, 5 боссов |
@@ -41,19 +41,19 @@ blockers: []
 
 ## 3. M2 — чек-лист
 
-- [ ] Прочитать `TEAM_ENTRY.md`, `TEAM_EXECUTION_PROMPT.md`, `START_TEAMLEAD.md`.
-- [ ] Прочитать P0 в `05-node-specs.md`, `12-node-data.md`, `06-dialogues.md`.
-- [ ] Создать `game/index.html`, `game/css/base.css`, `game/js/main.js`.
-- [ ] `engine/content.js`: загрузка `prologue.json`, `P0.json`, `dialogues/P0.json`.
-- [ ] `engine/scene.js` и `engine/dialogue.js`.
-- [ ] P0: 4 банки, 3 инструмента, 2 теста на банку, таблица улик.
-- [ ] P0: 4 ярлыка, итоговый отчёт, ошибка не блокирует.
-- [ ] `engine/save.js`: localStorage, версия, загрузка, сброс.
-- [ ] `game/tests/smoke.mjs`: P0 happy path.
-- [ ] 390×844 и 1280×800, тач-цели ≥ 48 px.
-- [ ] Console errors = 0; нет клик-заглушки.
-- [ ] Коммит `feat(M2): ...` + push.
-- [ ] Обновить `PROGRESS.md`: `status: done`, `last_commit`, журнал.
+- [x] Прочитать `TEAM_ENTRY.md`, `TEAM_EXECUTION_PROMPT.md`, `START_TEAMLEAD.md`.
+- [x] Прочитать P0 в `05-node-specs.md`, `12-node-data.md`, `06-dialogues.md`.
+- [x] Создать `game/index.html`, `game/css/base.css`, `game/js/main.js`.
+- [x] `engine/content.js`: загрузка `prologue.json`, `P0.json`, `dialogues/P0.json`.
+- [x] `engine/scene.js` и `engine/dialogue.js`.
+- [x] P0: 4 банки, 3 инструмента, 2 теста на банку, таблица улик.
+- [x] P0: 4 ярлыка, итоговый отчёт, ошибка не блокирует.
+- [x] `engine/save.js`: localStorage, версия, загрузка, сброс.
+- [x] `game/tests/smoke.mjs`: P0 happy path.
+- [x] 390×844 и 1280×800, тач-цели ≥ 48 px.
+- [x] Console errors = 0; нет клик-заглушки.
+- [x] Коммит `feat(M2): ...` + push.
+- [x] Обновить `PROGRESS.md`: `status: done`, `last_commit`, журнал.
 
 ## 4. M3–M8 — критерии выхода
 
@@ -92,6 +92,7 @@ blockers: []
 | 2026-12-08 | setup | `a417816` | done | создана точка входа, контракт и состояние |
 | 2026-12-08 | sync | `986ceb1` | done | состояние синхронизировано с репозиторием |
 | 2026-12-08 | setup | `f2a85d5` | done | ложный preflight исправлен; M2 готов к запуску |
+| 2026-12-08 | M2 | abde0e0 | done | P0 из JSON: сцена, диалог, тесты, ярлыки, отчёт, сейв, smoke 315 |
 
 ## 6. Допущения
 
