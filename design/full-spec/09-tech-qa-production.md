@@ -35,7 +35,8 @@
   "type": "lesson",
   "duration_min": 9,
   "scene": "hall_door",
-  "tasks": ["F1","F2"],
+  "dialogue": "I4",
+  "tasks": ["I4-T1","I4-T2","I4-T3"],
   "codex": ["formula","index"],
   "rewards": {"stars_max":3,"sparks":1,"item":"rune_key"},
   "tags": ["§7","formula"],
@@ -46,7 +47,7 @@
 ### task.json
 ```json
 {
-  "id": "F1",
+  "id": "I4-T1",
   "mechanic": "M5",
   "prompt": "Собери формулу воды",
   "target": {"name":"вода","formula":"H2O"},
@@ -58,6 +59,24 @@
   "a11y": {"alt":"Собери H2O","keyboard":true}
 }
 ```
+
+### dialogue.json
+```json
+{
+  "id": "P0",
+  "lines": [
+    {"speaker": "cat", "text": "Стой. Ты новенький?", "portrait": "neutral"},
+    {"speaker": "hero", "text": "…"},
+    {"speaker": "master", "text": "Свежий ум!", "portrait": "happy"}
+  ],
+  "choices": [
+    {"id": "P0-C1", "text": "Ответить коту", "next": "P0-C1"}
+  ]
+}
+```
+
+`dialogue.json` — линейные реплики и сюжетные выборы; выборы задач живут в
+`task.json`. `node.json.dialogue` ссылается на `id`.
 
 ### mechanic.json
 ```json
@@ -80,9 +99,9 @@
   "title": "Пустотный элементаль",
   "meter": {"name":"пустота","start":100,"goal":0,"good":-20,"bad":10},
   "phases": [
-    {"mechanic":"M1","task":"B1"},
-    {"mechanic":"M5","task":"B2"},
-    {"mechanic":"M8","task":"B3"}
+    {"mechanic":"M1","task":"I7-B1"},
+    {"mechanic":"M5","task":"I7-B2"},
+    {"mechanic":"M8","task":"I7-B3"}
   ],
   "rewards": {"rank":"apprentice","page":"periodic_table"}
 }
@@ -118,8 +137,14 @@
 ```json
 {
   "version": 1,
-  "profile": "solo_1",
-  "party": [{"name":"Стажёр","style":"alchemist","color":"amber"}],
+  "profile": "party_1",
+  "mode": "party",
+  "party": [
+    {"id":"p1","name":"Стажёр","style":"alchemist","color":"amber"},
+    {"id":"p2","name":"Рита","style":"naturalist","color":"teal"}
+  ],
+  "activePlayer": 0,
+  "tokens": [1,1],
   "progress": {"act1":{"I1":{"stars":3,"best":3}}},
   "codex": ["substance","body","mixture"],
   "inventory": ["funnel","filter","burner"],
@@ -128,6 +153,9 @@
   "updated": "2026-12-08T12:00:00Z"
 }
 ```
+
+`party` — до 6 героев; `activePlayer` и `tokens` используются только в партии.
+Класс-сессия хранится отдельно и не пишется в личный профиль.
 
 ## 3. State machine
 
@@ -248,20 +276,21 @@ CLASS: LOBBY → SESSION → NODE → EXPORT
 
 ## 11. Definition of Done (документация)
 
-- [ ] 35 node-specs.
-- [ ] 18 механик.
-- [ ] Все диалоги.
-- [ ] 7 боссов.
-- [ ] 72 статьи.
-- [ ] Все experiment cards.
-- [ ] Арт-ассет-лист.
-- [ ] Звук cue sheet.
-- [ ] Схемы данных.
-- [ ] QA-план.
-- [ ] Трассировка.
-- [ ] Open questions = 0.
-- [ ] Пользователь подписал.
+- [x] 35 node-specs.
+- [x] 18 механик.
+- [x] Все диалоги.
+- [x] 7 боссов.
+- [x] 72 статьи.
+- [x] Все experiment cards.
+- [x] Арт-ассет-лист.
+- [x] Звук cue sheet.
+- [x] Схемы данных.
+- [x] QA-план.
+- [x] Трассировка.
+- [x] Open questions = 0.
+- [ ] Пользователь подписал (команда «старт кода»).
 
 ## 12. Gate D10
 
-Код не начинается, пока чек-лист §11 не закрыт. После закрытия — старт M1.
+Документация закрыта. Код-гейт открыт после команды пользователя.
+M1 (арт-прототип) уже сделан; следующий спринт — M2: `game/` + P0 из JSON.

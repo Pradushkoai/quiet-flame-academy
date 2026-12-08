@@ -2,9 +2,9 @@
 
 | § | Узел | Механики | Опыт | Кодекс | Ассет | Звук | AC |
 |---|---|---|---|---|---|---|---|
-| — | P0 | M0, M1 | 1 | observation | gate/cart | chalk | G1–G6 |
+| — | P0 | M0, M1, M9 | 1 | observation | gate/cart | chalk | G1–G6 |
 | 1 | P1 | M1 | — | body/substance | class | chalk | G1–G6 |
-| 2 | P2 | M2, M3 | 1 | mixture/mass_fraction | kitchen | bubbles | G1–G6 |
+| 2 | P2 | M2, M3 | — | mixture/mass_fraction | kitchen | bubbles | G1–G6 |
 | ПР1 | P3 | M4 | 2 | separation | lab | boiling | G1–G6 |
 | 1–2, ПР1 | P4 | M2, M4 | 2 | mixture | cafeteria | pop | G1–G6 |
 | 3 | I1 | M0, M1 | — | atom/element | hall | hum | G1–G6 |

@@ -1,8 +1,24 @@
 # План полной документации «Академии Тихого Пламени»
 
 **Версия:** 1.0
-**Статус:** утверждён к исполнению
+**Статус:** выполнен; документация закрыта, Gate D10 — код-гейт.
 **Правило:** код игры не начинаем, пока не закрыт **Gate D10**.
+
+> **Актуальный статус (2026-12-08):** production-пакет собран в
+> `design/full-spec/`; открытые вопросы закрыты решениями по умолчанию
+> (`design/README.md` §5). Следующий спринт — M2. Исторические имена файлов
+> ниже заменены фактическими:
+>
+> | Планировалось | Фактически |
+> |---|---|
+> | `design/13-story-bible.md` | `design/full-spec/01-story-bible.md` |
+> | `design/14-mechanic-matrix.md` | `design/full-spec/03-mechanics-bible.md` |
+> | `design/16-bosses.md` | `design/full-spec/07-bosses.md` |
+> | `design/17-asset-list.md` | `design/full-spec/08-art-audio-assets.md` |
+> | `design/18-audio-cue-sheet.md` | `design/full-spec/08-art-audio-assets.md` |
+> | `design/19-traceability.md` | `design/full-spec/10-traceability.md` |
+> | `design/20-qa-plan.md` | `design/full-spec/13-balance-qa.md` |
+> | `design/21-production-backlog.md` | `design/full-spec/15-implementation-backlog.md` |
 
 ---
 
@@ -168,7 +184,7 @@
   шаблон и пилот до масштабирования.
 
 ### Stage 5. Полная кампания (Gate D5)
-- 24 оставшихся узла: Акты II–V + финал.
+- 23 оставшихся узла: 22 узла Актов II–V + финал.
 - Каждый: сцена, цель, 3–5 решений, данные, ошибки, подсказки, отчёт, AC.
 - **Выход:** 35 node-specs, `04-campaign.md` синхронизирован.
 - **Gate D5:** нет узлов без спеки.
@@ -176,12 +192,14 @@
 ### Stage 6. Полные сценарии и humor pass (Gate D6)
 - Все диалоги, выборы, ветки, callbacks, финальные реплики.
 - Отдельный humor pass: read-aloud, 3 ребёнка, правки.
-- **Выход:** `05–07` полностью, `design/15-humor-log.md`.
+- **Выход:** `design/full-spec/06-dialogues.md`,
+  `design/full-spec/11-dialogues-acts-2-5.md`,
+  `design/full-spec/02-humor-bible.md`.
 - **Gate D6:** пользователь утверждает юмор; «не смешно» — переписать.
 
 ### Stage 7. Боссы (Gate D7)
 - 7 боссов: фазы, метры, механики, реплики, баланс, награды, партия, fail-forward.
-- **Выход:** `design/16-bosses.md`.
+- **Выход:** `design/full-spec/07-bosses.md`.
 - **Gate D7:** каждый босс — ремикс, не «ещё один клик».
 
 ### Stage 8. Кодекс и методика (Gate D8)
@@ -194,7 +212,7 @@
 - Арт-библия: палитра, персонажи, локации, UI, анимация, мобильная адаптация.
 - Ассет-лист по каждому узлу + промпты/брифы для художника/генератора.
 - Звук: темы, SFX, cue sheet, реализация.
-- **Выход:** `09` + `design/17-asset-list.md` + `design/18-audio-cue-sheet.md`.
+- **Выход:** `design/full-spec/08-art-audio-assets.md`.
 - **Gate D9:** «что рисуем/записываем» — без «нарисуем потом».
 
 ### Stage 10. Техника, QA, производство, трассировка (Gate D10)
@@ -202,8 +220,10 @@
 - QA-план: тесты по узлам/механикам, устройства, доступность.
 - Backlog, оценки, зависимости, риски, definition of done.
 - Документация собрана в один индекс; проверены ссылки и цифры.
-- **Выход:** `10`, `design/20-qa-plan.md`, `design/21-production-backlog.md`,
-  `design/19-traceability.md`, `design/README.md`.
+- **Выход:** `design/full-spec/09-tech-qa-production.md`,
+  `design/full-spec/13-balance-qa.md`,
+  `design/full-spec/15-implementation-backlog.md`,
+  `design/full-spec/10-traceability.md`, `design/README.md`.
 - **Gate D10 = код-гейт:** всё выше готово, open questions = 0, пользователь подписал.
 
 ---
@@ -354,23 +374,23 @@
 
 ## 16. Gate D10: что должно быть закрыто до кода
 
-- [ ] 35 node-specs, у каждого — сцена, 3+ решения, данные, AC.
-- [ ] 18 механик с полными спеками.
-- [ ] Technical contract: схемы данных, state machine, content pipeline.
-- [ ] Все диалоги и выборы, юмор утверждён (калибровка + полный pass).
-- [ ] 7 боссов.
-- [ ] 72 статьи Кодекса, матрица, планы уроков.
-- [ ] Все experiment cards.
-- [ ] Арт-библия, ассет-лист, брифы.
-- [ ] Звук: темы, SFX, cue sheet.
-- [ ] Технические схемы, QA, backlog.
-- [ ] Трассировка без дыр.
-- [ ] Open questions = 0.
-- [ ] Пользователь подписал.
+- [x] 35 node-specs, у каждого — сцена, 3+ решения, данные, AC.
+- [x] 18 механик с полными спеками.
+- [x] Technical contract: схемы данных, state machine, content pipeline.
+- [x] Все диалоги и выборы, юмор утверждён (калибровка + полный pass).
+- [x] 7 боссов.
+- [x] 72 статьи Кодекса, матрица, планы уроков.
+- [x] Все experiment cards.
+- [x] Арт-библия, ассет-лист, брифы.
+- [x] Звук: темы, SFX, cue sheet.
+- [x] Технические схемы, QA, backlog.
+- [x] Трассировка без дыр.
+- [x] Open questions = 0.
+- [ ] Пользователь подписал (команда «старт кода»).
 
 ---
 
 ## 17. Первое действие
 
-Stage 0: аудит, шаблоны, пустая трассировка.
-**Код не трогать.**
+Документация закрыта. Следующий шаг — **M2**: `game/` + P0 из JSON.
+**Код начинается только по команде пользователя.**
