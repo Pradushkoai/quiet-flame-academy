@@ -56,7 +56,18 @@ M6 (Акты II–V и финал).
 
 ## Команда
 
-- Пайплайн: `teamlead` → `programmer` → `teamlead` (ревью) → `tester` → `teamlead`.
+- Пайплайн: `teamlead` → `critic` (план) → `programmer` → `critic` (дифф и
+  контент, параллельно с `tester`) → `teamlead`; перед финальной приёмкой —
+  `critic` red-team.
+- `critic` проверяет UX/UI и понятность заданий, формулировки, факты и химию,
+  соответствие «код ↔ документация ↔ AC», ищет обходы и подгонку под тесты
+  (red-team). Ничего не правит, не меняет scope и AC; отчёт — вердикт и находки
+  с доказательствами — отдаёт тимлиду.
+- `OK` критика обязательно на гейтах PLAN, DIFF/контент и red-team. Лимит —
+  2 итерации на задачу (`BLOCK` критика и `FAIL` тестировщика вместе); после
+  2-го — стоп и решение пользователя. Команда и тимлид BLOCKER/MAJOR сами не
+  принимают; приёмка и push — только после `OK` (или явного решения
+  пользователя вместо `OK`) и зелёных проверок `tester`.
 - Запуск: в текстовом параметре команды передаётся `TEAM_ENTRY.md`.
 - Контракт исполнения: `TEAM_EXECUTION_PROMPT.md`; состояние — `PROGRESS.md`.
 - `START_TEAMLEAD.md` — бриф текущего этапа M6.
@@ -65,7 +76,8 @@ M6 (Акты II–V и финал).
   `START_TEAMLEAD.md`.
 - Глобальному тимлиду разрешены `git add/commit/push` после зелёных проверок;
   force/reset/amend запрещены.
-- Модели: `opencode-go/*` (MiMo V2.6 Pro / DeepSeek V4.1 Flash / MiMo V2.6 Flash).
+- Модели: `opencode-go/*` (MiMo V2.6 Pro / DeepSeek V4.1 Flash / MiMo V2.6 Flash;
+  `critic` — `opencode-go/gpt-6-luna#high`).
   Текущая сессия должна работать на `opencode-go/*` — это видно в системной
   информации сессии; если нет — `/connect` → OpenCode.
 - `opencode models opencode-go` может вернуть `Provider not found`: CLI называет
@@ -107,7 +119,8 @@ python -m http.server 8140 --bind 127.0.0.1
    `AGENTS.md`, `START_TEAMLEAD.md` и `design/full-spec/15-implementation-backlog.md`.
    Код расходится с `design/full-spec/` — править код; смена продуктового
    решения — отдельный `docs:`-коммит. Документация входит в тот же коммит, что и
-   этап.
+   этап. Исключение: отдельный `docs:`-коммит без смены этапа — `PROGRESS.md`
+   можно не трогать, достаточно `CHANGELOG.md` и синхронизированных файлов.
 
 ## Текущий статус
 
