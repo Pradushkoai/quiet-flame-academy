@@ -1,0 +1,34 @@
+{
+  "id": "III5",
+  "node": "III5",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "curious", "text": "Инструкция почти готова. Не хватает двух шагов."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Обычно не хватает двух шагов между «собрал» и «пуф»."},
+    {"speaker": "master", "portrait": "neutral", "text": "Соберите прибор. Получите газ. Проверьте. И не поджигайте без учителя."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Особенно кота."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как собрать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Пробирка, трубка, штатив, кристаллизатор, горелка. По порядку."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если не по порядку?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда газ уйдёт. Или хуже."},
+    {"speaker": "rita", "portrait": "curious", "text": "Хуже — это как?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Как «пуф». Ты знаешь."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "В Кодексе появляется запись: газ собирают вытеснением воздуха или воды, а горелку включают последней."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как проверить?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Тлеющей лучинкой. Если вспыхнет — кислород."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если не вспыхнет?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Значит, у тебя не кислород. Или не лучинка."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Или не я."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это вряд ли."},
+    {"speaker": "master", "portrait": "neutral", "text": "И запишите: газ собирают вытеснением воздуха или воды."},
+    {"speaker": "rita", "portrait": "curious", "text": "А кот?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот — вытеснением себя. Он уходит сам."}
+  ],
+  "choices": []
+}

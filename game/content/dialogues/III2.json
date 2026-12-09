@@ -1,0 +1,38 @@
+{
+  "id": "III2",
+  "node": "III2",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Кислород — элемент. И простое вещество. Это два разных разговора."},
+    {"speaker": "rita", "portrait": "curious", "text": "Как кот и кот-индикатор?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Нет. Кот — личность. Кислород — газ."},
+    {"speaker": "master", "portrait": "neutral", "text": "Хотя оба поддерживают жизнь."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А в чём разница?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Элемент — в таблице. Вещество — в баллоне. Не путай."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если путаю?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда ты дышишь таблицей. Это ненаучно."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Согласно §14, кислород — элемент O и простое вещество O₂. Это не одно и то же."},
+    {"speaker": "master", "portrait": "neutral", "text": "Кислород поддерживает горение. Но сам не горит."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если поджечь?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда будет не кислород, а происшествие."},
+    {"speaker": "master", "portrait": "neutral", "text": "И отчёт. Не забудьте отчёт."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как проверить?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Тлеющая лучинка. В кислороде она вспыхивает."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А кот — нет. Кот просто уходит."},
+    {"speaker": "rita", "portrait": "happy", "text": "Кот всегда уходит."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот умный."},
+    {"speaker": "rita", "portrait": "curious", "text": "А Mr у кислорода какой?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Молекула O₂: два атома по 16. Итого 32."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Запишем: 32. Кот — не молекула, кота не считаем."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "На полях Кодекса проступает метка: «Мастерская Беспорядка». Кузницы ждут."},
+    {"speaker": "master", "portrait": "neutral", "text": "Дальше — горение. И осторожность с огнём."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И с отчётом."}
+  ],
+  "choices": []
+}

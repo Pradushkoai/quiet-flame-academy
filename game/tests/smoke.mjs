@@ -1,5 +1,5 @@
-// Smoke-проверка Пролога P0–P4, Акта I I1–I7 и Акта II II1–II5: контент,
-// разметка, механики, боссы (пена, пустота и хаос), карта, партия и Кодекс.
+// Smoke-проверка Пролога P0–P4, Акта I I1–I7, Акта II II1–II5 и Акта III III1–III6:
+// контент, разметка, механики, боссы (пена, пустота, хаос и копоть), карта, партия и Кодекс.
 // Только Node built-in, без зависимостей. Запуск: node game/tests/smoke.mjs
 import { existsSync, readFileSync } from "node:fs";
 import {
@@ -78,10 +78,12 @@ const files = [
   "js/engine/tasks/m6-atoms.js",
   "js/engine/tasks/m7-mr.js",
   "js/engine/tasks/m8-valency.js",
+  "js/engine/tasks/m11-apparatus.js",
   "content/acts/index.json",
   "content/acts/prologue.json",
   "content/acts/act1.json",
   "content/acts/act2.json",
+  "content/acts/act3.json",
   "content/nodes/P0.json",
   "content/nodes/P1.json",
   "content/nodes/P2.json",
@@ -99,6 +101,12 @@ const files = [
   "content/nodes/II3.json",
   "content/nodes/II4.json",
   "content/nodes/II5.json",
+  "content/nodes/III1.json",
+  "content/nodes/III2.json",
+  "content/nodes/III3.json",
+  "content/nodes/III4.json",
+  "content/nodes/III5.json",
+  "content/nodes/III6.json",
   "content/dialogues/P0.json",
   "content/dialogues/P1.json",
   "content/dialogues/P2.json",
@@ -116,6 +124,12 @@ const files = [
   "content/dialogues/II3.json",
   "content/dialogues/II4.json",
   "content/dialogues/II5.json",
+  "content/dialogues/III1.json",
+  "content/dialogues/III2.json",
+  "content/dialogues/III3.json",
+  "content/dialogues/III4.json",
+  "content/dialogues/III5.json",
+  "content/dialogues/III6.json",
   "content/codex.json",
   "manifest.webmanifest",
   "sw.js",
@@ -1106,6 +1120,297 @@ for (const id of act2NodeIds) {
   ok(Array.isArray(dialogue.choices), `${id}: choices должен быть массивом`);
 }
 
+/* ---------- Акт III: акты, узлы, контент III1–III6 ---------- */
+
+const act3NodeIds = ["III1", "III2", "III3", "III4", "III5", "III6"];
+const act3 = parseJSON("content/acts/act3.json");
+const act3Nodes = Object.fromEntries(act3NodeIds.map((id) => [id, parseJSON(`content/nodes/${id}.json`)]));
+const act3Dialogues = Object.fromEntries(
+  act3NodeIds.map((id) => [id, parseJSON(`content/dialogues/${id}.json`)])
+);
+
+for (const id of act3NodeIds) {
+  checkFile(`content/nodes/${id}.json`);
+  checkFile(`content/dialogues/${id}.json`);
+}
+
+if (actIndex) {
+  const acts = Array.isArray(actIndex.acts) ? actIndex.acts : [];
+  ok(acts.includes("act3"), "acts/index.json: нет act3 в списке актов");
+  ok(
+    acts.indexOf("act3") > acts.indexOf("act2"),
+    "acts/index.json: act3 должен идти после act2"
+  );
+  const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
+  ok(
+    upcoming.some((entry) => entry.id === "act4" && entry.afterNode === "III6"),
+    "acts/index.json: нет анонса акта IV после III6"
+  );
+}
+
+if (act3) {
+  ok(act3.id === "act3", "act3: id должен быть act3");
+  ok(Array.isArray(act3.nodes), "act3: нет nodes");
+  for (const id of act3NodeIds) ok(Array.isArray(act3.nodes) && act3.nodes.includes(id), `act3: в nodes нет ${id}`);
+  ok(Array.isArray(act3.nodes) && act3.nodes.length === act3NodeIds.length, "act3: в nodes лишние узлы");
+  ok(typeof act3.region === "string" && act3.region.length > 0, "act3: нет region");
+  ok(typeof act3.palette === "string" && act3.palette.length > 0, "act3: нет palette");
+  ok(typeof act3.music === "string" && act3.music.length > 0, "act3: нет music-плейсхолдера");
+}
+
+for (const id of act3NodeIds) {
+  const node = act3Nodes[id];
+  if (!node) continue;
+  ok(node.id === id, `${id}: node.id должен быть ${id}`);
+  ok(node.act === "act3", `${id}: act должен ссылаться на act3`);
+  ok(typeof node.scene === "string" && node.scene.length > 0, `${id}: нет scene`);
+  ok(node.dialogue === id, `${id}: dialogue должен ссылаться на ${id}`);
+  ok(Array.isArray(node.tasks) && node.tasks.length >= 3, `${id}: меньше 3 задач`);
+  ok(Array.isArray(node.mechanics) && node.mechanics.length > 0, `${id}: нет механик`);
+  ok(Array.isArray(node.codex) && node.codex.length > 0, `${id}: нет статей Кодекса`);
+  ok(node.rewards && node.rewards.sparks >= 1, `${id}: нет награды sparks`);
+  ok(Array.isArray(node.ac) && node.ac.length >= 4, `${id}: AC не описаны`);
+  if (node.type !== "boss") {
+    for (const taskId of node.tasks || []) {
+      ok(node.taskData && node.taskData[taskId], `${id}: нет taskData.${taskId}`);
+    }
+  }
+  checkScene(node);
+}
+
+/* ---------- III1: воздух как смесь ---------- */
+
+const iii1 = act3Nodes.III1;
+if (iii1) {
+  const t1 = iii1.taskData["III1-T1"] || {};
+  ok(t1.mechanic === "M1", "III1-T1: механика должна быть M1");
+  ok((t1.cards || []).length === 5, "III1-T1: должно быть 5 газов");
+  const nitrogen = (t1.cards || []).filter((card) => card.bin === "nitrogen").map((card) => card.id);
+  const oxygen = (t1.cards || []).filter((card) => card.bin === "oxygen").map((card) => card.id);
+  const other = (t1.cards || []).filter((card) => card.bin === "other").map((card) => card.id);
+  ok(sameSet(nitrogen, ["n2"]), "III1-T1: азот — только N₂");
+  ok(sameSet(oxygen, ["o2"]), "III1-T1: кислород — только O₂");
+  ok(sameSet(other, ["ar", "co2", "h2o"]), "III1-T1: в ~1 % — аргон, CO₂ и водяной пар");
+
+  const t2 = iii1.taskData["III1-T2"] || {};
+  ok(t2.mechanic === "M2" && t2.lens && t2.lens.zoom === "×1000", "III1-T2: M2 с увеличением ×1000");
+  const samples = t2.samples || [];
+  ok(samples.find((sample) => sample.id === "air" && sample.type === "mixture"), "III1-T2: воздух — смесь");
+  ok(
+    samples.filter((sample) => sample.type === "compound").length === 2,
+    "III1-T2: вода и углекислый газ — соединения"
+  );
+
+  const t3 = iii1.taskData["III1-T3"] || {};
+  ok(t3.mechanic === "quiz", "III1-T3: механика quiz");
+  ok((t3.options || []).filter((option) => option.correct).length === 1, "III1-T3: один верный ответ");
+  ok((iii1.codex || []).includes("mixture"), "III1: в Кодексе узла есть mixture");
+}
+
+/* ---------- III2: кислород — элемент и простое вещество ---------- */
+
+const iii2 = act3Nodes.III2;
+if (iii2) {
+  const t1 = iii2.taskData["III2-T1"] || {};
+  ok(t1.mechanic === "M1", "III2-T1: механика должна быть M1");
+  const element = (t1.cards || []).filter((card) => card.bin === "element").map((card) => card.id);
+  const substance = (t1.cards || []).filter((card) => card.bin === "substance").map((card) => card.id);
+  ok(sameSet(element, ["table_cell", "water_atoms", "co2_symbol"]), "III2-T1: три роли элемента O");
+  ok(
+    sameSet(substance, ["cylinder_gas", "colorless", "supports_burning"]),
+    "III2-T1: три свойства простого вещества O₂"
+  );
+
+  const t2 = iii2.taskData["III2-T2"] || {};
+  ok(t2.mechanic === "M7" && t2.mode === "compute", "III2-T2: M7/compute");
+  const o2 = (t2.formulas || []).find((item) => item.id === "o2");
+  ok(o2 && o2.expected === 32, "III2-T2: Mr(O₂) = 32");
+
+  const t3 = iii2.taskData["III2-T3"] || {};
+  ok(t3.mechanic === "M1", "III2-T3: механика должна быть M1");
+  const fact = (t3.cards || []).filter((card) => card.bin === "fact").map((card) => card.id);
+  const myth = (t3.cards || []).filter((card) => card.bin === "myth").map((card) => card.id);
+  ok(sameSet(fact, ["supports", "no_color", "no_smell"]), "III2-T3: три верных свойства");
+  ok(sameSet(myth, ["burns_itself", "is_mixture"]), "III2-T3: два мифа");
+  ok((iii2.codex || []).includes("oxygen"), "III2: в Кодексе узла есть oxygen");
+}
+
+/* ---------- III3: горение ---------- */
+
+const iii3 = act3Nodes.III3;
+if (iii3) {
+  const t1 = iii3.taskData["III3-T1"] || {};
+  ok(t1.mechanic === "M9" && t1.mode === "observe", "III3-T1: M9/observe");
+  ok((t1.experiments || []).length === 3, "III3-T1: три опыта горения");
+  ok(sameSet((t1.answer && t1.answer.e1) || [], ["gas", "heat", "light"]), "III3-T1: у свечи газ, тепло и свет");
+  ok(sameSet((t1.answer && t1.answer.e3) || [], ["heat", "light"]), "III3-T1: у спиртовки тепло и свет");
+  ok(
+    (t1.experiments || []).every((experiment) => typeof experiment.observation === "string" && experiment.observation.length > 0),
+    "III3-T1: у каждого опыта есть наблюдение"
+  );
+
+  const t2 = iii3.taskData["III3-T2"] || {};
+  ok(t2.mechanic === "M10" && t2.mode === "balance", "III3-T2: M10/balance");
+  const coal = (t2.equations || []).find((item) => item.id === "coal");
+  const hydrogen = (t2.equations || []).find((item) => item.id === "hydrogen");
+  const sulfur = (t2.equations || []).find((item) => item.id === "sulfur");
+  ok(coal && coal.coefficients.C === 1 && coal.coefficients.O2 === 1 && coal.coefficients.CO2 === 1, "III3-T2: C + O2 = CO2");
+  ok(hydrogen && hydrogen.coefficients.H2 === 2 && hydrogen.coefficients.O2 === 1 && hydrogen.coefficients.H2O === 2, "III3-T2: 2H2 + O2 = 2H2O");
+  ok(sulfur && sulfur.coefficients.S === 1 && sulfur.coefficients.O2 === 1 && sulfur.coefficients.SO2 === 1, "III3-T2: S + O2 = SO2");
+
+  const t3 = iii3.taskData["III3-T3"] || {};
+  ok(t3.mechanic === "M9" && t3.mode === "explain", "III3-T3: M9/explain");
+  ok((t3.options || []).filter((option) => option.correct).length === 1, "III3-T3: один верный ответ");
+  ok((iii3.codex || []).includes("combustion"), "III3: в Кодексе узла есть combustion");
+}
+
+/* ---------- III4: оксиды ---------- */
+
+const iii4 = act3Nodes.III4;
+if (iii4) {
+  const t1 = iii4.taskData["III4-T1"] || {};
+  ok(t1.mechanic === "M5" && t1.mode === "build", "III4-T1: M5/build");
+  const targets = t1.targets || [];
+  ok(
+    sameSet(targets.map((target) => target.formula), ["CO2", "SO2", "Al2O3", "Fe2O3"]),
+    "III4-T1: оксиды CO₂, SO₂, Al₂O₃, Fe₂O₃"
+  );
+  ok(sameSet(t1.palette || [], ["C", "O", "S", "Al", "Fe"]), "III4-T1: палитра C, O, S, Al, Fe");
+
+  const t2 = iii4.taskData["III4-T2"] || {};
+  ok(t2.mechanic === "M8" && t2.mode === "reverse", "III4-T2: M8/reverse");
+  const items = t2.items || [];
+  ok(items.length === 4, "III4-T2: четыре формулы");
+  for (const [id, ask, answer] of [["co2", "C", 4], ["so2", "S", 4], ["al2o3", "Al", 3], ["fe2o3", "Fe", 3]]) {
+    const item = items.find((entry) => entry.id === id);
+    ok(item && item.ask === ask && item.answer === answer, `III4-T2: ${id} — валентность ${ask} = ${answer}`);
+  }
+
+  const t3 = iii4.taskData["III4-T3"] || {};
+  ok(t3.mechanic === "M1", "III4-T3: механика должна быть M1");
+  const good = (t3.cards || []).filter((card) => card.bin === "ok").map((card) => card.id);
+  const bad = (t3.cards || []).filter((card) => card.bin === "bad").map((card) => card.id);
+  ok(sameSet(good, ["co2", "so2", "al2o3", "fe2o3"]), "III4-T3: четыре верных оксида");
+  ok(sameSet(bad, ["oxygen_oxide", "nao"]), "III4-T3: две ошибки — «оксид кислорода» и NaO");
+  ok((iii4.codex || []).includes("oxides"), "III4: в Кодексе узла есть oxides");
+}
+
+/* ---------- III5: M11 — прибор и газ ---------- */
+
+const iii5 = act3Nodes.III5;
+if (iii5) {
+  ok(iii5.type === "practice", "III5: тип должен быть practice");
+  ok(Array.isArray(iii5.tasks) && iii5.tasks.length === 4, "III5: четыре задачи M11");
+  ok((iii5.mechanics || []).includes("M11"), "III5: в механиках есть M11");
+  ok(typeof iii5.safety === "string" && iii5.safety.length > 0, "III5: нет правила безопасности узла");
+
+  const t1 = iii5.taskData["III5-T1"] || {};
+  ok(t1.mechanic === "M11" && t1.mode === "assemble", "III5-T1: M11/assemble");
+  ok(
+    sameSet(t1.correct_order || [], ["test_tube", "delivery_tube", "stand", "crystallizer", "burner"]),
+    "III5-T1: порядок пробирка → трубка → штатив → кристаллизатор → горелка"
+  );
+  ok(sameSet(t1.missing || [], ["stand", "burner"]), "III5-T1: в инструкции пропущены штатив и горелка");
+  ok(typeof t1.instruction === "string" && t1.instruction.length > 0, "III5-T1: нет инструкции");
+
+  const t2 = iii5.taskData["III5-T2"] || {};
+  ok(t2.mechanic === "M11" && t2.mode === "collect", "III5-T2: M11/collect");
+  ok(t2.gas && t2.gas.formula === "O2", "III5-T2: собираем кислород O₂");
+  ok(t2.answer === "water", "III5-T2: кислород вытесняет воду");
+  ok((t2.options || []).filter((option) => option.correct).length === 1, "III5-T2: один верный способ");
+
+  const t3 = iii5.taskData["III5-T3"] || {};
+  ok(t3.mechanic === "M11" && t3.mode === "test", "III5-T3: M11/test");
+  ok(t3.test && t3.test.id === "splint" && t3.test.result === "вспыхивает", "III5-T3: тлеющая лучинка вспыхивает");
+  ok(t3.answer === "splint", "III5-T3: проба — тлеющая лучинка");
+
+  const t4 = iii5.taskData["III5-T4"] || {};
+  ok(t4.mechanic === "M11" && t4.mode === "safety", "III5-T4: M11/safety");
+  ok(t4.answer === "closed", "III5-T4: нельзя нагревать закрытую посуду");
+  ok((t4.options || []).filter((option) => option.correct).length === 1, "III5-T4: одно безопасное действие");
+  ok((iii5.codex || []).includes("gas"), "III5: в Кодексе узла есть gas");
+}
+
+/* ---------- III6: босс «копоть» ---------- */
+
+const iii6 = act3Nodes.III6;
+if (iii6) {
+  ok(iii6.type === "boss", "III6: тип должен быть boss");
+  ok(iii6.next === null, "III6: последний узел акта — next = null");
+  const boss = iii6.bossData || {};
+  ok(boss.kind === "ash", "III6: босс типа ash");
+  const meter = boss.meter || {};
+  ok(meter.name === "копоть", "III6: метр копоти");
+  ok(meter.start === 100, "III6: копоть стартует со 100");
+  ok(meter.goal === 0, "III6: цель копоти — 0");
+  ok(meter.good === -20 && meter.bad === 10, "III6: верное −20, ошибка +10");
+  ok(meter.cap === 100, "III6: cap 100");
+  ok(nextFoam(100, meter, "good") === 80, "III6: верное действие снижает копоть со 100 до 80");
+  ok(nextFoam(95, meter, "bad") === 100, "III6: ошибка добивает копоть до 100");
+  ok(nextFoam(0, meter, "good") === 0, "III6: копоть не уходит ниже нуля");
+
+  const phases = Array.isArray(boss.phases) ? boss.phases : [];
+  ok(phases.length === 3, "III6: три фазы");
+  ok(phases[0] && phases[0].mechanic === "M1", "III6 фаза 1: M1 (состав воздуха)");
+  ok(phases[1] && phases[1].mechanic === "M10", "III6 фаза 2: M10 (горение)");
+  ok(phases[2] && phases[2].mechanic === "M5", "III6 фаза 3: M5 (оксиды)");
+  for (const phase of phases) {
+    ok(phase.task && phase.task.mechanic === phase.mechanic, `III6 фаза ${phase.id}: задача не совпадает с механикой`);
+    ok(Array.isArray(iii6.tasks) && iii6.tasks.includes(phase.id), `III6: в tasks нет фазы ${phase.id}`);
+  }
+
+  const phase1 = (phases[0] && phases[0].task) || {};
+  const airBins = (phase1.cards || []).reduce((bins, card) => {
+    bins[card.bin] = (bins[card.bin] || []).concat(card.id);
+    return bins;
+  }, {});
+  ok(sameSet(airBins.nitrogen || [], ["n2"]), "III6-B1: азот — N₂");
+  ok(sameSet(airBins.oxygen || [], ["o2"]), "III6-B1: кислород — O₂");
+  ok(sameSet(airBins.other || [], ["ar", "co2", "h2o"]), "III6-B1: остальное — Ar, CO₂ и водяной пар");
+
+  const phase2 = (phases[1] && phases[1].task) || {};
+  const iron = (phase2.equations || []).find((item) => item.id === "iron");
+  ok(iron && iron.coefficients.Fe === 4 && iron.coefficients.O2 === 3 && iron.coefficients.Fe2O3 === 2, "III6-B2: 4Fe + 3O2 = 2Fe2O3");
+
+  const phase3 = (phases[2] && phases[2].task) || {};
+  ok(
+    sameSet((phase3.targets || []).map((target) => target.formula), ["CO2", "SO2", "Fe2O3"]),
+    "III6-B3: оксиды CO₂, SO₂, Fe₂O₃"
+  );
+  const apparatus = phase3.apparatus || {};
+  ok(
+    sameSet(apparatus.correct_order || [], ["test_tube", "delivery_tube", "stand", "crystallizer", "burner"]),
+    "III6-B3: прибор собирается в том же порядке"
+  );
+  ok(apparatus.gas && apparatus.gas.formula === "CO2", "III6-B3: получаем CO₂");
+  ok(apparatus.test && apparatus.test.expected === "гаснет", "III6-B3: лучинка в CO₂ гаснет");
+
+  ok(
+    boss.comic && boss.comic.text.length > 0 && typeof boss.comic.hint === "string" && boss.comic.hint.length > 0,
+    "III6: на 100 — комичная сцена и обязательная подсказка"
+  );
+  ok(typeof boss.victory === "string" && boss.victory.includes("Голем"), "III6: победа — Пепельный голем белеет");
+  ok(iii6.rewards && iii6.rewards.rank === "Алхимик+", "III6: ранг Алхимик+");
+  ok(iii6.rewards && iii6.rewards.item === "fertilizer_recipe", "III6: награда fertilizer_recipe");
+  ok(iii6.rewards && iii6.rewards.sparks === 3, "III6: искры за босса +3");
+  ok(Array.isArray(iii6.codex) && iii6.codex.includes("combustion"), "III6: в Кодексе узла combustion");
+}
+
+/* ---------- диалоги Акта III ---------- */
+
+for (const id of act3NodeIds) {
+  const dialogue = act3Dialogues[id];
+  if (!dialogue) continue;
+  ok(dialogue.id === id, `${id}: dialogue.id должен быть ${id}`);
+  ok(Array.isArray(dialogue.lines) && dialogue.lines.length >= 8, `${id}: меньше 8 реплик`);
+  ok(dialogue.speakers && typeof dialogue.speakers === "object", `${id}: нет списка speakers`);
+  for (const line of dialogue.lines || []) {
+    ok(dialogue.speakers && dialogue.speakers[line.speaker], `${id}: неизвестный говорящий ${line.speaker}`);
+    ok(typeof line.text === "string" && line.text.length > 0, `${id}: пустая реплика у ${line.speaker}`);
+  }
+  ok(Array.isArray(dialogue.choices), `${id}: choices должен быть массивом`);
+}
+
 /* ---------- диалоги ---------- */
 
 for (const id of nodeIds) {
@@ -1130,7 +1435,7 @@ if (codex) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
   ok(new Set(ids).size === ids.length, "Кодекс: повторяются id статей");
-  ok(articles.length === 23, `Кодекс: должно быть ровно 23 статьи (сейчас ${articles.length})`);
+  ok(articles.length === 30, `Кодекс: должно быть ровно 30 статей (сейчас ${articles.length})`);
   for (const id of [
     "atom",
     "element",
@@ -1148,7 +1453,14 @@ if (codex) {
     "signs",
     "conservation",
     "equation",
-    "coefficient"
+    "coefficient",
+    "air",
+    "oxygen",
+    "combustion",
+    "oxidation",
+    "oxides",
+    "gas",
+    "apparatus"
   ]) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
@@ -1232,11 +1544,13 @@ const markers = {
     "validateContent",
     "validateBalanceTask",
     "validateEquationItem",
-    "M10"
+    "M10",
+    "M11",
+    "validateApparatusTask"
   ],
   "js/engine/map.js": ["isNodeUnlocked", "map-stars", "renderHub"],
   "js/engine/codex.js": ["codex-card", "is-locked", "is-open"],
-  "js/engine/boss.js": ["nextFoam", "foam-fill", "comic", "orderMatches"],
+  "js/engine/boss.js": ["nextFoam", "foam-fill", "comic", "orderMatches", "createAshBoss", "ash"],
   "js/engine/tasks/m9-signs.js": ["createSignsTask", "createM9Task", "testsPerJar", "getTests", "runTest", "observations", "evidenceCells"],
   "js/engine/tasks/m10-balance.js": ["createBalanceTask", "equationSides", "coefficientOf", "createEquations"],
   "js/engine/tasks/m1-sort.js": ["applyLabel", "renderReport", "answer", "conclusion-wrong"],
@@ -1259,6 +1573,14 @@ const markers = {
   "js/engine/tasks/m6-atoms.js": ["atom-pool", "atom-chain", "pair-list", "ar"],
   "js/engine/tasks/m7-mr.js": ["mr-input", "atom-pool", "atom-chain", "parseFormula"],
   "js/engine/tasks/m8-valency.js": ["valency-btn", "romanValency"],
+  "js/engine/tasks/m11-apparatus.js": [
+    "createApparatusTask",
+    "station-pool",
+    "station-chain",
+    "orderMatches",
+    "sameSet",
+    "Инструкция Риты"
+  ],
   "js/engine/boss-void.js": ["createVoidBoss", "is-void", "nextFoam", "comic"],
   "js/engine/party.js": ["renderPartyBar", "party-chip", "is-active", "onHelp"],
   "js/main.js": [
@@ -1280,7 +1602,9 @@ const markers = {
     "nextActive",
     "createM9Task",
     "createBalanceTask",
-    "createChaosBoss"
+    "createChaosBoss",
+    "createApparatusTask",
+    "createAshBoss"
   ]
 };
 
@@ -1450,13 +1774,13 @@ ok(precached.has("index.html"), "sw.js: в precache нет index.html");
 ok(precached.has("manifest.webmanifest"), "sw.js: в precache нет manifest.webmanifest");
 ok(precached.has("css/base.css"), "sw.js: в precache нет css/base.css");
 ok(precached.has("content/codex.json"), "sw.js: в precache нет content/codex.json");
-for (const actFile of ["prologue", "act1", "act2"]) {
+for (const actFile of ["prologue", "act1", "act2", "act3"]) {
   ok(precached.has(`content/acts/${actFile}.json`), `sw.js: в precache нет content/acts/${actFile}.json`);
 }
 for (const path of files.filter((name) => name.endsWith(".js") && name !== "sw.js")) {
   ok(precached.has(path), `sw.js: в precache нет ${path}`);
 }
-for (const id of [...nodeIds, ...actNodeIds, ...act2NodeIds]) {
+for (const id of [...nodeIds, ...actNodeIds, ...act2NodeIds, ...act3NodeIds]) {
   ok(precached.has(`content/nodes/${id}.json`), `sw.js: в precache нет узла ${id}`);
   ok(precached.has(`content/dialogues/${id}.json`), `sw.js: в precache нет диалога ${id}`);
 }

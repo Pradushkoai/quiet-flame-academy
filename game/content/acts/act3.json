@@ -1,0 +1,10 @@
+{
+  "id": "act3",
+  "title": "Акт III. Кузницы кислорода",
+  "region": "forges",
+  "rank": "alchemist",
+  "nodes": ["III1", "III2", "III3", "III4", "III5", "III6"],
+  "palette": "forges",
+  "music": "forges_theme",
+  "description": "Кузницы кислорода: воздух, кислород, горение, оксиды, получение кислорода и босс Пепельный голем."
+}

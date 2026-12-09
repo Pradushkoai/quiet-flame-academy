@@ -22,7 +22,7 @@
 | 13 | III1 | M1, M2 | 7 | air | balloon | wind | G1–G6 |
 | 14 | III2 | M1, M7 | 16 | oxygen | forge | fire | G1–G6 |
 | 15 | III3 | M9, M10 | 6 | combustion | forges | crackle | G1–G6 |
-| 16 | III4 | M5, M8 | 6 | oxides | warehouse | clink | G1–G6 |
+| 16 | III4 | M5, M8, M1 | 6 | oxides | warehouse | clink | G1–G6 |
 | 17 | III5 | M11 | 5 | gas | lab | hiss | G1–G6 |
 | 13–17 | III6 | M1, M10, M5, M11 | 5–7 | combustion | forge | roar | G1–G6 |
 | 18 | IV1 | M11, M7 | 17 | hydrogen | mine | wind | G1–G6 |

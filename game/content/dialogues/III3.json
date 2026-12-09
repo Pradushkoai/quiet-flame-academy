@@ -1,0 +1,33 @@
+{
+  "id": "III3",
+  "node": "III3",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "paragraph": {"name": "Параграф", "role": "учебник"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "curious", "text": "Горит красиво!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Горит химически. Красота — побочный эффект."},
+    {"speaker": "master", "portrait": "neutral", "text": "Горение — реакция с кислородом. С выделением тепла и света."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И с запахом. Но мы не нюхаем."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Почему копоть?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потому что топливо не сгорело полностью. Копоть — это недогоревшее."},
+    {"speaker": "rita", "portrait": "curious", "text": "Значит, надо больше кислорода?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Или меньше топлива. Но ты же Рита."},
+    {"speaker": "master", "portrait": "neutral", "text": "Полное горение — чистое пламя. Неполное — копоть и угар."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Угар — это плохо?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Угар — это очень плохо. Поэтому мы не в закрытой комнате."},
+    {"speaker": "master", "portrait": "neutral", "text": "И поэтому вентиляция."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И поэтому кот на улице."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что собрать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Цепочку: топливо + кислород → оксид. И признаки."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если не сходится?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Значит, не хватает коэффициента. Или кислорода."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Или терпения."},
+    {"speaker": "cat", "portrait": "happy", "text": "Это уже не химия."}
+  ],
+  "choices": []
+}

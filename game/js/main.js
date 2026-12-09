@@ -1,7 +1,7 @@
 // Точка входа: состояние, карта актов, сцены, диалоги, задачи, партия и боссы.
 // Пролог P0–P4, Акт I I1–I7 и Акт II II1–II5 загружаются из content/acts/index.json.
 // P0 — расследование (M9 + M1), P1–P3, I1–I6 и II1–II4 — уроки, P4 — босс «пена»,
-// I7 — босс «пустота», II5 — босс «хаос».
+// I7 — босс «пустота», II5 — босс «хаос», III6 — босс «копоть».
 
 import {
   loadActIndex,
@@ -29,7 +29,8 @@ import { createAtomsTask } from "./engine/tasks/m6-atoms.js";
 import { createMrTask } from "./engine/tasks/m7-mr.js";
 import { createValencyTask } from "./engine/tasks/m8-valency.js";
 import { createBalanceTask } from "./engine/tasks/m10-balance.js";
-import { createBoss, createChaosBoss } from "./engine/boss.js";
+import { createApparatusTask } from "./engine/tasks/m11-apparatus.js";
+import { createBoss, createChaosBoss, createAshBoss } from "./engine/boss.js";
 import { createVoidBoss } from "./engine/boss-void.js";
 import { renderMap, renderHub } from "./engine/map.js";
 import { renderPartyBar } from "./engine/party.js";
@@ -747,6 +748,8 @@ function createTaskModule(task, taskState, root) {
       return createM9Task(common);
     case "M10":
       return createBalanceTask(common);
+    case "M11":
+      return createApparatusTask(common);
     case "quiz":
       return createQuizTask(common);
     default:
@@ -822,6 +825,11 @@ function initBoss(node) {
     });
   } else if (node.bossData && node.bossData.kind === "chaos") {
     boss = createChaosBoss({
+      ...common,
+      onPhase: handleBossPhase
+    });
+  } else if (node.bossData && node.bossData.kind === "ash") {
+    boss = createAshBoss({
       ...common,
       onPhase: handleBossPhase
     });

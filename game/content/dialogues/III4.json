@@ -1,0 +1,37 @@
+{
+  "id": "III4",
+  "node": "III4",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "curious", "text": "Это оксид... чего-то."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Оксид «чего-то» — не номенклатура."},
+    {"speaker": "master", "portrait": "neutral", "text": "Оксид — сложное вещество из двух элементов, один из которых кислород."},
+    {"speaker": "rita", "portrait": "curious", "text": "Значит, почти всё?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Почти. Не всё. Не пугай оксиды."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как назвать?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Оксид + элемент. Например, оксид углерода(IV)."},
+    {"speaker": "rita", "portrait": "curious", "text": "А углекислый газ?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это он же. Просто в домашних тапочках."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Склад: полки с оксидами. Часть ярлыков перепутана."},
+    {"speaker": "master", "portrait": "neutral", "text": "Найдите две ошибки. Затем соберите формулы по валентностям."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я уже нашла!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты нашла ошибку в себе. Это не то."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Это тоже полезно."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если оксид металла?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Тогда твёрдый. И часто основной."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И не надо его пробовать."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Я не буду."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты уже посмотрела на ложку."},
+    {"speaker": "rita", "portrait": "curious", "text": "Это была не ложка!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это была ложка."},
+    {"speaker": "master", "portrait": "neutral", "text": "И запишите: валентность в названии — римская цифра в скобках."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А формулу собирают по валентностям. Не наоборот."}
+  ],
+  "choices": []
+}

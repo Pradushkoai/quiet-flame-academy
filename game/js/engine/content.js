@@ -55,7 +55,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(`контент: ${message}`);
 }
 
-const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "quiz", "system"]);
+const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "quiz", "system"]);
 
 function validateScene(node) {
   const scene = node.sceneData;
@@ -288,6 +288,81 @@ function validateBalanceTask(task) {
   validateChoice(task);
 }
 
+/* ---------- M11: сборка прибора и газ ---------- */
+
+function validateApparatusParts(task, parts) {
+  assert(parts.length >= 3, `${task.id}: assemble без деталей прибора`);
+  for (const part of parts) {
+    assert(
+      part.id && typeof part.name === "string" && part.name.length > 0,
+      `${task.id}: деталь прибора без id/названия`
+    );
+  }
+  const partIds = parts.map((part) => part.id);
+  const order = Array.isArray(task.correct_order) ? task.correct_order : [];
+  assert(order.length === partIds.length, `${task.id}: порядок сборки не совпадает с числом деталей`);
+  assert(new Set(order).size === order.length, `${task.id}: в порядке сборки повторяется деталь`);
+  for (const id of order) {
+    assert(partIds.includes(id), `${task.id}: в порядке сборки неизвестная деталь ${id}`);
+  }
+
+  const missing = Array.isArray(task.missing) ? task.missing : [];
+  assert(missing.length >= 1, `${task.id}: assemble без пропущенных шагов инструкции`);
+  for (const id of missing) {
+    assert(partIds.includes(id), `${task.id}: пропущенный шаг ${id} не входит в детали прибора`);
+  }
+  assert(
+    typeof task.instruction === "string" && task.instruction.length > 0,
+    `${task.id}: assemble без инструкции`
+  );
+}
+
+function validateApparatusTask(task) {
+  const mode = task.mode || "collect";
+  const hints = task.hints || {};
+
+  if (mode === "assemble") {
+    const parts = Array.isArray(task.parts) ? task.parts : [];
+    validateApparatusParts(task, parts);
+    assert(
+      typeof hints.solution === "string" && hints.solution.length > 0,
+      `${task.id}: M11 без решения в подсказках`
+    );
+    return;
+  }
+
+  if (mode === "collect" || mode === "test") {
+    const gas = task.gas;
+    assert(
+      gas && typeof gas.name === "string" && gas.name.length > 0 && typeof gas.formula === "string",
+      `${task.id}: ${mode} без газа`
+    );
+    if (mode === "test") {
+      const test = task.test;
+      assert(
+        test && typeof test.name === "string" && test.name.length > 0 && typeof test.result === "string",
+        `${task.id}: test без пробы газа`
+      );
+      assert(
+        typeof test.why === "string" && test.why.length > 0,
+        `${task.id}: проба газа без объяснения`
+      );
+    }
+  }
+
+  validateChoice(task);
+  assert(
+    typeof hints.solution === "string" && hints.solution.length > 0,
+    `${task.id}: M11 без решения в подсказках`
+  );
+  if (mode === "safety") {
+    assert(
+      typeof hints.rule === "string" && hints.rule.length > 0,
+      `${task.id}: safety без правил безопасности`
+    );
+  }
+}
+
 function validateTask(task) {
   assert(task && typeof task.id === "string", `задача без id`);
   assert(MECHANICS.has(task.mechanic), `${task.id}: неизвестная механика ${task.mechanic}`);
@@ -298,6 +373,7 @@ function validateTask(task) {
   if (task.mechanic === "M7") validateMrTask(task);
   if (task.mechanic === "M8") validateValencyTask(task);
   if (task.mechanic === "M10") validateBalanceTask(task);
+  if (task.mechanic === "M11") validateApparatusTask(task);
 }
 
 function validateLessonNode(node) {

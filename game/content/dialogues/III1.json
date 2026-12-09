@@ -1,0 +1,31 @@
+{
+  "id": "III1",
+  "node": "III1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "happy", "text": "Воздух — это смесь! Значит, дышать — это дегустация."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Дышать — необходимость. Дегустация — когда ты нюхаешь суп."},
+    {"speaker": "master", "portrait": "neutral", "text": "Воздух — смесь газов. Не чистое вещество. Не элемент. Смесь."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Скажите это шару. Он надувается от гордости."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Собрать диаграмму?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Да. И объяснить, почему воздух — не чистое вещество."},
+    {"speaker": "rita", "portrait": "curious", "text": "Потому что в нём всё смешано?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Как в голове Магистра. Но полезнее."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если убрать кислород?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда мы не поговорим. И шар не полетит."},
+    {"speaker": "master", "portrait": "neutral", "text": "И суп не сгорит. В смысле, не приготовится."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Суп и так не горит. Надеюсь."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Какой газ главный?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Азота больше всего. Кислорода — для дыхания. Остальные — по вкусу."},
+    {"speaker": "cat", "portrait": "neutral", "text": "По вкусу — это не научно."},
+    {"speaker": "master", "portrait": "neutral", "text": "Это метафора."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Запишем: \"метафора\"."}
+  ],
+  "choices": []
+}
