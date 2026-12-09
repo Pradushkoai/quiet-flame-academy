@@ -1,5 +1,9 @@
 // M9: наблюдение признаков. Тест даёт данные, а не «верно/неверно».
 // На каждую банку — 2 теста; третий блокируется с объяснением.
+// Уроки (II1, II2) — createM9Task: режимы observe/classify/explain.
+
+import { actionButton } from "../dom.js";
+import { createQuizTask } from "./quiz.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -264,4 +268,196 @@ export function createSignsTask({
       return testsPerJar;
     }
   };
+}
+
+/* ---------- M9 уроков: observe / classify / explain ---------- */
+
+// Ошибка объясняется и не блокирует: можно пробовать снова.
+export function createM9Task(common) {
+  const mode = common.task.mode || "observe";
+  if (mode === "explain") return createQuizTask(common);
+  if (mode === "classify") return createClassifyMode(common);
+  return createObserveMode(common);
+}
+
+// Отметить признаки опытов: errors.extra / errors.missing объясняют промах.
+function createObserveMode({ root, task, state, notify, onChange, onError }) {
+  const experiments = Array.isArray(task.experiments) ? task.experiments : [];
+  const signs = Array.isArray(task.signs) ? task.signs : [];
+  const answer = task.answer && typeof task.answer === "object" ? task.answer : {};
+  const errors = task.errors || {};
+  const hints = task.hints || {};
+
+  if (!state.signs || typeof state.signs !== "object") state.signs = {};
+  if (typeof state.solved !== "boolean") state.solved = false;
+
+  function chosen(experimentId) {
+    if (!Array.isArray(state.signs[experimentId])) state.signs[experimentId] = [];
+    return state.signs[experimentId];
+  }
+
+  function toggle(experimentId, signId) {
+    if (state.solved) return;
+    const list = chosen(experimentId);
+    const index = list.indexOf(signId);
+    if (index >= 0) list.splice(index, 1);
+    else list.push(signId);
+    render();
+  }
+
+  function check() {
+    if (state.solved) return;
+    const extra = [];
+    const missing = [];
+    for (const experiment of experiments) {
+      const correct = Array.isArray(answer[experiment.id]) ? answer[experiment.id] : [];
+      const list = chosen(experiment.id);
+      for (const id of list) if (!correct.includes(id)) extra.push(id);
+      for (const id of correct) if (!list.includes(id)) missing.push(id);
+    }
+    if (extra.length) {
+      if (typeof onError === "function") {
+        onError(errors.extra || "Отмечен признак, которого в опыте не было: отмечай только видимое.");
+      }
+      return;
+    }
+    if (missing.length) {
+      if (typeof onError === "function") {
+        onError(errors.missing || "В опыте может быть больше одного признака — проверь все.");
+      }
+      return;
+    }
+    state.solved = true;
+    if (typeof notify === "function") {
+      notify(`Признаки отмечены верно. ${hints.solution || ""}`.trim());
+    }
+    render();
+    if (typeof onChange === "function") onChange({ type: "task", taskId: task.id });
+  }
+
+  function render() {
+    const head = el("div", "task-head");
+    head.append(el("h3", "", task.prompt));
+    root.replaceChildren(head);
+
+    if (hints.nudge) root.append(el("p", "note", hints.nudge));
+
+    const list = el("div", "mr-list");
+    for (const experiment of experiments) {
+      const row = el("div", "mr-row");
+      row.append(el("p", "mr-formula", experiment.label));
+      if (experiment.reagents) row.append(el("p", "note", experiment.reagents));
+      if (experiment.observation) {
+        row.append(el("p", "boss-sample", experiment.observation));
+      }
+
+      const pool = el("div", "atom-pool");
+      for (const sign of signs) {
+        const used = chosen(experiment.id).includes(sign.id);
+        const btn = actionButton(sign.name, () => toggle(experiment.id, sign.id), "chip-btn");
+        btn.classList.toggle("is-current", used);
+        btn.setAttribute("aria-pressed", String(used));
+        btn.disabled = state.solved;
+        pool.append(btn);
+      }
+      row.append(pool);
+      list.append(row);
+    }
+    root.append(list);
+
+    if (!state.solved) {
+      const actions = el("div", "mr-controls");
+      actions.append(
+        actionButton("Проверить признаки", check, "btn btn-small btn-primary")
+      );
+      root.append(actions);
+    } else {
+      root.append(el("p", "task-feedback is-ok", hints.solution || ""));
+    }
+    if (task.safety) root.append(el("p", "note", task.safety));
+  }
+
+  render();
+  return { refresh: render, isSolved: () => state.solved };
+}
+
+// Определить тип явления для каждого опыта: неверный тип объясняется.
+function createClassifyMode({ root, task, state, notify, onChange, onError }) {
+  const experiments = Array.isArray(task.experiments) ? task.experiments : [];
+  const types = Array.isArray(task.types) ? task.types : [];
+  const answer = task.answer && typeof task.answer === "object" ? task.answer : {};
+  const why = task.why && typeof task.why === "object" ? task.why : {};
+  const hints = task.hints || {};
+
+  if (!state.types || typeof state.types !== "object") state.types = {};
+  if (typeof state.solved !== "boolean") state.solved = false;
+
+  function typeName(id) {
+    const type = types.find((item) => item.id === id);
+    return type ? type.name : id;
+  }
+
+  function choose(experiment, type) {
+    if (state.solved || state.types[experiment.id]) return;
+    if (answer[experiment.id] === type.id) {
+      state.types[experiment.id] = type.id;
+      const done = experiments.every((item) => state.types[item.id]);
+      if (done) {
+        state.solved = true;
+        if (typeof notify === "function") {
+          notify(`Все явления определены. ${hints.solution || ""}`.trim());
+        }
+      } else if (typeof notify === "function") {
+        notify(`${experiment.label}: ${type.name.toLowerCase()} — верно. ${why[experiment.id] || ""}`.trim());
+      }
+      render();
+      if (typeof onChange === "function") onChange({ type: "task", taskId: task.id });
+      return;
+    }
+    if (typeof onError === "function") {
+      onError(
+        `${experiment.label}: «${type.name}» — нет. ${why[experiment.id] || hints.nudge || ""}`.trim()
+      );
+    }
+  }
+
+  function render() {
+    const head = el("div", "task-head");
+    head.append(el("h3", "", task.prompt));
+    head.append(
+      el("p", "progress-line", `определено ${Object.keys(state.types).length} / ${experiments.length}`)
+    );
+    root.replaceChildren(head);
+
+    if (hints.rule) root.append(el("p", "note", hints.rule));
+
+    const list = el("div", "mr-list");
+    for (const experiment of experiments) {
+      const row = el("div", "mr-row");
+      row.append(el("p", "mr-formula", experiment.label));
+      if (experiment.observation) {
+        row.append(el("p", "boss-sample", experiment.observation));
+      }
+
+      const placed = state.types[experiment.id];
+      if (placed) {
+        row.append(el("p", "task-feedback is-ok", `${typeName(placed)} ✓`));
+      } else {
+        const actions = el("div", "mr-controls");
+        for (const type of types) {
+          const btn = actionButton(type.name, () => choose(experiment, type), "btn btn-small");
+          btn.disabled = state.solved;
+          actions.append(btn);
+        }
+        row.append(actions);
+      }
+      list.append(row);
+    }
+    root.append(list);
+
+    if (state.solved) root.append(el("p", "task-feedback is-ok", hints.solution || ""));
+  }
+
+  render();
+  return { refresh: render, isSolved: () => state.solved };
 }

@@ -1,6 +1,6 @@
 // Service worker PWA «Академия Тихого Пламени».
-// Кэширует оболочку и весь контент Пролога (P0–P4) и Акта I (I1–I7),
-// чтобы вертикальный срез игрался без сети.
+// Кэширует оболочку и весь контент Пролога (P0–P4), Акта I (I1–I7)
+// и Акта II (II1–II5), чтобы кампания игралась без сети.
 //
 // Обновление: новый worker ставится в очередь, страница показывает баннер
 // (js/pwa.js) и по подтверждению присылает SKIP_WAITING; сейв v3 живёт
@@ -8,7 +8,7 @@
 // При правке файлов оболочки или контента поднимай VERSION — старые кэши
 // удаляются в activate.
 
-const VERSION = "2026-12-08.1";
+const VERSION = "2026-12-09.1";
 const PREFIX = "quiet-flame";
 const SHELL_CACHE = `${PREFIX}-shell-${VERSION}`;
 const CONTENT_CACHE = `${PREFIX}-content-${VERSION}`;
@@ -34,6 +34,7 @@ const PRECACHE_SHELL = [
   "./js/engine/boss-void.js",
   "./js/engine/tasks/m1-sort.js",
   "./js/engine/tasks/m9-signs.js",
+  "./js/engine/tasks/m10-balance.js",
   "./js/engine/tasks/m1-classify.js",
   "./js/engine/tasks/m1-match.js",
   "./js/engine/tasks/m0-compose.js",
@@ -57,6 +58,7 @@ const PRECACHE_CONTENT = [
   "./content/acts/index.json",
   "./content/acts/prologue.json",
   "./content/acts/act1.json",
+  "./content/acts/act2.json",
   "./content/nodes/P0.json",
   "./content/nodes/P1.json",
   "./content/nodes/P2.json",
@@ -69,6 +71,11 @@ const PRECACHE_CONTENT = [
   "./content/nodes/I5.json",
   "./content/nodes/I6.json",
   "./content/nodes/I7.json",
+  "./content/nodes/II1.json",
+  "./content/nodes/II2.json",
+  "./content/nodes/II3.json",
+  "./content/nodes/II4.json",
+  "./content/nodes/II5.json",
   "./content/dialogues/P0.json",
   "./content/dialogues/P1.json",
   "./content/dialogues/P2.json",
@@ -81,6 +88,11 @@ const PRECACHE_CONTENT = [
   "./content/dialogues/I5.json",
   "./content/dialogues/I6.json",
   "./content/dialogues/I7.json",
+  "./content/dialogues/II1.json",
+  "./content/dialogues/II2.json",
+  "./content/dialogues/II3.json",
+  "./content/dialogues/II4.json",
+  "./content/dialogues/II5.json",
   "./content/codex.json"
 ];
 

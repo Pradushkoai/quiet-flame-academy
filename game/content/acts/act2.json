@@ -1,0 +1,10 @@
+{
+  "id": "act2",
+  "title": "Акт II. Полигон превращений",
+  "region": "polygon",
+  "rank": "alchemist",
+  "nodes": ["II1", "II2", "II3", "II4", "II5"],
+  "palette": "polygon",
+  "music": "polygon_theme",
+  "description": "Полигон превращений: физика или химия, признаки реакций, Великие Весы, уравнения и босс Хаос."
+}

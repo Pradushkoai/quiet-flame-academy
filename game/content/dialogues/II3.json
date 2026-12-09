@@ -1,0 +1,32 @@
+{
+  "id": "II3",
+  "node": "II3",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Кхм. Согласно закону сохранения массы, масса веществ до реакции равна массе после. Согласно факту, у нас где-то потерялся газ. Газ не признаётся."},
+    {"speaker": "rita", "portrait": "curious", "text": "Может, он стесняется?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Газ не стесняется. Газ улетает. Это разные вещи."},
+    {"speaker": "master", "portrait": "neutral", "text": "Взвесьте закрытый сосуд. Потом открытый. И объясните разницу."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если разницы нет?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Значит, ты взвесил не то. Или не так."},
+    {"speaker": "rita", "portrait": "happy", "text": "Или газ остался."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда он молодец."},
+    {"speaker": "master", "portrait": "neutral", "text": "Весы — не наказание. Весы — зеркало."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Только это зеркало умеет перевешивать."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Согласно пункту 11.2, весы не виноваты."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Пункт 11.2 — оптимист."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как восстановить равенство?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Учесть все вещества. Включая газ."},
+    {"speaker": "rita", "portrait": "curious", "text": "И воду, если она была."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И кота, если он сидел на чаше."},
+    {"speaker": "master", "portrait": "neutral", "text": "Кота не учитываем."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот учтён. Кот всегда учтён."}
+  ],
+  "choices": []
+}

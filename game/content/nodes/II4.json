@@ -1,0 +1,155 @@
+{
+  "id": "II4",
+  "act": "act2",
+  "title": "Уравнения",
+  "section": "§12",
+  "pages": [71, 76],
+  "type": "lesson",
+  "duration_min": 10,
+  "scene": "forge_equations",
+  "dialogue": "II4",
+  "tasks": ["II4-T1", "II4-T2", "II4-T3"],
+  "mechanics": ["M10"],
+  "codex": ["equation", "coefficient"],
+  "rewards": {
+    "stars_max": 3,
+    "sparks": 1,
+    "item": null
+  },
+  "tags": ["§12", "equation", "coefficient"],
+  "next": "II5",
+  "ac": [
+    "II4-T1: уравнение 2H₂ + O₂ = 2H₂O уравнено: H 4 = 4, O 2 = 2.",
+    "II4-T2: уравнения C + O₂ = CO₂ и 2Mg + O₂ = 2MgO уравнены по каждому элементу.",
+    "II4-T3: лишний коэффициент 4 перед H₂O исправлен на 2: 2H₂ + O₂ = 2H₂O.",
+    "Принимаются только минимальные целые коэффициенты: 4H₂ + 2O₂ = 4H₂O не засчитывается.",
+    "Ошибка подсвечивает перевешивающий элемент и не блокирует."
+  ],
+  "sceneData": {
+    "id": "forge_equations",
+    "title": "Кузница уравнений",
+    "goal": "Осмотри наковальню, уравнение и искры: расставь коэффициенты.",
+    "hotspots": [
+      {
+        "id": "anvil",
+        "label": "Наковальня",
+        "required": true,
+        "speaker": "master",
+        "speakerName": "Магистр",
+        "text": "Коэффициент — число перед формулой. Он уравнивает атомы.",
+        "rect": {"x": 6, "y": 8, "w": 32, "h": 27}
+      },
+      {
+        "id": "equation",
+        "label": "Уравнение без коэффициентов",
+        "required": true,
+        "speaker": "paragraph",
+        "speakerName": "Параграф",
+        "text": "Число атомов каждого элемента слева должно равняться числу справа.",
+        "rect": {"x": 42, "y": 8, "w": 28, "h": 27}
+      },
+      {
+        "id": "sparks",
+        "label": "Искры над горном",
+        "required": true,
+        "speaker": "rita",
+        "speakerName": "Рита",
+        "text": "Я поставила двойку! Куда?.. А, перед водой!",
+        "rect": {"x": 6, "y": 44, "w": 32, "h": 30}
+      },
+      {
+        "id": "bellows",
+        "label": "Кот у мехов",
+        "required": false,
+        "speaker": "cat",
+        "speakerName": "Лакмус",
+        "text": "Глаз — для красоты. Счёт — для химии.",
+        "rect": {"x": 42, "y": 44, "w": 28, "h": 30}
+      }
+    ]
+  },
+  "taskData": {
+    "II4-T1": {
+      "id": "II4-T1",
+      "mechanic": "M10",
+      "mode": "balance",
+      "prompt": "Уравняй реакцию: водород + кислород → вода",
+      "equations": [
+        {
+          "id": "water",
+          "name": "образование воды",
+          "equation": "H2 + O2 = H2O",
+          "coefficients": {"H2": 2, "O2": 1, "H2O": 2},
+          "elements": ["H", "O"],
+          "why": "2H₂ + O₂ = 2H₂O: слева 4 атома H и 2 атома O, справа столько же."
+        }
+      ],
+      "palette": [1, 2, 3, 4],
+      "hints": {
+        "nudge": "Начни с элемента, который встречается один раз: это кислород в O₂.",
+        "rule": "Коэффициент ставится перед формулой и умножает все атомы этой молекулы.",
+        "solution": "2H₂ + O₂ = 2H₂O."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Уравнение H₂ + O₂ = H₂O и слоты коэффициентов", "keyboard": true}
+    },
+    "II4-T2": {
+      "id": "II4-T2",
+      "mechanic": "M10",
+      "mode": "balance",
+      "prompt": "Уравняй горение угля и магния",
+      "equations": [
+        {
+          "id": "coal",
+          "name": "горение угля",
+          "equation": "C + O2 = CO2",
+          "coefficients": {"C": 1, "O2": 1, "CO2": 1},
+          "elements": ["C", "O"],
+          "why": "C + O₂ = CO₂: по одному атому C и по два атома O с каждой стороны."
+        },
+        {
+          "id": "magnesium",
+          "name": "горение магния",
+          "equation": "Mg + O2 = MgO",
+          "coefficients": {"Mg": 2, "O2": 1, "MgO": 2},
+          "elements": ["Mg", "O"],
+          "why": "2Mg + O₂ = 2MgO: слева 2 атома Mg и 2 атома O, справа столько же."
+        }
+      ],
+      "palette": [1, 2, 3, 4],
+      "hints": {
+        "nudge": "Считай атомы каждого элемента отдельно: C, O, Mg.",
+        "rule": "Элемент, который слева и справа входит в одну молекулу, уравнивают первым.",
+        "solution": "C + O₂ = CO₂; 2Mg + O₂ = 2MgO."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Два уравнения, C + O₂ и Mg + O₂, и слоты коэффициентов", "keyboard": true}
+    },
+    "II4-T3": {
+      "id": "II4-T3",
+      "mechanic": "M10",
+      "mode": "fix",
+      "prompt": "Исправь испорченное уравнение: лишний коэффициент перед водой",
+      "equations": [
+        {
+          "id": "spoiled_water",
+          "name": "испорченное уравнение",
+          "equation": "H2 + O2 = H2O",
+          "coefficients": {"H2": 2, "O2": 1, "H2O": 2},
+          "given": {"H2": 2, "O2": 1, "H2O": 4},
+          "elements": ["H", "O"],
+          "mistake": "Коэффициент 4 перед H₂O лишний: справа 8 атомов H и 4 атома O, слева — 4 и 2.",
+          "why": "2H₂ + O₂ = 2H₂O: коэффициенты минимальные целые, атомы сходятся."
+        }
+      ],
+      "palette": [1, 2, 3, 4],
+      "hints": {
+        "nudge": "Посчитай водород справа: 4 · 2 = 8. А сколько слева?",
+        "rule": "Коэффициент перед формулой относится ко всем атомам формулы.",
+        "solution": "4H₂O → 2H₂O: 2H₂ + O₂ = 2H₂O."
+      },
+      "scoring": {"three_star_errors": 0, "two_star_errors": 2},
+      "a11y": {"alt": "Уравнение 2H₂ + O₂ = 4H₂O с исправляемым коэффициентом перед водой", "keyboard": true}
+    }
+  }
+}

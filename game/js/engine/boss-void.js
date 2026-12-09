@@ -30,6 +30,13 @@ export function createVoidBoss({
   if (typeof state.completed !== "boolean") state.completed = false;
   if (!state.tasks || typeof state.tasks !== "object") state.tasks = {};
   if (!state.phaseDone || typeof state.phaseDone !== "object") state.phaseDone = {};
+  if (typeof state.intro !== "boolean") state.intro = false;
+
+  // Старт на cap (100): один раз показываем комичную сцену с подсказкой.
+  if (!state.intro && !state.completed && Number(state.void) >= cap) {
+    state.intro = true;
+    state.comic = true;
+  }
 
   let victoryFired = state.completed;
   const entries = new Map();
@@ -48,11 +55,15 @@ export function createVoidBoss({
   function entryFor(phase) {
     if (entries.has(phase.id)) return entries.get(phase.id);
 
-    const entry = { container: el("div", `boss-phase boss-task boss-task-${phase.mechanic}`), module: null };
-    entry.container.append(el("p", "boss-phase-title", phase.title));
+    const entry = {
+      container: el("div", `boss-phase boss-task boss-task-${phase.mechanic}`),
+      body: el("div", "boss-task-body"),
+      module: null
+    };
+    entry.container.append(el("p", "boss-phase-title", phase.title), entry.body);
 
     const common = {
-      root: entry.container,
+      root: entry.body,
       task: phase.task,
       state: phaseState(phase),
       notify,
@@ -95,17 +106,37 @@ export function createVoidBoss({
     state.phase += 1;
 
     if (state.phase >= phases.length) {
-      state.completed = true;
-      if (typeof onPhase === "function") onPhase(phases.length - 1);
-      if (typeof onVictory === "function" && !victoryFired) {
-        victoryFired = true;
-        onVictory();
+      if (state.void > goal) {
+        // Фазы пройдены, но пустота ещё выше цели: сначала успокоить остаток.
+        if (typeof onPhase === "function") onPhase(phases.length - 1);
+        commit();
+        render();
         return;
       }
+      if (win()) return;
     } else if (typeof onPhase === "function") {
       onPhase(state.phase);
     }
 
+    commit();
+    render();
+  }
+
+  function win() {
+    state.completed = true;
+    if (typeof onPhase === "function") onPhase(phases.length - 1);
+    if (typeof onVictory === "function" && !victoryFired) {
+      victoryFired = true;
+      onVictory();
+      return true;
+    }
+    return false;
+  }
+
+  function calmDown() {
+    if (state.completed) return;
+    state.void = nextFoam(state.void, meter, "good");
+    if (state.void <= goal && win()) return;
     commit();
     render();
   }
@@ -155,6 +186,23 @@ export function createVoidBoss({
     return panel;
   }
 
+  function renderBalance() {
+    const block = el("div", "boss-phase boss-balance");
+    block.append(el("p", "boss-phase-title", "Успокоить остаток"));
+    block.append(
+      el(
+        "p",
+        "note",
+        `Фазы пройдены, но ${meter.name} ещё ${Math.round(state.void)}. Каждый верный шаг снижает на 20 — доведи до нуля.`
+      )
+    );
+    block.append(el("p", "note", data.comic.hint));
+    const actions = el("div", "actions");
+    actions.append(actionButton("Успокоить", calmDown, "btn btn-small btn-primary"));
+    block.append(actions);
+    return block;
+  }
+
   function render() {
     root.replaceChildren();
     const head = el("div", "task-head");
@@ -172,16 +220,22 @@ export function createVoidBoss({
       return;
     }
 
-    const phase = phases[Math.min(state.phase, phases.length - 1)];
-    if (phase) {
-      const entry = entryFor(phase);
-      const caption = el("p", "progress-line", `фаза ${Math.min(state.phase + 1, phases.length)} / ${phases.length}`);
-      root.append(caption, entry.container);
+    if (state.phase >= phases.length) {
+      root.append(renderBalance());
+    } else {
+      const phase = phases[state.phase];
+      if (phase) {
+        const entry = entryFor(phase);
+        const caption = el("p", "progress-line", `фаза ${state.phase + 1} / ${phases.length}`);
+        root.append(caption, entry.container);
+      }
     }
     root.append(el("p", "note", `Фаз закрыто: ${Math.min(state.phase, phases.length)} / ${phases.length}`));
   }
 
-  if (!state.completed && typeof onPhase === "function") onPhase(state.phase);
+  if (!state.completed && typeof onPhase === "function") {
+    onPhase(Math.min(state.phase, phases.length - 1));
+  }
   render();
 
   return {

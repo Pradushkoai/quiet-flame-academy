@@ -1,6 +1,7 @@
 // Точка входа: состояние, карта актов, сцены, диалоги, задачи, партия и боссы.
-// Пролог P0–P4 и Акт I I1–I7 загружаются из content/acts/index.json.
-// P0 — расследование (M9 + M1), P1–P3 и I1–I6 — уроки, P4 — босс «пена», I7 — босс «пустота».
+// Пролог P0–P4, Акт I I1–I7 и Акт II II1–II5 загружаются из content/acts/index.json.
+// P0 — расследование (M9 + M1), P1–P3, I1–I6 и II1–II4 — уроки, P4 — босс «пена»,
+// I7 — босс «пустота», II5 — босс «хаос».
 
 import {
   loadActIndex,
@@ -13,7 +14,7 @@ import {
 import { createScene } from "./engine/scene.js";
 import { createDialogue } from "./engine/dialogue.js";
 import { createSave, SAVE_VERSION } from "./engine/save.js";
-import { createSignsTask } from "./engine/tasks/m9-signs.js";
+import { createSignsTask, createM9Task } from "./engine/tasks/m9-signs.js";
 import { createLabelsTask, renderReport } from "./engine/tasks/m1-sort.js";
 import { createClassifyTask } from "./engine/tasks/m1-classify.js";
 import { createMatchTask } from "./engine/tasks/m1-match.js";
@@ -27,7 +28,8 @@ import { createFormulaTask } from "./engine/tasks/m5-formula.js";
 import { createAtomsTask } from "./engine/tasks/m6-atoms.js";
 import { createMrTask } from "./engine/tasks/m7-mr.js";
 import { createValencyTask } from "./engine/tasks/m8-valency.js";
-import { createBoss } from "./engine/boss.js";
+import { createBalanceTask } from "./engine/tasks/m10-balance.js";
+import { createBoss, createChaosBoss } from "./engine/boss.js";
 import { createVoidBoss } from "./engine/boss-void.js";
 import { renderMap, renderHub } from "./engine/map.js";
 import { renderPartyBar } from "./engine/party.js";
@@ -741,6 +743,10 @@ function createTaskModule(task, taskState, root) {
       return createMrTask(common);
     case "M8":
       return createValencyTask(common);
+    case "M9":
+      return createM9Task(common);
+    case "M10":
+      return createBalanceTask(common);
     case "quiz":
       return createQuizTask(common);
     default:
@@ -814,6 +820,11 @@ function initBoss(node) {
       ...common,
       onPhase: handleBossPhase
     });
+  } else if (node.bossData && node.bossData.kind === "chaos") {
+    boss = createChaosBoss({
+      ...common,
+      onPhase: handleBossPhase
+    });
   } else {
     boss = createBoss(common);
   }
@@ -867,6 +878,24 @@ function completeNode() {
   showNodeResult();
 }
 
+function actShortTitle(act) {
+  const match = /^Акт\s+[IVXLC]+/i.exec(act.title || "");
+  return match ? match[0] : act.title || "Следующий акт";
+}
+
+function nextStepLabel(node) {
+  const index = acts.findIndex((entry) => entry.act.id === node.act);
+  const next = index >= 0 ? acts[index + 1] : null;
+  if (next) return `${actShortTitle(next.act)} — уже на карте`;
+
+  const registered = new Set(acts.map((entry) => entry.act.id));
+  const upcoming = ((actIndex && actIndex.upcoming) || []).find(
+    (entry) => !registered.has(entry.id) && entry.afterNode === node.id
+  );
+  if (upcoming) return `${actShortTitle(upcoming)} — анонс откроется на карте`;
+  return "Кампания пройдена — спасибо за игру!";
+}
+
 function showNodeResult() {
   if (!currentNode || !nodeProgress) return;
   const node = currentNode;
@@ -892,7 +921,7 @@ function showNodeResult() {
     ["Ранг", state.rank]
   ];
   if (rewards.item) stats.push(["Предмет", rewards.item]);
-  if (!node.next) stats.push(["Дальше", "Акт II — анонс откроется на карте"]);
+  if (!node.next) stats.push(["Дальше", nextStepLabel(node)]);
 
   $("#resultStats").replaceChildren(
     ...stats.map(([label, value]) => {

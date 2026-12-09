@@ -1,0 +1,37 @@
+{
+  "id": "II1",
+  "node": "II1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Полигон. Здесь когда-то проверяли реакции. Теперь здесь проверяют терпение."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И штаны. Вон там дырка."},
+    {"speaker": "master", "portrait": "neutral", "text": "Это не дырка, это вентиляция."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я нашла восемь явлений!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты нашла восемь поводов не убираться."},
+    {"speaker": "rita", "portrait": "happy", "text": "Это тоже явление."},
+    {"speaker": "master", "portrait": "neutral", "text": "Физическое явление меняет форму или состояние. Химическое — состав. Лужа испарилась — физика. Гвоздь поржавел — химия. Мои очки исчезли — мистика."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Они на вас."},
+    {"speaker": "master", "portrait": "neutral", "text": "Это уже было."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это работает."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если гвоздь поржавел и стал легче?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Тогда это плохой гвоздь. И хороший вопрос."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Запишем: «гвоздь подозрительный»."},
+    {"speaker": "rita", "portrait": "curious", "text": "А плавление льда — физика?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Физика. Лёд остаётся водой. Просто уставшей."},
+    {"speaker": "rita", "portrait": "curious", "text": "А горение свечи?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Химия. Там уже не свеча, там углекислый газ и вода."},
+    {"speaker": "master", "portrait": "neutral", "text": "И немного сожаления."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как отличить?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Смотри, что осталось. Если то же вещество — физика. Если новое — химия."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если непонятно?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Наблюдай. И не выдумывай."},
+    {"speaker": "master", "portrait": "neutral", "text": "И запиши. Наука любит записи."}
+  ],
+  "choices": []
+}

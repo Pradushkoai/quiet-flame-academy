@@ -4,6 +4,7 @@
 
 import { el, actionButton } from "./dom.js";
 import { nextFoam, orderMatches } from "./rules.js";
+import { createBalanceTask } from "./tasks/m10-balance.js";
 
 export function createBoss({ root, data, state, notify, onChange, onError, onVictory }) {
   const meter = data.meter;
@@ -276,6 +277,374 @@ export function createBoss({ root, data, state, notify, onChange, onError, onVic
     root.append(progress);
   }
 
+  render();
+
+  return {
+    refresh: render,
+    isSolved: () => state.completed
+  };
+}
+
+/* ---------- босс «Хаос Несбалансированных Реакций» (M9 + M10) ---------- */
+
+// Фаза 1 — наблюдение признаков (M9 observe), фазы 2–3 — весы уравнений (M10 balance/fix).
+function createObservePhase({ root, task, state, notify, onChange, onError }) {
+  const experiments = Array.isArray(task.experiments) ? task.experiments : [];
+  const signs = Array.isArray(task.signs) ? task.signs : [];
+  const classify = task.classify && typeof task.classify === "object" ? task.classify : {};
+  const types = Array.isArray(classify.types) ? classify.types : [];
+  const answer = task.answer && typeof task.answer === "object" ? task.answer : {};
+  const errors = task.errors || {};
+  const hints = task.hints || {};
+
+  if (!state.signs || typeof state.signs !== "object") state.signs = {};
+  if (typeof state.checked !== "boolean") state.checked = false;
+  if (typeof state.solved !== "boolean") state.solved = false;
+
+  function chosen(experimentId) {
+    if (!Array.isArray(state.signs[experimentId])) state.signs[experimentId] = [];
+    return state.signs[experimentId];
+  }
+
+  function toggleSign(experimentId, signId) {
+    if (state.solved || state.checked) return;
+    const list = chosen(experimentId);
+    const index = list.indexOf(signId);
+    if (index >= 0) list.splice(index, 1);
+    else list.push(signId);
+    render();
+  }
+
+  function checkSigns() {
+    if (state.solved || state.checked) return;
+    const extra = [];
+    const missing = [];
+    for (const experiment of experiments) {
+      const correct = Array.isArray(answer[experiment.id]) ? answer[experiment.id] : [];
+      const list = chosen(experiment.id);
+      for (const id of list) if (!correct.includes(id)) extra.push(id);
+      for (const id of correct) if (!list.includes(id)) missing.push(id);
+    }
+    if (extra.length) {
+      if (typeof onError === "function") {
+        onError(errors.extra || "Отмечен признак, которого в опыте не было: отмечай только видимое.");
+      }
+      render();
+      return;
+    }
+    if (missing.length) {
+      if (typeof onError === "function") {
+        onError(errors.missing || "В опыте может быть больше одного признака — проверь все.");
+      }
+      render();
+      return;
+    }
+    state.checked = true;
+    if (typeof notify === "function") notify(hints.rule || "Признаки отмечены верно. Определи явление.");
+    render();
+  }
+
+  function chooseType(type) {
+    if (state.solved || !state.checked) return;
+    if (type.id === classify.answer) {
+      state.solved = true;
+      if (typeof notify === "function") {
+        notify(`${type.name}. ${classify.why || ""} ${hints.solution || ""}`.trim());
+      }
+      render();
+      if (typeof onChange === "function") onChange({ type: "task", taskId: task.id });
+      return;
+    }
+    if (typeof onError === "function") onError(`${type.name}: нет. ${classify.why || ""}`.trim());
+    render();
+  }
+
+  function render() {
+    const head = el("div", "task-head");
+    head.append(el("h3", "", task.prompt));
+    root.replaceChildren(head);
+
+    if (hints.nudge) root.append(el("p", "note", hints.nudge));
+
+    const list = el("div", "mr-list");
+    for (const experiment of experiments) {
+      const row = el("div", "mr-row");
+      row.append(el("p", "mr-formula", experiment.label));
+      row.append(el("p", "boss-sample", experiment.observation));
+
+      const pool = el("div", "atom-pool");
+      for (const sign of signs) {
+        const used = chosen(experiment.id).includes(sign.id);
+        const btn = actionButton(sign.name, () => toggleSign(experiment.id, sign.id), "chip-btn");
+        btn.classList.toggle("is-current", used);
+        btn.setAttribute("aria-pressed", String(used));
+        btn.disabled = state.solved || state.checked;
+        pool.append(btn);
+      }
+      row.append(pool);
+      list.append(row);
+    }
+    root.append(list);
+
+    if (!state.checked) {
+      const actions = el("div", "mr-controls");
+      const check = actionButton("Проверить признаки", checkSigns, "btn btn-small btn-primary");
+      check.disabled = state.solved;
+      actions.append(check);
+      root.append(actions);
+    } else {
+      root.append(el("p", "note", "Какое это явление?"));
+      const options = el("div", "quiz-options");
+      for (const type of types) {
+        const btn = actionButton(type.name, () => chooseType(type), "quiz-option");
+        if (state.solved && type.id === classify.answer) btn.classList.add("is-ok");
+        btn.disabled = state.solved;
+        options.append(btn);
+      }
+      root.append(options);
+    }
+
+    if (state.solved) {
+      root.append(el("p", "task-feedback is-ok", `${classify.why || ""} ${hints.solution || ""}`.trim()));
+    }
+    if (task.safety) root.append(el("p", "note", task.safety));
+  }
+
+  render();
+  return { refresh: render, isSolved: () => state.solved };
+}
+
+export function createChaosBoss({
+  root,
+  data,
+  state,
+  notify,
+  onChange,
+  onError,
+  onVictory,
+  onPhase
+}) {
+  const meter = data.meter;
+  const phases = data.phases;
+  const cap = Number(meter.cap) || 100;
+  const goal = Number.isFinite(meter.goal) ? meter.goal : 0;
+
+  if (!Number.isFinite(state.chaos)) state.chaos = Number(meter.start);
+  if (!Number.isInteger(state.phase)) state.phase = 0;
+  if (typeof state.comic !== "boolean") state.comic = false;
+  if (typeof state.completed !== "boolean") state.completed = false;
+  if (!state.tasks || typeof state.tasks !== "object") state.tasks = {};
+  if (!state.phaseDone || typeof state.phaseDone !== "object") state.phaseDone = {};
+  if (typeof state.intro !== "boolean") state.intro = false;
+
+  // Старт на cap (100): один раз показываем комичную сцену с подсказкой.
+  if (!state.intro && !state.completed && Number(state.chaos) >= cap) {
+    state.intro = true;
+    state.comic = true;
+  }
+
+  let victoryFired = state.completed;
+  const entries = new Map();
+
+  function phaseState(phase) {
+    if (!state.tasks[phase.id] || typeof state.tasks[phase.id] !== "object") {
+      state.tasks[phase.id] = {};
+    }
+    return state.tasks[phase.id];
+  }
+
+  function commit() {
+    if (typeof onChange === "function") onChange({ type: "boss", phase: state.phase });
+  }
+
+  function entryFor(phase) {
+    if (entries.has(phase.id)) return entries.get(phase.id);
+
+    const entry = {
+      container: el("div", `boss-phase boss-task boss-task-${phase.mechanic}`),
+      body: el("div", "boss-task-body"),
+      module: null
+    };
+    entry.container.append(el("p", "boss-phase-title", phase.title), entry.body);
+
+    const common = {
+      root: entry.body,
+      task: phase.task,
+      state: phaseState(phase),
+      notify,
+      onChange: () => {
+        state.chaos = nextFoam(state.chaos, meter, "good");
+        if (entry.module && entry.module.isSolved()) handleSolved(phase);
+        commit();
+        render();
+      },
+      onError: handleError
+    };
+
+    entry.module = phase.mechanic === "M9"
+      ? createObservePhase(common)
+      : createBalanceTask(common);
+
+    entries.set(phase.id, entry);
+    return entry;
+  }
+
+  function handleError(message) {
+    const before = state.chaos;
+    state.chaos = nextFoam(state.chaos, meter, "bad");
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+
+    const reachedCap = state.chaos >= cap && before < cap;
+    if (reachedCap) {
+      state.comic = true;
+      notify(data.comic.hint);
+    } else {
+      notify(message);
+    }
+    commit();
+    render();
+  }
+
+  function handleSolved(phase) {
+    if (state.phaseDone[phase.id]) return;
+    state.phaseDone[phase.id] = true;
+    state.phase += 1;
+
+    if (state.phase >= phases.length) {
+      if (state.chaos > goal) {
+        // Фазы пройдены, но хаос ещё выше цели: сначала сбалансировать остаток.
+        if (typeof onPhase === "function") onPhase(phases.length - 1);
+        commit();
+        render();
+        return;
+      }
+      if (win()) return;
+    } else if (typeof onPhase === "function") {
+      onPhase(state.phase);
+    }
+
+    commit();
+    render();
+  }
+
+  function win() {
+    state.completed = true;
+    if (typeof onPhase === "function") onPhase(phases.length - 1);
+    if (typeof onVictory === "function" && !victoryFired) {
+      victoryFired = true;
+      onVictory();
+      return true;
+    }
+    return false;
+  }
+
+  function calmDown() {
+    if (state.completed) return;
+    state.chaos = nextFoam(state.chaos, meter, "good");
+    if (state.chaos <= goal && win()) return;
+    commit();
+    render();
+  }
+
+  function renderMeter() {
+    const wrap = el("div", "foam-meter");
+    const top = el("div", "foam-top");
+    top.append(el("span", "foam-name", `Метр: ${meter.name}`));
+    top.append(el("span", "foam-value", `${Math.round(state.chaos)} → ${goal}`));
+    const bar = el("div", "foam-bar");
+    bar.setAttribute("role", "meter");
+    bar.setAttribute("aria-valuemin", String(goal));
+    bar.setAttribute("aria-valuemax", String(cap));
+    bar.setAttribute("aria-valuenow", String(Math.round(state.chaos)));
+    bar.setAttribute("aria-label", `Уровень ${meter.name}: цель ${goal}`);
+
+    const fill = el("div", "foam-fill");
+    const span = Math.max(cap - goal, 1);
+    const width = Math.round(((state.chaos - goal) / span) * 100);
+    fill.style.width = `${Math.max(0, Math.min(100, width))}%`;
+    if (state.chaos >= cap * 0.67) fill.classList.add("is-high");
+    else if (state.chaos >= cap * 0.34) fill.classList.add("is-mid");
+    else fill.classList.add("is-low");
+    bar.append(fill);
+    wrap.append(top, bar);
+    wrap.append(
+      el(
+        "p",
+        "note",
+        "Верное действие снижает хаос на 20, ошибка добавляет 10. На 100 — комичная сцена и подсказка, не проигрыш."
+      )
+    );
+    return wrap;
+  }
+
+  function renderComic() {
+    const panel = el("div", "boss-comic");
+    panel.append(el("p", "boss-comic-text", data.comic.text));
+    panel.append(el("p", "note", `Подсказка: ${data.comic.hint}`));
+    panel.append(
+      actionButton(
+        "Продолжить",
+        () => {
+          state.comic = false;
+          commit();
+          render();
+        },
+        "btn btn-small"
+      )
+    );
+    return panel;
+  }
+
+  function renderBalance() {
+    const block = el("div", "boss-phase boss-balance");
+    block.append(el("p", "boss-phase-title", "Сбалансировать остаток"));
+    block.append(
+      el(
+        "p",
+        "note",
+        `Фазы пройдены, но ${meter.name} ещё ${Math.round(state.chaos)}. Каждый верный шаг снижает на 20 — доведи до нуля.`
+      )
+    );
+    block.append(el("p", "note", data.comic.hint));
+    const actions = el("div", "actions");
+    actions.append(actionButton("Сбалансировать", calmDown, "btn btn-small btn-primary"));
+    block.append(actions);
+    return block;
+  }
+
+  function render() {
+    root.replaceChildren();
+    const head = el("div", "task-head");
+    head.append(el("h3", "", data.title));
+    head.append(el("p", "note", "Три фазы. Хаос должен дойти до нуля; ошибка не отнимает победу."));
+    root.append(head, renderMeter());
+
+    if (state.comic) root.append(renderComic());
+
+    if (state.completed) {
+      const win = el("div", "boss-win");
+      win.append(el("p", "boss-phase-title", "Победа!"));
+      win.append(el("p", "", data.victory));
+      root.append(win);
+      return;
+    }
+
+    if (state.phase >= phases.length) {
+      root.append(renderBalance());
+    } else {
+      const phase = phases[state.phase];
+      if (phase) {
+        const entry = entryFor(phase);
+        const caption = el("p", "progress-line", `фаза ${state.phase + 1} / ${phases.length}`);
+        root.append(caption, entry.container);
+      }
+    }
+    root.append(el("p", "note", `Фаз закрыто: ${Math.min(state.phase, phases.length)} / ${phases.length}`));
+  }
+
+  if (!state.completed && typeof onPhase === "function") {
+    onPhase(Math.min(state.phase, phases.length - 1));
+  }
   render();
 
   return {

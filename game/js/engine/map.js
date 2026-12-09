@@ -1,5 +1,5 @@
-// Карта Академии: акты Пролог и Акт I, звёзды, замки.
-// Следующий узел открывается после прохождения; после I7 открывается анонс Акта II.
+// Карта Академии: акты Пролог, Акт I и Акт II, звёзды, замки.
+// Следующий узел открывается после прохождения; после II5 открывается анонс Акта III.
 
 import { el, actionButton } from "./dom.js";
 
@@ -72,11 +72,21 @@ function nodeCard({ node, progress, unlocked, onOpen }) {
   return card;
 }
 
+const ACT_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+
+function actBadge(entry) {
+  const fromTitle = /^Акт\s+([IVXLC]+)/i.exec(entry.title || "");
+  if (fromTitle) return `акт ${fromTitle[1].toUpperCase()}`;
+  const fromId = /^act(\d+)$/i.exec(entry.id || "");
+  const number = fromId ? Number(fromId[1]) : 0;
+  return number >= 1 && number <= ACT_ROMAN.length ? `акт ${ACT_ROMAN[number - 1]}` : "скоро";
+}
+
 function upcomingCard({ entry, progress }) {
   const unlocked = Boolean(entry.afterNode && progress[entry.afterNode] && progress[entry.afterNode].completed);
   const card = el("div", `map-node map-upcoming${unlocked ? " is-open" : " is-locked"}`);
   card.setAttribute("role", "note");
-  card.append(el("span", "map-badge", "акт II"));
+  card.append(el("span", "map-badge", actBadge(entry)));
   const body = el("span", "map-body");
   body.append(el("span", "map-title", entry.title));
   body.append(el("span", "map-meta", entry.description || "Продолжение — в следующем обновлении."));
@@ -120,13 +130,15 @@ export function renderMap({ root, acts, progress, onOpen, upcoming = [] }) {
     root.append(section);
   }
 
-  if (upcoming.length) {
+  const registered = new Set(acts.map((entry) => entry.act.id));
+  const nextActs = upcoming.filter((entry) => !registered.has(entry.id));
+  if (nextActs.length) {
     const section = el("section", "map-act map-act-upcoming");
     const actHead = el("div", "map-act-head");
     actHead.append(el("p", "eyebrow", "Дальше"));
     section.append(actHead);
     const list = el("div", "map-list");
-    for (const entry of upcoming) list.append(upcomingCard({ entry, progress }));
+    for (const entry of nextActs) list.append(upcomingCard({ entry, progress }));
     section.append(list);
     root.append(section);
   }

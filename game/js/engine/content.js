@@ -1,6 +1,8 @@
 // Загрузчик контента: весь текст, сцена, задачи и диалоги живут в JSON.
 // Схемы — design/full-spec/09-tech-qa-production.md.
 
+import { parseFormula } from "./rules.js";
+
 const CACHE = new Map();
 
 function contentUrl(relativePath) {
@@ -53,7 +55,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(`контент: ${message}`);
 }
 
-const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "quiz", "system"]);
+const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "quiz", "system"]);
 
 function validateScene(node) {
   const scene = node.sceneData;
@@ -160,6 +162,132 @@ function validateValencyTask(task) {
   assert(Array.isArray(task.items) && task.items.length >= 1, `${task.id}: reverse без формул`);
 }
 
+/* ---------- M10: весы уравнений ---------- */
+
+function equationSides(equation) {
+  const [left = "", right = ""] = String(equation || "").split("=");
+  const side = (text) =>
+    text
+      .split("+")
+      .map((term) => term.trim())
+      .filter(Boolean);
+  return { left: side(left), right: side(right) };
+}
+
+function atomTotals(terms, coefficients) {
+  const totals = {};
+  for (const term of terms) {
+    const factor = Number(coefficients[term]);
+    for (const [symbol, count] of Object.entries(parseFormula(term))) {
+      totals[symbol] = (totals[symbol] || 0) + count * factor;
+    }
+  }
+  return totals;
+}
+
+function gcd(a, b) {
+  let left = Math.abs(a);
+  let right = Math.abs(b);
+  while (right) {
+    const rest = left % right;
+    left = right;
+    right = rest;
+  }
+  return left;
+}
+
+function validateChoice(task) {
+  assert(Array.isArray(task.options) && task.options.length >= 2, `${task.id}: меньше двух вариантов`);
+  for (const option of task.options) {
+    assert(option.id && typeof option.text === "string" && option.text.length > 0, `${task.id}: вариант без текста`);
+    assert(
+      typeof option.why === "string" && option.why.length > 0,
+      `${task.id}: вариант ${option.id} без объяснения`
+    );
+  }
+  const correct = task.options.filter((option) => option.correct);
+  assert(correct.length === 1, `${task.id}: должен быть ровно один верный вариант`);
+  assert(task.answer === correct[0].id, `${task.id}: answer не совпадает с верным вариантом`);
+}
+
+function validateEquationItem(task, item, palette, fix) {
+  assert(item.id && typeof item.equation === "string" && item.equation.includes("="), `${task.id}: уравнение без формулы со знаком «=»`);
+  const sides = equationSides(item.equation);
+  const terms = [...sides.left, ...sides.right];
+  assert(terms.length >= 2, `${task.id}: в уравнении ${item.id} меньше двух веществ`);
+
+  const coefficients = item.coefficients;
+  assert(coefficients && typeof coefficients === "object", `${task.id}: у ${item.id} нет коэффициентов`);
+  assert(
+    Object.keys(coefficients).every((term) => terms.includes(term)),
+    `${task.id}: у ${item.id} коэффициент для вещества вне уравнения`
+  );
+  for (const term of terms) {
+    const value = Number(coefficients[term]);
+    assert(Number.isInteger(value) && value > 0, `${task.id}: у ${item.id} нет целого коэффициента для ${term}`);
+    assert(palette.includes(value), `${task.id}: коэффициент ${value} для ${term} не входит в палитру`);
+  }
+
+  assert(Array.isArray(item.elements) && item.elements.length >= 1, `${task.id}: у ${item.id} нет элементов`);
+  const left = atomTotals(sides.left, coefficients);
+  const right = atomTotals(sides.right, coefficients);
+  for (const symbol of new Set([...Object.keys(left), ...Object.keys(right)])) {
+    assert(
+      (left[symbol] || 0) === (right[symbol] || 0),
+      `${task.id}: эталон ${item.id} не уравнен по ${symbol}`
+    );
+  }
+  for (const symbol of item.elements) {
+    assert(
+      left[symbol] !== undefined || right[symbol] !== undefined,
+      `${task.id}: у ${item.id} элемент ${symbol} не входит в уравнение`
+    );
+  }
+
+  const values = terms.map((term) => Number(coefficients[term]));
+  assert(values.reduce((acc, value) => gcd(acc, value), 0) === 1, `${task.id}: коэффициенты ${item.id} не минимальные`);
+
+  if (!fix) return;
+  assert(item.given && typeof item.given === "object", `${task.id}: испорченное ${item.id} без given`);
+  for (const term of terms) {
+    const given = Number(item.given[term]);
+    assert(Number.isInteger(given) && given > 0, `${task.id}: в given ${item.id} нет целого коэффициента для ${term}`);
+  }
+  assert(
+    terms.some((term) => Number(item.given[term]) !== Number(coefficients[term])),
+    `${task.id}: given ${item.id} совпадает с ответом — исправлять нечего`
+  );
+}
+
+function validateBalanceTask(task) {
+  const mode = task.mode || "balance";
+  const equations = Array.isArray(task.equations) ? task.equations : [];
+
+  if (equations.length) {
+    const palette = Array.isArray(task.palette) ? task.palette : [];
+    assert(palette.length >= 2, `${task.id}: нет палитры коэффициентов`);
+    for (const value of palette) {
+      assert(Number.isInteger(value) && value > 0, `${task.id}: в палитре не целый коэффициент`);
+    }
+    for (const item of equations) validateEquationItem(task, item, palette, mode === "fix");
+    return;
+  }
+
+  if (mode === "weigh") {
+    assert(Array.isArray(task.weighings) && task.weighings.length >= 2, `${task.id}: weigh без двух взвешиваний`);
+    for (const weighing of task.weighings) {
+      assert(weighing.id && Number.isFinite(weighing.mass), `${task.id}: взвешивание без id/массы`);
+    }
+  } else {
+    const pans = task.pans || {};
+    assert(
+      pans.left && Number.isFinite(pans.left.mass) && pans.right && Number.isFinite(pans.right.mass),
+      `${task.id}: balance без масс на чашах`
+    );
+  }
+  validateChoice(task);
+}
+
 function validateTask(task) {
   assert(task && typeof task.id === "string", `задача без id`);
   assert(MECHANICS.has(task.mechanic), `${task.id}: неизвестная механика ${task.mechanic}`);
@@ -169,6 +297,7 @@ function validateTask(task) {
   if (task.mechanic === "M6") validateAtomsTask(task);
   if (task.mechanic === "M7") validateMrTask(task);
   if (task.mechanic === "M8") validateValencyTask(task);
+  if (task.mechanic === "M10") validateBalanceTask(task);
 }
 
 function validateLessonNode(node) {

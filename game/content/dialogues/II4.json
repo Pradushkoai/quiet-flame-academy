@@ -1,0 +1,37 @@
+{
+  "id": "II4",
+  "node": "II4",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "master", "portrait": "neutral", "text": "Коэффициент — число перед формулой. Он уравнивает атомы."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А если не уравнять?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Тогда получится то, что мы видели в столовой."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Суп с амбициями."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я поставила двойку!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Куда?"},
+    {"speaker": "rita", "portrait": "neutral", "text": "Перед водой."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А водорода сколько?"},
+    {"speaker": "rita", "portrait": "curious", "text": "...Много?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Вот поэтому мы и учимся."},
+    {"speaker": "hero", "portrait": "neutral", "text": "С чего начать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "С элемента, который встречается один раз. Потом проверь остальные."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если их несколько?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Начни с самого упрямого. Как с Магистром."},
+    {"speaker": "master", "portrait": "neutral", "text": "Я всё слышу."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это и хорошо."},
+    {"speaker": "master", "portrait": "neutral", "text": "Проверьте каждый элемент. Не «на глаз», а по счёту."},
+    {"speaker": "rita", "portrait": "curious", "text": "А глаз?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Глаз — для красоты. Счёт — для химии."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "На наковальне — метка. «Беспорядок»."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Значит, дальше — полигон."},
+    {"speaker": "rita", "portrait": "curious", "text": "А там страшно?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Там несбалансированно. Это хуже."}
+  ],
+  "choices": []
+}

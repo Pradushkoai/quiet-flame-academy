@@ -1,0 +1,40 @@
+{
+  "id": "II5",
+  "node": "II5",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "chaos": {"name": "Хаос", "role": "Хаос Несбалансированных Реакций"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "chaos", "portrait": "neutral", "text": "Я не виноват! Меня так собрали!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тебя собрали без коэффициентов. Это преступление."},
+    {"speaker": "rita", "portrait": "happy", "text": "Может, ему нужен друг?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ему нужен баланс. Друг — потом."},
+    {"speaker": "master", "portrait": "neutral", "text": "Фаза первая: явление и признаки. Вторая: три уравнения. Третья: испорченное."},
+    {"speaker": "chaos", "portrait": "neutral", "text": "Я не испорченный! Я альтернативный!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты несбалансированный. Это не альтернатива."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если я ошибусь?"},
+    {"speaker": "cat", "portrait": "curious", "text": "Хаос обрадуется. Мы — нет."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я помогу!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Вот теперь Хаос точно обрадуется."},
+    {"speaker": "chaos", "portrait": "neutral", "text": "Так велел Беспорядок!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Конечно. Кто ещё велит хаосу."},
+    {"speaker": "rita", "portrait": "curious", "text": "Он сказал «Беспорядок»?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он сказал «Беспорядок». Запишем."},
+    {"speaker": "master", "portrait": "neutral", "text": "Запишем. И пойдём дальше."},
+    {"speaker": "chaos", "portrait": "neutral", "text": "Ладно. Я буду аккуратным. Но не скучным."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Аккуратным — уже достаточно."},
+    {"speaker": "rita", "portrait": "curious", "text": "А скучным?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Скучным он не будет. Он же Хаос."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "На полях Кодекса проступает запах горелой бумаги и метка: «Мастерская Беспорядка»."},
+    {"speaker": "master", "portrait": "neutral", "text": "Значит, это был не последний хаос."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Хаос не заканчивается. Он уравнивается."},
+    {"speaker": "chaos", "portrait": "curious", "text": "Я — двойник. Аккуратный. Почти."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Почти — это уже прогресс."}
+  ],
+  "choices": []
+}

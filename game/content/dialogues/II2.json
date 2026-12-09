@@ -1,0 +1,33 @@
+{
+  "id": "II2",
+  "node": "II2",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "paragraph": {"name": "Параграф", "role": "учебник"},
+    "rita": {"name": "Рита", "role": "ученица"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "curious", "text": "Первый опыт — газ. Второй — осадок. Третий — цвет."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А четвёртый — кот. Он всегда реагирует."},
+    {"speaker": "master", "portrait": "neutral", "text": "Кот — не опыт."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот — всегда опыт."},
+    {"speaker": "master", "portrait": "neutral", "text": "Отмечайте только то, что видите. Газ, осадок, изменение цвета, тепло. И не нюхайте напрямую."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если очень хочется?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда это не наука, а приключение. С последствиями."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А это точно реакция?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Смотри: появилось новое вещество?"},
+    {"speaker": "hero", "portrait": "neutral", "text": "Осадок."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда реакция. Осадок просто так не появляется."},
+    {"speaker": "rita", "portrait": "curious", "text": "А дым?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Дым от нагревателя — не признак реакции. Это признак нагревателя."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если дым пахнет?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда это признак того, что пора проветрить."},
+    {"speaker": "master", "portrait": "neutral", "text": "Запишем: «не всё, что дымится, — реакция»."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И не всё, что шипит, — Рита."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Это было один раз!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Два. Я считал."}
+  ],
+  "choices": []
+}
