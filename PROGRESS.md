@@ -1,9 +1,9 @@
 ---
 current_stage: M6
 status: in_progress
-last_commit: "055c941"
-last_update: "2026-12-09"
-next_action: "M6B: завершить Act III — runtime-тест III1–III6 и III6"
+last_commit: "08648b6"
+last_update: "2026-12-10"
+next_action: "M6C: Акт IV IV1–IV6, M12, босс IV6"
 blockers: []
 ---
 
@@ -14,11 +14,11 @@ blockers: []
 
 ## 1. Текущее состояние
 
-- **Этап:** M6 — Акты II–V + финал (M6A принят, M6B в работе).
+- **Этап:** M6 — Акты II–V + финал (M6A, M6B приняты, следующий — M6C).
 - **Статус:** `in_progress`.
-- **Последний коммит:** `055c941` (`wip(M6)`: Акт II); код M6B — в рабочем
-  дереве, на checkpoint ещё не закоммичен.
-- **Следующее действие:** M6B — завершить Акт III: runtime-тест III1–III6 и III6.
+- **Последний коммит:** `08648b6` (`wip(M6)`: Акт III); M6B проверен —
+  smoke 3490 PASS, diff-critic `OK`.
+- **Следующее действие:** M6C — Акт IV IV1–IV6, механика M12, босс IV6.
 - **Блокеры:** нет.
 
 > `last_commit` — коммит перед обновлением этого состояния. Если `git log`
@@ -75,9 +75,10 @@ blockers: []
 - [x] M6A — Акт II II1–II5, M9 (признаки реакций), M10 (весы уравнений),
       босс II5 «Хаос Несбалансированных Реакций», карта акта, офлайн-кэш,
       Кодекс +5 статей (23), smoke 2637.
-- [ ] M6B — Акт III III1–III6, M11 (прибор), босс III6 — **in progress**:
-      контент III1–III6, M11, ash-босс, `act3`, Кодекс +7, smoke 3490;
-      runtime-тест III6 ещё подтверждается.
+- [x] M6B — Акт III III1–III6, M11 (прибор), босс III6: контент III1–III6,
+      M11, ash-босс, `act3`, Кодекс +7, smoke 3490; runtime-тест III6 подтверждён,
+      diff-critic `OK`.
+- [ ] M6C — Акт IV IV1–IV6, механика M12, босс IV6 — **next**.
 - [ ] Акты IV–V + финал — pending.
 - [ ] 23 узла (22 + финал), M9–M13 — готово 11/23 (Акт II, Акт III).
 - [ ] 5 боссов: II5, III6, IV6, V5, F1 — готово 2/5 (II5, III6).
@@ -105,7 +106,7 @@ blockers: []
 | 2026-12-08 | M4 | 6fc0a86 | done | Акт I I1–I7: M5–M8, void-босс, партия 1–6, Кодекс, smoke 1757 |
 | 2026-12-08 | M5 | 0ab9399 | done | PWA: manifest, SW, офлайн, install, smoke 1972 |
 | 2026-12-09 | M6A | — (checkpoint) | done | Акт II II1–II5, M9/M10, босс Хаос, карта, offline, smoke 2637 |
-| 2026-12-09 | M6B | — (checkpoint) | in_progress | Акт III III1–III6, M11, ash-босс, act3, codex +7, smoke 3490; runtime-тест III6 подтверждается |
+| 2026-12-09 | M6B | `08648b6` | done | Акт III III1–III6, M11, ash-босс, act3, codex +7, smoke 3490; runtime-тест III6 PASS, diff-critic OK |
 
 ## 6. Допущения
 

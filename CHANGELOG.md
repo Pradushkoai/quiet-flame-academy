@@ -3,6 +3,12 @@
 Все заметные изменения проекта. Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — [SemVer](https://semver.org/lang/ru/).
 
+## [0.9.0-wip3] — 2026-12-10
+
+### Проверено
+- M6B (Акт III III1–III6, M11, босс III6) — verified: smoke 3490 PASS,
+  diff-critic `OK`. Содержание этапа — в `0.9.0-wip2`.
+
 ## [0.9.0-wip2] — 2026-12-09
 
 ### Добавлено
