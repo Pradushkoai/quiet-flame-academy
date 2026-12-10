@@ -1,0 +1,35 @@
+{
+  "id": "IV1",
+  "node": "IV1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Шахтёрский подъёмник: клеть ползёт вверх, а рядом на верёвке покачивается шар, наполненный водородом."},
+    {"speaker": "rita", "portrait": "happy", "text": "Водород — самый лёгкий газ. Поэтому шары летают."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Поэтому шары летают. А коты — нет. Я проверял."},
+    {"speaker": "master", "portrait": "neutral", "text": "Водород — элемент и простое вещество."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И причина, по которой я не летаю."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как проверить?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Собрать газ и поднести огонь. Будет хлопок. Только с учителем."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если без учителя?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда будет не хлопок, а происшествие."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если тихо?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Водород не умеет тихо. Он же водород."},
+    {"speaker": "master", "portrait": "neutral", "text": "Водород легче воздуха. Поэтому шар поднимается."},
+    {"speaker": "rita", "portrait": "curious", "text": "А кот?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот тяжелее воздуха. И тяжелее шара. И тяжелее разговора."},
+    {"speaker": "rita", "portrait": "curious", "text": "Ты тяжёлый?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Я уставший."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А где водород в природе?"},
+    {"speaker": "master", "portrait": "neutral", "text": "В воде. В кислотах. В звёздах."},
+    {"speaker": "cat", "portrait": "neutral", "text": "В звёздах — да. Но туда мы не полетим."},
+    {"speaker": "rita", "portrait": "curious", "text": "Почему?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потому что я кот. И потому что там жарко."}
+  ],
+  "choices": []
+}

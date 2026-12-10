@@ -55,7 +55,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(`контент: ${message}`);
 }
 
-const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "quiz", "system"]);
+const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "quiz", "system"]);
 
 function validateScene(node) {
   const scene = node.sceneData;
@@ -363,6 +363,105 @@ function validateApparatusTask(task) {
   }
 }
 
+/* ---------- M12: кислотно-щелочная дуэль ---------- */
+
+const PH_MEDIA = ["acid", "base", "neutral"];
+
+function phMedium(ph) {
+  const value = Number(ph);
+  if (!Number.isFinite(value) || value === 7) return "neutral";
+  return value < 7 ? "acid" : "base";
+}
+
+function validateTarget(task) {
+  const target = task.target;
+  assert(
+    target && Number.isFinite(target.min) && Number.isFinite(target.max) && target.min <= target.max,
+    `${task.id}: зона среды без min/max`
+  );
+}
+
+function validateTitrationTask(task) {
+  const mode = task.mode || (Array.isArray(task.drops) && task.drops.length ? "titration" : "medium");
+  const hints = task.hints || {};
+
+  if (mode === "safety") {
+    validateChoice(task);
+    assert(typeof hints.rule === "string" && hints.rule.length > 0, `${task.id}: safety без правил безопасности`);
+    assert(
+      typeof hints.solution === "string" && hints.solution.length > 0,
+      `${task.id}: M12 без решения в подсказках`
+    );
+    return;
+  }
+
+  const indicator = task.indicator;
+  assert(
+    indicator && typeof indicator.name === "string" && indicator.name.length > 0,
+    `${task.id}: M12 без индикатора`
+  );
+  assert(Number.isFinite(Number(task.start_ph)), `${task.id}: M12 без start_ph`);
+
+  if (mode === "titration") {
+    const drops = Array.isArray(task.drops) ? task.drops : [];
+    assert(drops.length >= 1, `${task.id}: titration без капель`);
+    for (const drop of drops) {
+      assert(
+        drop.id && (typeof drop.name === "string" || typeof drop.label === "string"),
+        `${task.id}: капля без id/названия`
+      );
+      if (drop.delta !== undefined || drop.step !== undefined) {
+        const delta = Number(drop.delta !== undefined ? drop.delta : drop.step);
+        assert(Number.isFinite(delta) && delta !== 0, `${task.id}: у капли ${drop.id} нет шага pH`);
+      }
+    }
+    validateTarget(task);
+  } else {
+    const solutions = Array.isArray(task.solutions) ? task.solutions : [];
+    if (solutions.length) {
+      const media = Array.isArray(task.media) ? task.media : [];
+      assert(media.length >= 2, `${task.id}: M12 без вариантов среды`);
+      for (const medium of media) {
+        assert(
+          medium.id && typeof medium.name === "string" && medium.name.length > 0,
+          `${task.id}: вариант среды без id/названия`
+        );
+      }
+      const mediaIds = media.map((medium) => medium.id);
+      for (const solution of solutions) {
+        assert(
+          solution.id && typeof solution.label === "string" && typeof solution.substance === "string",
+          `${task.id}: раствор без id/названия/вещества`
+        );
+        assert(Number.isFinite(Number(solution.start_ph)), `${task.id}: у раствора ${solution.id} нет start_ph`);
+        assert(mediaIds.includes(solution.answer), `${task.id}: у раствора ${solution.id} неизвестная среда`);
+        if (PH_MEDIA.includes(solution.answer)) {
+          assert(
+            phMedium(solution.start_ph) === solution.answer,
+            `${task.id}: у раствора ${solution.id} pH не сходится со средой`
+          );
+        }
+        assert(
+          typeof solution.colour === "string" && solution.colour.length > 0,
+          `${task.id}: у раствора ${solution.id} нет цвета индикатора`
+        );
+        assert(
+          typeof solution.why === "string" && solution.why.length > 0,
+          `${task.id}: у раствора ${solution.id} нет объяснения`
+        );
+      }
+    } else {
+      validateChoice(task);
+      if (task.target) validateTarget(task);
+    }
+  }
+
+  assert(
+    typeof hints.solution === "string" && hints.solution.length > 0,
+    `${task.id}: M12 без решения в подсказках`
+  );
+}
+
 function validateTask(task) {
   assert(task && typeof task.id === "string", `задача без id`);
   assert(MECHANICS.has(task.mechanic), `${task.id}: неизвестная механика ${task.mechanic}`);
@@ -374,6 +473,11 @@ function validateTask(task) {
   if (task.mechanic === "M8") validateValencyTask(task);
   if (task.mechanic === "M10") validateBalanceTask(task);
   if (task.mechanic === "M11") validateApparatusTask(task);
+  if (task.mechanic === "M12") validateTitrationTask(task);
+  if (task.medium) {
+    assert(task.medium.mechanic === "M12", `${task.id}: вложенная задача среды не M12`);
+    validateTitrationTask(task.medium);
+  }
 }
 
 function validateLessonNode(node) {

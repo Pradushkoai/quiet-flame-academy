@@ -1,0 +1,38 @@
+{
+  "id": "IV4",
+  "node": "IV4",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "rita", "portrait": "happy", "text": "Металл растворился!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Металл не растворился. Он вступил в реакцию. Разница есть."},
+    {"speaker": "master", "portrait": "neutral", "text": "Кислота + металл → соль + водород."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И запах. Но мы не нюхаем."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Рудник: цинковые пластины, пробирки с соляной кислотой и газометр. Часть кислоты разлита."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как доказать, что это водород?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Собрать и поднести огонь. Хлопок."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если не хлопнет?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Значит, ты собрала не то. Или не туда."},
+    {"speaker": "rita", "portrait": "curious", "text": "Я всё проверю!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Вот этого я и боюсь."},
+    {"speaker": "master", "portrait": "neutral", "text": "Очки. Водород взрывоопасен: огонь — только с учителем и на расстоянии."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Я на расстоянии. Я даже отсюда вижу, что он легче воздуха."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Пробирка отверстием вниз. Водород не остаётся на дне."},
+    {"speaker": "master", "portrait": "neutral", "text": "Металл не исчезает. Он превращается в соль."},
+    {"speaker": "rita", "portrait": "curious", "text": "А соль — это что?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "То, что останется, когда газ уйдёт."},
+    {"speaker": "rita", "portrait": "curious", "text": "Как воспоминание?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Как кристаллы. Но поэтично."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если металл не реагирует?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Значит, он менее активный. Или кислота не та."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Или металл занят."},
+    {"speaker": "rita", "portrait": "curious", "text": "Чем?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Собой. Он же металл."}
+  ],
+  "choices": []
+}

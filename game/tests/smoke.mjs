@@ -1435,7 +1435,7 @@ if (codex) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
   ok(new Set(ids).size === ids.length, "Кодекс: повторяются id статей");
-  ok(articles.length === 30, `Кодекс: должно быть ровно 30 статей (сейчас ${articles.length})`);
+  ok(articles.length === 35, `Кодекс: должно быть ровно 35 статей (сейчас ${articles.length})`);
   for (const id of [
     "atom",
     "element",
@@ -1460,7 +1460,12 @@ if (codex) {
     "oxidation",
     "oxides",
     "gas",
-    "apparatus"
+    "apparatus",
+    "hydrogen",
+    "reduction",
+    "acids",
+    "acid+metal",
+    "salts"
   ]) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }

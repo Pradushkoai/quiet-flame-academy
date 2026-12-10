@@ -1,0 +1,43 @@
+{
+  "id": "IV2",
+  "node": "IV2",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Горн восстановления: над раскалённым чёрным порошком CuO идёт струйка водорода."},
+    {"speaker": "rita", "portrait": "happy", "text": "Водород забрал кислород!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Не забрал. Восстановил. Это благороднее."},
+    {"speaker": "master", "portrait": "neutral", "text": "Восстановление — когда водород отнимает кислород у оксида."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А кот отнимает рыбу у повара. Но это не называется восстановлением."},
+    {"speaker": "rita", "portrait": "curious", "text": "Почему?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потому что после кота не остаётся воды. Обычно."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что останется?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Металл и вода. Или оксид металла, если не уравнять."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если уравнять?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда красиво. И правильно. И кот доволен."},
+    {"speaker": "rita", "portrait": "curious", "text": "Порошок был чёрный, а стал красноватый!"},
+    {"speaker": "master", "portrait": "neutral", "text": "Это медь. Чёрный CuO отдал кислород — и медь вернулась."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А капельки на стекле?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Вода. Второй продукт: водород не исчез, он стал водой."},
+    {"speaker": "rita", "portrait": "curious", "text": "Значит, водород и горит, и восстанавливает?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Это два разных свойства водорода."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Оба. Как кот: и кот, и индикатор."},
+    {"speaker": "rita", "portrait": "curious", "text": "А что важнее у кота?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот. Индикатор — это работа."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как записать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Оксид + водород → металл + вода. И коэффициенты."},
+    {"speaker": "rita", "portrait": "neutral", "text": "А если не сходится?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Значит, водород не всё забрал. Или ты не всё записала."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я всё проверю!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Вот этого я и боюсь."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Согласно §19, водород при нагревании реагирует с оксидами некоторых металлов, отнимая у них атомы кислорода."},
+    {"speaker": "master", "portrait": "neutral", "text": "Дальше — кислотный ручей. И ещё больше осторожности: водород взрывоопасен."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И отчёт. Отчёт тоже взрывоопасен."}
+  ],
+  "choices": []
+}

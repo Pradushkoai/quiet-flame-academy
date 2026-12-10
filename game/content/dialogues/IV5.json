@@ -1,0 +1,39 @@
+{
+  "id": "IV5",
+  "node": "IV5",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "guard": {"name": "Соляной страж", "role": "страж ворот"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "guard", "portrait": "neutral", "text": "Пропуск? Пропуск. Соль? Соль. Печать? Не та."},
+    {"speaker": "rita", "portrait": "curious", "text": "Какая печать?"},
+    {"speaker": "guard", "portrait": "neutral", "text": "Правильная. Читайте устав. Устав — в кислоте."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Устав в кислоте. Это многое объясняет."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как получить соль?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Кислота + металл. Или кислота + основание. Но у нас металл."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если просто посолить?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это кулинария. Страж не примет."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "В Кодексе появляется запись: соль — сложное вещество из металла и кислотного остатка."},
+    {"speaker": "guard", "portrait": "neutral", "text": "Печать?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Сейчас будет. Не пуфни, Рита."},
+    {"speaker": "rita", "portrait": "happy", "text": "Я не пуфну!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты это говоришь каждый раз."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как назвать соль?"},
+    {"speaker": "master", "portrait": "neutral", "text": "По металлу и кислоте. Хлорид натрия, например."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если сложная?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда читай формулу. И не гадай."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Я не гадаю."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты предполагаешь. Это хуже."},
+    {"speaker": "guard", "portrait": "neutral", "text": "Печать правильная. Но почерк ужасный."},
+    {"speaker": "rita", "portrait": "curious", "text": "Это не почерк, это кристаллы!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Не спорь. Он бюрократ."},
+    {"speaker": "guard", "portrait": "neutral", "text": "Проходите. Но аккуратно. Устав — в кислоте."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "На полях Кодекса проступают формулы: NaCl — хлорид натрия, ZnCl₂ — хлорид цинка, CuSO₄ — сульфат меди(II)."}
+  ],
+  "choices": []
+}

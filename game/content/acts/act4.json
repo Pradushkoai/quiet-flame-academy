@@ -1,0 +1,10 @@
+{
+  "id": "act4",
+  "title": "Акт IV. Громовые копи",
+  "region": "mines",
+  "rank": "master",
+  "nodes": ["IV1", "IV2", "IV3", "IV4", "IV5", "IV6"],
+  "palette": "mines",
+  "music": "mines_theme",
+  "description": "Громовые копи: водород, кислоты, индикаторы, соли и босс Соляной страж."
+}

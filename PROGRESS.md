@@ -1,9 +1,9 @@
 ---
 current_stage: M6
 status: in_progress
-last_commit: "08648b6"
+last_commit: "28fb4bb"
 last_update: "2026-12-10"
-next_action: "M6C: Акт IV IV1–IV6, M12, босс IV6"
+next_action: "M6C: интегрировать Act IV — M12, salt boss, map/sw/smoke"
 blockers: []
 ---
 
@@ -14,11 +14,12 @@ blockers: []
 
 ## 1. Текущее состояние
 
-- **Этап:** M6 — Акты II–V + финал (M6A, M6B приняты, следующий — M6C).
+- **Этап:** M6 — Акты II–V + финал (M6A, M6B приняты, M6C в работе).
 - **Статус:** `in_progress`.
-- **Последний коммит:** `08648b6` (`wip(M6)`: Акт III); M6B проверен —
+- **Последний коммит:** `28fb4bb` (`docs: mark M6B verified`); M6B проверен —
   smoke 3490 PASS, diff-critic `OK`.
-- **Следующее действие:** M6C — Акт IV IV1–IV6, механика M12, босс IV6.
+- **Следующее действие:** M6C — интегрировать Акт IV (M12, salt boss,
+  map/sw/smoke); контент IV1–IV6 уже в рабочем дереве, не закоммичен.
 - **Блокеры:** нет.
 
 > `last_commit` — коммит перед обновлением этого состояния. Если `git log`
@@ -78,7 +79,9 @@ blockers: []
 - [x] M6B — Акт III III1–III6, M11 (прибор), босс III6: контент III1–III6,
       M11, ash-босс, `act3`, Кодекс +7, smoke 3490; runtime-тест III6 подтверждён,
       diff-critic `OK`.
-- [ ] M6C — Акт IV IV1–IV6, механика M12, босс IV6 — **next**.
+- [ ] M6C — Акт IV IV1–IV6, механика M12, босс IV6 — **in progress**:
+      контент IV1–IV6, `act4`, Кодекс +5 (35) и движок M12 готовы; интеграция
+      (карта, service worker, smoke-подключение акта) — pending.
 - [ ] Акты IV–V + финал — pending.
 - [ ] 23 узла (22 + финал), M9–M13 — готово 11/23 (Акт II, Акт III).
 - [ ] 5 боссов: II5, III6, IV6, V5, F1 — готово 2/5 (II5, III6).
@@ -107,6 +110,7 @@ blockers: []
 | 2026-12-08 | M5 | 0ab9399 | done | PWA: manifest, SW, офлайн, install, smoke 1972 |
 | 2026-12-09 | M6A | — (checkpoint) | done | Акт II II1–II5, M9/M10, босс Хаос, карта, offline, smoke 2637 |
 | 2026-12-09 | M6B | `08648b6` | done | Акт III III1–III6, M11, ash-босс, act3, codex +7, smoke 3490; runtime-тест III6 PASS, diff-critic OK |
+| 2026-12-10 | M6C | — (checkpoint) | in_progress | контент Акта IV IV1–IV6, `act4`, Кодекс +5 (35), движок M12; интеграция (карта, SW, smoke-подключение) pending |
 
 ## 6. Допущения
 
