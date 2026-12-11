@@ -1,0 +1,33 @@
+{
+  "id": "V4",
+  "node": "V4",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Озеро у Академии обмельчало: у берега мусор, вода мутная, а рыбы держатся у поверхности."},
+    {"speaker": "rita", "portrait": "curious", "text": "Бедные рыбы!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Рыбы кашляют. Это плохой знак."},
+    {"speaker": "master", "portrait": "neutral", "text": "Очистка воды: отстаивание, фильтрование, обеззараживание."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И не бросать в озеро ярлыки. Это не этап очистки."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что выбрать: хлор, озон или УФ?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Озон безопаснее. Хлор дешевле. УФ — без реагентов. Выбор — за тобой."},
+    {"speaker": "rita", "portrait": "curious", "text": "А рыбы?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Рыбы за озон. Они уже кашляли."},
+    {"speaker": "master", "portrait": "neutral", "text": "Очистка — это не только фильтр. Это ответственность."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если сбросить в реку?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда река придёт к тебе. В виде тумана."},
+    {"speaker": "rita", "portrait": "curious", "text": "Это метафора?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это химия."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что важнее: дешевле или чище?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Чище. Потому что дешёвая грязь дороже."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И потому что рыбы не платят."},
+    {"speaker": "rita", "portrait": "curious", "text": "А кто платит?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Все. Потом."}
+  ],
+  "choices": []
+}

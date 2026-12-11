@@ -1,7 +1,7 @@
 // Загрузчик контента: весь текст, сцена, задачи и диалоги живут в JSON.
 // Схемы — design/full-spec/09-tech-qa-production.md.
 
-import { parseFormula } from "./rules.js";
+import { parseFormula, sameSet } from "./rules.js";
 
 const CACHE = new Map();
 
@@ -55,7 +55,7 @@ function assert(condition, message) {
   if (!condition) throw new Error(`контент: ${message}`);
 }
 
-const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "quiz", "system"]);
+const MECHANICS = new Set(["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "quiz", "system"]);
 
 function validateScene(node) {
   const scene = node.sceneData;
@@ -463,6 +463,58 @@ function validateTitrationTask(task) {
   );
 }
 
+/* ---------- M13: очистка воды ---------- */
+
+function validatePurificationTask(task) {
+  const mode = task.mode || "order";
+  const hints = task.hints || {};
+
+  if (mode === "order") {
+    const stages = Array.isArray(task.stages) ? task.stages : [];
+    assert(stages.length >= 2, `${task.id}: order без этапов очистки`);
+    for (const stage of stages) {
+      assert(
+        stage.id && typeof stage.name === "string" && stage.name.length > 0,
+        `${task.id}: этап очистки без id/названия`
+      );
+    }
+    const order = Array.isArray(task.correct_order) ? task.correct_order : [];
+    assert(
+      sameSet(order, stages.map((stage) => stage.id)),
+      `${task.id}: порядок очистки не совпадает с этапами`
+    );
+    assert(
+      typeof hints.solution === "string" && hints.solution.length > 0,
+      `${task.id}: M13 без решения в подсказках`
+    );
+    return;
+  }
+
+  if (mode === "choice") {
+    const options = Array.isArray(task.options) ? task.options : [];
+    assert(options.length >= 2, `${task.id}: choice без вариантов`);
+    for (const option of options) {
+      assert(
+        option.id && typeof option.text === "string" && option.text.length > 0,
+        `${task.id}: вариант без текста`
+      );
+      assert(
+        typeof option.why === "string" && option.why.length > 0,
+        `${task.id}: вариант ${option.id} без объяснения`
+      );
+    }
+    assert(options.some((option) => option.acceptable === true), `${task.id}: нет допустимого варианта`);
+    assert(options.some((option) => option.acceptable === false), `${task.id}: нет отклоняемого варианта`);
+    assert(
+      typeof hints.solution === "string" && hints.solution.length > 0,
+      `${task.id}: M13 без решения в подсказках`
+    );
+    return;
+  }
+
+  assert(false, `${task.id}: неизвестный режим M13 ${mode}`);
+}
+
 function validateTask(task) {
   assert(task && typeof task.id === "string", `задача без id`);
   assert(MECHANICS.has(task.mechanic), `${task.id}: неизвестная механика ${task.mechanic}`);
@@ -475,9 +527,14 @@ function validateTask(task) {
   if (task.mechanic === "M10") validateBalanceTask(task);
   if (task.mechanic === "M11") validateApparatusTask(task);
   if (task.mechanic === "M12") validateTitrationTask(task);
+  if (task.mechanic === "M13") validatePurificationTask(task);
   if (task.medium) {
     assert(task.medium.mechanic === "M12", `${task.id}: вложенная задача среды не M12`);
     validateTitrationTask(task.medium);
+  }
+  if (task.method) {
+    assert(task.method.mechanic === "M13", `${task.id}: вложенная задача очистки не M13`);
+    validatePurificationTask(task.method);
   }
 }
 

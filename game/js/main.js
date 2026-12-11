@@ -31,7 +31,8 @@ import { createValencyTask } from "./engine/tasks/m8-valency.js";
 import { createBalanceTask } from "./engine/tasks/m10-balance.js";
 import { createApparatusTask } from "./engine/tasks/m11-apparatus.js";
 import { createTitrationTask } from "./engine/tasks/m12-titration.js";
-import { createBoss, createChaosBoss, createAshBoss, createSaltBoss } from "./engine/boss.js";
+import { createPurificationTask } from "./engine/tasks/m13-purification.js";
+import { createBoss, createChaosBoss, createAshBoss, createSaltBoss, createFogBoss } from "./engine/boss.js";
 import { createVoidBoss } from "./engine/boss-void.js";
 import { renderMap, renderHub } from "./engine/map.js";
 import { renderPartyBar } from "./engine/party.js";
@@ -753,6 +754,8 @@ function createTaskModule(task, taskState, root) {
       return createApparatusTask(common);
     case "M12":
       return createTitrationTask(common);
+    case "M13":
+      return createPurificationTask(common);
     case "quiz":
       return createQuizTask(common);
     default:
@@ -838,6 +841,11 @@ function initBoss(node) {
     });
   } else if (node.bossData && node.bossData.kind === "salt") {
     boss = createSaltBoss({
+      ...common,
+      onPhase: handleBossPhase
+    });
+  } else if (node.bossData && node.bossData.kind === "fog") {
+    boss = createFogBoss({
       ...common,
       onPhase: handleBossPhase
     });

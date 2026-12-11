@@ -1,5 +1,6 @@
-// Smoke-проверка Пролога P0–P4, Акта I I1–I7, Акта II II1–II5, Акта III III1–III6 и Акта IV IV1–IV6:
-// контент, разметка, механики, боссы (пена, пустота, хаос, копоть и соль), карта, партия и Кодекс.
+// Smoke-проверка Пролога P0–P4, Акта I I1–I7, Акта II II1–II5, Акта III III1–III6,
+// Акта IV IV1–IV6 и Акта V (V1–V5):
+// контент, разметка, механики, боссы (пена, пустота, хаос, копоть, соль и туман), карта, партия и Кодекс.
 // Только Node built-in, без зависимостей. Запуск: node game/tests/smoke.mjs
 import { existsSync, readFileSync } from "node:fs";
 import {
@@ -81,12 +82,14 @@ const files = [
   "js/engine/tasks/m8-valency.js",
   "js/engine/tasks/m11-apparatus.js",
   "js/engine/tasks/m12-titration.js",
+  "js/engine/tasks/m13-purification.js",
   "content/acts/index.json",
   "content/acts/prologue.json",
   "content/acts/act1.json",
   "content/acts/act2.json",
   "content/acts/act3.json",
   "content/acts/act4.json",
+  "content/acts/act5.json",
   "content/nodes/P0.json",
   "content/nodes/P1.json",
   "content/nodes/P2.json",
@@ -116,6 +119,11 @@ const files = [
   "content/nodes/IV4.json",
   "content/nodes/IV5.json",
   "content/nodes/IV6.json",
+  "content/nodes/V1.json",
+  "content/nodes/V2.json",
+  "content/nodes/V3.json",
+  "content/nodes/V4.json",
+  "content/nodes/V5.json",
   "content/dialogues/P0.json",
   "content/dialogues/P1.json",
   "content/dialogues/P2.json",
@@ -145,6 +153,11 @@ const files = [
   "content/dialogues/IV4.json",
   "content/dialogues/IV5.json",
   "content/dialogues/IV6.json",
+  "content/dialogues/V1.json",
+  "content/dialogues/V2.json",
+  "content/dialogues/V3.json",
+  "content/dialogues/V4.json",
+  "content/dialogues/V5.json",
   "content/codex.json",
   "manifest.webmanifest",
   "sw.js",
@@ -1449,8 +1462,8 @@ if (actIndex) {
   );
   const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
   ok(
-    upcoming.some((entry) => entry.id === "act5" && entry.afterNode === "IV6"),
-    "acts/index.json: нет анонса акта V после IV6"
+    upcoming.some((entry) => entry.id === "finale" && entry.afterNode === "V5"),
+    "acts/index.json: нет анонса финала после V5"
   );
 }
 
@@ -1748,6 +1761,324 @@ try {
   ok(false, `act4: validateContent — ${error.message}`);
 }
 
+/* ---------- Акт V: акты, узлы, контент V1–V5 ---------- */
+
+const act5NodeIds = ["V1", "V2", "V3", "V4", "V5"];
+const act5 = parseJSON("content/acts/act5.json");
+const act5Nodes = Object.fromEntries(act5NodeIds.map((id) => [id, parseJSON(`content/nodes/${id}.json`)]));
+const act5Dialogues = Object.fromEntries(
+  act5NodeIds.map((id) => [id, parseJSON(`content/dialogues/${id}.json`)])
+);
+
+for (const id of act5NodeIds) {
+  checkFile(`content/nodes/${id}.json`);
+  checkFile(`content/dialogues/${id}.json`);
+}
+
+if (actIndex) {
+  const acts5 = Array.isArray(actIndex.acts) ? actIndex.acts : [];
+  ok(acts5.includes("act5"), "acts/index.json: нет act5 в списке актов");
+  ok(
+    acts5.indexOf("act5") > acts5.indexOf("act4"),
+    "acts/index.json: act5 должен идти после act4"
+  );
+}
+
+if (act5) {
+  ok(act5.id === "act5", "act5: id должен быть act5");
+  ok(Array.isArray(act5.nodes), "act5: нет nodes");
+  for (const id of act5NodeIds) ok(Array.isArray(act5.nodes) && act5.nodes.includes(id), `act5: в nodes нет ${id}`);
+  ok(
+    Array.isArray(act5.nodes) && sameSet(act5.nodes, act5NodeIds) && act5.nodes.length === act5NodeIds.length,
+    "act5: в nodes лишние узлы"
+  );
+  ok(typeof act5.region === "string" && act5.region.length > 0, "act5: нет region");
+  ok(typeof act5.palette === "string" && act5.palette.length > 0, "act5: нет palette");
+  ok(typeof act5.music === "string" && act5.music.length > 0, "act5: нет music-плейсхолдера");
+  ok(act5.rank === "master", "act5: ранг акта должен быть master");
+}
+
+for (const id of act5NodeIds) {
+  const node = act5Nodes[id];
+  if (!node) continue;
+  ok(node.id === id, `${id}: node.id должен быть ${id}`);
+  ok(node.act === "act5", `${id}: act должен ссылаться на act5`);
+  ok(typeof node.scene === "string" && node.scene.length > 0, `${id}: нет scene`);
+  ok(node.dialogue === id, `${id}: dialogue должен ссылаться на ${id}`);
+  ok(Array.isArray(node.tasks) && node.tasks.length >= 3, `${id}: меньше 3 задач`);
+  ok(Array.isArray(node.mechanics) && node.mechanics.length > 0, `${id}: нет механик`);
+  ok(Array.isArray(node.codex) && node.codex.length > 0, `${id}: нет статей Кодекса`);
+  ok(node.rewards && node.rewards.sparks >= 1, `${id}: нет награды sparks`);
+  ok(Array.isArray(node.ac) && node.ac.length >= 4, `${id}: AC не описаны`);
+  if (node.type !== "boss") {
+    for (const taskId of node.tasks || []) {
+      ok(node.taskData && node.taskData[taskId], `${id}: нет taskData.${taskId}`);
+    }
+  }
+  checkScene(node);
+}
+
+/* ---------- V1: вода — сложное вещество ---------- */
+
+const v1 = act5Nodes.V1;
+if (v1) {
+  const t1 = v1.taskData["V1-T1"] || {};
+  ok(t1.mechanic === "M2", "V1-T1: механика должна быть M2");
+  const samples1 = t1.samples || [];
+  const gasMix = samples1.find((item) => item.id === "gas_mix");
+  const waterSample = samples1.find((item) => item.id === "water");
+  ok(
+    gasMix && gasMix.type === "mixture",
+    "V1-T1: смесь водорода и кислорода — смесь"
+  );
+  ok(
+    waterSample && waterSample.type === "compound",
+    "V1-T1: вода — сложное вещество, а не смесь газов"
+  );
+  ok(
+    sameSet((t1.types || []).map((type) => type.id), ["mixture", "compound"]),
+    "V1-T1: две корзины — смесь и сложное вещество"
+  );
+
+  const t2 = v1.taskData["V1-T2"] || {};
+  ok(t2.mechanic === "M7" && t2.mode === "compute", "V1-T2: M7/compute");
+  ok(t2.ar && t2.ar.H === 1 && t2.ar.O === 16, "V1-T2: Ar(H) = 1, Ar(O) = 16");
+  const water2 = (t2.formulas || [])[0] || {};
+  ok(water2.id === "h2o" && water2.expected === 18, "V1-T2: Mr(H₂O) = 2 · 1 + 16 = 18");
+
+  const t3 = v1.taskData["V1-T3"] || {};
+  ok(t3.mechanic === "M1", "V1-T3: механика должна быть M1");
+  const fact1 = (t3.cards || []).filter((card) => card.bin === "fact").map((card) => card.id);
+  const myth1 = (t3.cards || []).filter((card) => card.bin === "myth").map((card) => card.id);
+  ok(
+    sameSet(fact1, ["boils_100", "ice_lighter", "dissolves_many"]),
+    "V1-T3: три верных свойства воды"
+  );
+  ok(sameSet(myth1, ["gas_mixture", "ice_heavier"]), "V1-T3: два мифа о воде");
+  ok(fact1.length === 3 && myth1.length === 2, "V1-T3: ровно 3 факта и 2 мифа");
+
+  const t4 = v1.taskData["V1-T4"] || {};
+  ok(t4.mechanic === "M4" && t4.mode === "order", "V1-T4: M4/order");
+  ok(
+    Array.isArray(t4.answer) && orderMatches(t4.answer, ["evaporation", "condensation", "precipitation", "runoff"]),
+    "V1-T4: круговорот — испарение → конденсация → осадки → сток"
+  );
+  ok((v1.codex || []).includes("water"), "V1: в Кодексе узла есть water");
+}
+
+/* ---------- V2: основания ---------- */
+
+const v2 = act5Nodes.V2;
+if (v2) {
+  const t1 = v2.taskData["V2-T1"] || {};
+  ok(t1.mechanic === "M12" && t1.mode === "medium", "V2-T1: M12/medium");
+  const solutions2 = t1.solutions || [];
+  const baseTube = solutions2.find((item) => item.id === "tube_base");
+  const waterTube = solutions2.find((item) => item.id === "tube_water");
+  ok(
+    baseTube && baseTube.start_ph === 13 && baseTube.colour === "синий" && baseTube.answer === "base",
+    "V2-T1: щёлочь NaOH — pH 13, лакмус синий, среда щелочная"
+  );
+  ok(
+    waterTube && waterTube.start_ph === 7 && waterTube.colour === "фиолетовый" && waterTube.answer === "neutral",
+    "V2-T1: вода — pH 7, лакмус фиолетовый, среда нейтральная"
+  );
+
+  const t2 = v2.taskData["V2-T2"] || {};
+  ok(t2.mechanic === "M5" && t2.mode === "build", "V2-T2: M5/build");
+  const targets2 = t2.targets || [];
+  ok(sameSet(targets2.map((target) => target.formula), ["NaOH", "Ca(OH)2"]), "V2-T2: основания NaOH и Ca(OH)₂");
+  const calcium = targets2.find((target) => target.formula === "Ca(OH)2");
+  ok(
+    calcium && calcium.composition && calcium.composition.Ca === 1 && calcium.composition.O === 2 && calcium.composition.H === 2,
+    "V2-T2: у Ca(OH)₂ состав Ca 1, O 2, H 2 — без него скобки не собрать"
+  );
+
+  const t3 = v2.taskData["V2-T3"] || {};
+  ok(t3.mechanic === "M12" && t3.mode === "safety", "V2-T3: M12/safety");
+  const safety2 = t3.options || [];
+  ok(safety2.filter((option) => option.correct).length === 1, "V2-T3: ровно одно безопасное действие");
+  ok(t3.answer === "safe", "V2-T3: безопасное действие — очки и перчатки");
+  ok((v2.codex || []).includes("bases"), "V2: в Кодексе узла есть bases");
+}
+
+/* ---------- V3: нейтрализация ---------- */
+
+const v3 = act5Nodes.V3;
+if (v3) {
+  const t1 = v3.taskData["V3-T1"] || {};
+  ok(t1.mechanic === "M10" && t1.mode === "balance", "V3-T1: M10/balance");
+  const neutralization = (t1.equations || []).find((item) => item.id === "hcl_naoh");
+  ok(
+    neutralization &&
+      neutralization.coefficients.HCl === 1 &&
+      neutralization.coefficients.NaOH === 1 &&
+      neutralization.coefficients.NaCl === 1 &&
+      neutralization.coefficients.H2O === 1,
+    "V3-T1: HCl + NaOH = NaCl + H2O — все коэффициенты 1"
+  );
+
+  const t2 = v3.taskData["V3-T2"] || {};
+  ok(t2.mechanic === "M12" && t2.mode === "titration", "V3-T2: M12/titration");
+  ok(t2.start_ph === 2, "V3-T2: кислая проба — pH 2");
+  ok(t2.target && t2.target.min === 6 && t2.target.max === 8, "V3-T2: допуск среды 6–8");
+  const drops3 = t2.drops || [];
+  const drop = drops3.find((item) => item.id === "drop");
+  const splash = drops3.find((item) => item.id === "splash");
+  ok(drop && drop.delta === 1, "V3-T2: капля поднимает pH на 1");
+  ok(splash && splash.delta === 7, "V3-T2: целая пипетка перескакивает зону — delta 7");
+
+  const t3 = v3.taskData["V3-T3"] || {};
+  ok(t3.mechanic === "M5" && t3.mode === "build", "V3-T3: M5/build");
+  ok(sameSet((t3.targets || []).map((target) => target.formula), ["NaCl"]), "V3-T3: соль — NaCl");
+  ok((v3.codex || []).includes("neutralization"), "V3: в Кодексе узла есть neutralization");
+}
+
+/* ---------- V4: экология ---------- */
+
+const v4 = act5Nodes.V4;
+if (v4) {
+  const t1 = v4.taskData["V4-T1"] || {};
+  ok(t1.mechanic === "M13" && t1.mode === "order", "V4-T1: M13/order");
+  ok(
+    Array.isArray(t1.correct_order) && orderMatches(t1.correct_order, ["settle", "filter", "disinfect"]),
+    "V4-T1: очистка — отстаивание → фильтрование → обеззараживание"
+  );
+
+  const t2 = v4.taskData["V4-T2"] || {};
+  ok(t2.mechanic === "M13" && t2.mode === "choice", "V4-T2: M13/choice");
+  const options2 = t2.options || [];
+  const acceptable2 = options2.filter((option) => option.acceptable).map((option) => option.id);
+  const skip = options2.find((option) => option.id === "skip");
+  ok(sameSet(acceptable2, ["ozone", "chlorine", "uv"]), "V4-T2: озон, хлор и УФ допустимы");
+  ok(skip && skip.acceptable === false, "V4-T2: «не обеззараживать» недопустимо");
+  ok(options2.every((option) => typeof option.why === "string" && option.why.length > 0), "V4-T2: у каждого варианта есть объяснение");
+
+  const t3 = v4.taskData["V4-T3"] || {};
+  ok(t3.mechanic === "M13" && t3.mode === "choice", "V4-T3: M13/choice");
+  const options3 = t3.options || [];
+  const acceptable3 = options3.filter((option) => option.acceptable).map((option) => option.id);
+  const rejected3 = options3.filter((option) => !option.acceptable).map((option) => option.id);
+  ok(sameSet(acceptable3, ["recycle"]), "V4-T3: допустим только сбор мусора на переработку");
+  ok(sameSet(rejected3, ["river", "bury", "burn"]), "V4-T3: сброс, закапывание и сжигание отклонены");
+  ok((v4.codex || []).includes("ecology"), "V4: в Кодексе узла есть ecology");
+}
+
+/* ---------- V5: босс «туман» ---------- */
+
+const v5 = act5Nodes.V5;
+if (v5) {
+  ok(v5.type === "boss", "V5: тип должен быть boss");
+  ok(v5.next === null, "V5: последний узел акта — next = null");
+  ok(
+    Array.isArray(v5.tasks) && sameSet(v5.tasks, ["V5-B1", "V5-B2", "V5-B3"]) && v5.tasks.length === 3,
+    "V5: этапы босса V5-B1…V5-B3"
+  );
+  const boss5 = v5.bossData || {};
+  ok(boss5.kind === "fog", "V5: босс типа fog");
+  const meter5 = boss5.meter || {};
+  ok(meter5.name === "кислотность", "V5: метр кислотности");
+  ok(meter5.start === 100, "V5: кислотность стартует со 100");
+  ok(meter5.goal === 0, "V5: цель кислотности — 0");
+  ok(meter5.good === -20 && meter5.bad === 10, "V5: верное −20, ошибка +10");
+  ok(meter5.cap === 100, "V5: cap 100");
+  ok(nextFoam(100, meter5, "good") === 80, "V5: верное действие снижает кислотность со 100 до 80");
+  ok(nextFoam(80, meter5, "good") === 60, "V5: кислотность идёт 100 → 80 → 60");
+  ok(nextFoam(0, meter5, "good") === 0, "V5: кислотность не уходит ниже нуля");
+  ok(nextFoam(95, meter5, "bad") === 100, "V5: ошибка добивает кислотность до 100");
+
+  const phases5 = Array.isArray(boss5.phases) ? boss5.phases : [];
+  ok(phases5.length === 3, "V5: три фазы");
+  ok(phases5[0] && phases5[0].mechanic === "M12", "V5 фаза 1: M12 (среда по лакмусу)");
+  ok(phases5[1] && phases5[1].mechanic === "M12", "V5 фаза 2: M12 (нейтрализация по капле)");
+  ok(phases5[2] && phases5[2].mechanic === "M13", "V5 фаза 3: M13 (очистка озера)");
+  ok(phases5[2] && sameSet(phases5[2].mechanics || [], ["M13"]), "V5 фаза 3: очистка — M13");
+  for (const phase of phases5) {
+    ok(phase.task && phase.task.mechanic === phase.mechanic, `V5 фаза ${phase.id}: задача не совпадает с механикой`);
+    ok(Array.isArray(v5.tasks) && v5.tasks.includes(phase.id), `V5: в tasks нет фазы ${phase.id}`);
+  }
+
+  const phase5_1 = (phases5[0] && phases5[0].task) || {};
+  ok(phase5_1.mode === "medium", "V5-B1: M12/medium");
+  const solutions5 = phase5_1.solutions || [];
+  const lakeSample = solutions5.find((item) => item.id === "lake_sample");
+  const templeSample = solutions5.find((item) => item.id === "temple_sample");
+  ok(
+    lakeSample && lakeSample.start_ph === 3 && lakeSample.colour === "красный" && lakeSample.answer === "acid",
+    "V5-B1: проба из озера — pH 3, лакмус красный, среда кислая"
+  );
+  ok(
+    templeSample && templeSample.start_ph === 7 && templeSample.colour === "фиолетовый" && templeSample.answer === "neutral",
+    "V5-B1: вода храма — pH 7, лакмус фиолетовый, среда нейтральная"
+  );
+
+  const phase5_2 = (phases5[1] && phases5[1].task) || {};
+  ok(phase5_2.mode === "titration", "V5-B2: M12/titration");
+  ok(phase5_2.start_ph === 2, "V5-B2: кислота — pH 2");
+  const splash5 = (phase5_2.drops || []).find((item) => item.id === "splash");
+  ok(splash5 && splash5.delta === 7, "V5-B2: целая пипетка перескакивает зону — delta 7");
+
+  const phase5_3 = (phases5[2] && phases5[2].task) || {};
+  ok(phase5_3.mode === "order", "V5-B3: M13/order");
+  ok(
+    Array.isArray(phase5_3.correct_order) && orderMatches(phase5_3.correct_order, ["settle", "filter", "disinfect"]),
+    "V5-B3: очистка — отстаивание → фильтрование → обеззараживание"
+  );
+  const method5 = phase5_3.method || {};
+  ok(method5.mode === "choice", "V5-B3: метод обеззараживания — choice");
+  const methodOptions = method5.options || [];
+  const methodAcceptable = methodOptions.filter((option) => option.acceptable).map((option) => option.id);
+  const methodSkip = methodOptions.find((option) => option.id === "skip");
+  ok(sameSet(methodAcceptable, ["ozone", "chlorine", "uv"]), "V5-B3: озон, хлор и УФ допустимы");
+  ok(methodSkip && methodSkip.acceptable === false, "V5-B3: «не обеззараживать» отклонено");
+
+  ok(
+    boss5.comic && typeof boss5.comic.text === "string" && boss5.comic.text.length > 0 && typeof boss5.comic.hint === "string" && boss5.comic.hint.length > 0,
+    "V5: на 100 — комичная сцена и обязательная подсказка"
+  );
+  ok(
+    typeof boss5.victory === "string" && boss5.victory.includes("Я хотел как лучше") && boss5.victory.includes("храм"),
+    "V5: победа — «Я хотел как лучше» и храм поднимается из воды"
+  );
+  ok(v5.rewards && v5.rewards.rank === "Мастер", "V5: ранг Мастер");
+  ok(v5.rewards && v5.rewards.item === "chamber_invite", "V5: награда chamber_invite");
+  ok(v5.rewards && v5.rewards.sparks === 3, "V5: искры за босса +3");
+  ok(Array.isArray(v5.codex) && v5.codex.includes("neutralization"), "V5: в Кодексе узла neutralization");
+}
+
+/* ---------- диалоги Акта V ---------- */
+
+for (const id of act5NodeIds) {
+  const dialogue = act5Dialogues[id];
+  if (!dialogue) continue;
+  ok(dialogue.id === id, `${id}: dialogue.id должен быть ${id}`);
+  ok(Array.isArray(dialogue.lines) && dialogue.lines.length >= 8, `${id}: меньше 8 реплик`);
+  ok(dialogue.speakers && typeof dialogue.speakers === "object", `${id}: нет списка speakers`);
+  for (const line of dialogue.lines || []) {
+    ok(dialogue.speakers && dialogue.speakers[line.speaker], `${id}: неизвестный говорящий ${line.speaker}`);
+    ok(typeof line.text === "string" && line.text.length > 0, `${id}: пустая реплика у ${line.speaker}`);
+  }
+  ok(Array.isArray(dialogue.choices), `${id}: choices должен быть массивом`);
+}
+
+/* ---------- Акт V: маркеры и цепочка загрузки ---------- */
+
+ok(mainActSource.includes('case "M13"'), "main.js: нет ветки задач «M13»");
+ok(mainActSource.includes("createFogBoss"), "main.js: босс тумана не подключён");
+ok(bossActSource.includes("export function createFogBoss"), "boss.js: нет createFogBoss");
+
+try {
+  validateContent({
+    act: act5,
+    nodes: act5NodeIds.map((id) => act5Nodes[id]),
+    dialogues: act5NodeIds.map((id) => act5Dialogues[id]),
+    codex
+  });
+  ok(true, "act5: validateContent без ошибок");
+} catch (error) {
+  ok(false, `act5: validateContent — ${error.message}`);
+}
+
 /* ---------- диалоги ---------- */
 
 for (const id of nodeIds) {
@@ -1772,7 +2103,7 @@ if (codex) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
   ok(new Set(ids).size === ids.length, "Кодекс: повторяются id статей");
-  ok(articles.length === 35, `Кодекс: должно быть ровно 35 статей (сейчас ${articles.length})`);
+  ok(articles.length === 44, `Кодекс: должно быть ровно 44 статьи (сейчас ${articles.length})`);
   for (const id of [
     "atom",
     "element",
@@ -1802,7 +2133,16 @@ if (codex) {
     "reduction",
     "acids",
     "acid+metal",
-    "salts"
+    "salts",
+    "water",
+    "water_properties",
+    "water_cycle",
+    "bases",
+    "alkali",
+    "hydroxyl_group",
+    "neutralization",
+    "ecology",
+    "water_treatment"
   ]) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
@@ -2116,13 +2456,13 @@ ok(precached.has("index.html"), "sw.js: в precache нет index.html");
 ok(precached.has("manifest.webmanifest"), "sw.js: в precache нет manifest.webmanifest");
 ok(precached.has("css/base.css"), "sw.js: в precache нет css/base.css");
 ok(precached.has("content/codex.json"), "sw.js: в precache нет content/codex.json");
-for (const actFile of ["prologue", "act1", "act2", "act3", "act4"]) {
+for (const actFile of ["prologue", "act1", "act2", "act3", "act4", "act5"]) {
   ok(precached.has(`content/acts/${actFile}.json`), `sw.js: в precache нет content/acts/${actFile}.json`);
 }
 for (const path of files.filter((name) => name.endsWith(".js") && name !== "sw.js")) {
   ok(precached.has(path), `sw.js: в precache нет ${path}`);
 }
-for (const id of [...nodeIds, ...actNodeIds, ...act2NodeIds, ...act3NodeIds, ...act4NodeIds]) {
+for (const id of [...nodeIds, ...actNodeIds, ...act2NodeIds, ...act3NodeIds, ...act4NodeIds, ...act5NodeIds]) {
   ok(precached.has(`content/nodes/${id}.json`), `sw.js: в precache нет узла ${id}`);
   ok(precached.has(`content/dialogues/${id}.json`), `sw.js: в precache нет диалога ${id}`);
 }

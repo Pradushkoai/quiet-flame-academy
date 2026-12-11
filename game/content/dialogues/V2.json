@@ -1,0 +1,32 @@
+{
+  "id": "V2",
+  "node": "V2",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Затонувший храм: на каменной чаше стоит склянка с раствором, рядом — пробирки, а на полке ждут индикаторы."},
+    {"speaker": "rita", "portrait": "curious", "text": "На бутылке написано \"мылкое\"!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это щёлочь. Мылкая — значит опасная. Руками не трогаем."},
+    {"speaker": "master", "portrait": "neutral", "text": "Основание — сложное вещество с гидроксогруппой. Растворимое — щёлочь."},
+    {"speaker": "cat", "portrait": "neutral", "text": "А кот — растворимый только в тепле и еде."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как определить?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Индикатором. Не языком. Не пальцем. Не котом."},
+    {"speaker": "rita", "portrait": "curious", "text": "А котом можно?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Котом нельзя. Кот — не прибор."},
+    {"speaker": "master", "portrait": "neutral", "text": "Основания бывают растворимые и нерастворимые."},
+    {"speaker": "rita", "portrait": "curious", "text": "А это какие?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Те, которые лучше не трогать."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если потрогать?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда узнаешь, почему не трогать."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что записать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Название, формулу, среду. И правила."},
+    {"speaker": "rita", "portrait": "curious", "text": "А кот?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот — в разделе \"не трогать\"."}
+  ],
+  "choices": []
+}

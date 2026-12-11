@@ -1,0 +1,10 @@
+{
+  "id": "act5",
+  "title": "Акт V. Затонувший храм",
+  "region": "temple",
+  "rank": "master",
+  "nodes": ["V1", "V2", "V3", "V4", "V5"],
+  "palette": "temple",
+  "music": "temple_theme",
+  "description": "Затонувший храм: вода, основания, нейтрализация и босс Кислотный туман."
+}

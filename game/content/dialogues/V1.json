@@ -1,0 +1,32 @@
+{
+  "id": "V1",
+  "node": "V1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Затонувший храм: вода стоит в залах по колено, а на стенах сквозь зелень проступают фрески с молекулами."},
+    {"speaker": "rita", "portrait": "happy", "text": "Вода — сложное вещество!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "И универсальный растворитель. И причина, по которой я не люблю купаться."},
+    {"speaker": "master", "portrait": "neutral", "text": "Вода состоит из водорода и кислорода. Но не из смеси газов."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это важно. Смесь газов — не вода. Вода — личность."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что делать?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Состав, свойства, круговорот. И не пить из озера."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если очень хочется?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда сначала очистка. Потом желание."},
+    {"speaker": "master", "portrait": "neutral", "text": "Вода кипит при ста градусах. Лёд легче воды. Вода растворяет многое."},
+    {"speaker": "rita", "portrait": "curious", "text": "А кота?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот не растворяется. Кот сопротивляется."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если долго?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Кот уходит. Это не растворение, это дипломатия."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Круговорот?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Испарение, конденсация, осадки, сток. И снова."},
+    {"speaker": "rita", "portrait": "curious", "text": "Как суп?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Как суп, только без соли. И без кота."}
+  ],
+  "choices": []
+}

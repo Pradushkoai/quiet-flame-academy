@@ -31,9 +31,9 @@
 | 21 | IV4 | M10, M11, M12 | 9 | acid+metal | mine | fizz | G1–G6 |
 | 22 | IV5 | M5, M12 | 10 | salts | gates | clink | G1–G6 |
 | 18–22 | IV6 | M11, M10, M5, M12 | 9–10 | salts | gates | creak | G1–G6 |
-| 23 | V1 | M2, M7 | 15 | water | temple | water | G1–G6 |
-| 24 | V2 | M12 | 11 | bases | temple | drip | G1–G6 |
-| 25 | V3 | M10, M12 | 12 | neutralization | lake | drops | G1–G6 |
+| 23 | V1 | M2, M7, M1, M4 | 15 | water | temple | water | G1–G6 |
+| 24 | V2 | M12, M5 | 11 | bases | temple | drip | G1–G6 |
+| 25 | V3 | M10, M12, M5 | 12 | neutralization | lake | drops | G1–G6 |
 | 26 | V4 | M13 | 13 | ecology | lake | water | G1–G6 |
 | 23–26 | V5 | M12, M13 | 12–13 | neutralization | lake | wind | G1–G6 |
 | 1–26 | F1 | M5, M10, M11, M12, M4, M13 | 14 | all | hall | orchestra | G1–G6 |

@@ -9,6 +9,7 @@ import { createClassifyTask } from "./tasks/m1-classify.js";
 import { createFormulaTask } from "./tasks/m5-formula.js";
 import { createApparatusTask } from "./tasks/m11-apparatus.js";
 import { createTitrationTask } from "./tasks/m12-titration.js";
+import { createPurificationTask } from "./tasks/m13-purification.js";
 
 export function createBoss({ root, data, state, notify, onChange, onError, onVictory }) {
   const meter = data.meter;
@@ -1250,6 +1251,316 @@ export function createSaltBoss({
     block.append(el("p", "note", data.comic.hint));
     const actions = el("div", "actions");
     actions.append(actionButton("Нейтрализовать остаток", neutralize, "btn btn-small btn-primary"));
+    block.append(actions);
+    return block;
+  }
+
+  function render() {
+    root.replaceChildren();
+    const head = el("div", "task-head");
+    head.append(el("h3", "", data.title));
+    head.append(
+      el(
+        "p",
+        "note",
+        `${phases.length} фазы. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
+      )
+    );
+    root.append(head, renderMeter());
+
+    if (state.comic) root.append(renderComic());
+
+    if (state.completed) {
+      const win = el("div", "boss-win");
+      win.append(el("p", "boss-phase-title", "Победа!"));
+      win.append(el("p", "", data.victory));
+      root.append(win);
+      return;
+    }
+
+    if (state.phase >= phases.length) {
+      root.append(renderBalance());
+    } else {
+      const phase = phases[state.phase];
+      if (phase) {
+        const entry = entryFor(phase);
+        const caption = el("p", "progress-line", `фаза ${state.phase + 1} / ${phases.length}`);
+        root.append(caption, entry.container);
+      }
+    }
+    root.append(el("p", "note", `Фаз закрыто: ${Math.min(state.phase, phases.length)} / ${phases.length}`));
+  }
+
+  if (!state.completed && typeof onPhase === "function") {
+    onPhase(Math.min(state.phase, phases.length - 1));
+  }
+  render();
+
+  return {
+    refresh: render,
+    isSolved: () => state.completed
+  };
+}
+
+/* ---------- босс «Кислотный туман» (M12 + M12 + M13+M13) ---------- */
+
+// Фазы 1–2 — M12 (среда проб и титрование по капле); фаза 3 — основная механика
+// M13 (порядок очистки) и вложенный выбор метода обеззараживания (M13 choice из task.method).
+// Выбранный метод движок пишет в state.method.choiceId — это данные для финальной сцены.
+
+// Фаза с двумя шагами: сначала порядок очистки (M13 order), затем выбор метода (M13 choice).
+function createFogPhase({ root, container, task, state, notify, onChange, onError }) {
+  const methodTask = task.method && typeof task.method === "object" ? task.method : null;
+
+  if (!state.main || typeof state.main !== "object") state.main = {};
+  if (!state.method || typeof state.method !== "object") state.method = {};
+
+  const mainRoot = el("div", "boss-task-body");
+  const methodRoot = el("div", "boss-task-body");
+  container.append(mainRoot, methodRoot);
+
+  const main = createPurificationTask({
+    root: mainRoot,
+    task,
+    state: state.main,
+    notify,
+    onChange,
+    onError
+  });
+
+  const method = methodTask
+    ? createPurificationTask({
+        root: methodRoot,
+        task: methodTask,
+        state: state.method,
+        notify,
+        onChange,
+        onError
+      })
+    : null;
+
+  function reveal() {
+    methodRoot.hidden = !main.isSolved();
+  }
+
+  reveal();
+
+  return {
+    refresh: () => {
+      main.refresh();
+      if (method) method.refresh();
+      reveal();
+    },
+    isSolved: () => main.isSolved() && (!method || method.isSolved())
+  };
+}
+
+export function createFogBoss({
+  root,
+  data,
+  state,
+  notify,
+  onChange,
+  onError,
+  onVictory,
+  onPhase
+}) {
+  const meter = data.meter;
+  const phases = data.phases;
+  const cap = Number(meter.cap) || 100;
+  const goal = Number.isFinite(meter.goal) ? meter.goal : 0;
+  const step = Math.abs(Number(meter.good) || 20);
+  const penalty = Number(meter.bad) || 10;
+
+  if (!Number.isFinite(state.fog)) state.fog = Number(meter.start);
+  if (!Number.isInteger(state.phase)) state.phase = 0;
+  if (typeof state.comic !== "boolean") state.comic = false;
+  if (typeof state.completed !== "boolean") state.completed = false;
+  if (!state.tasks || typeof state.tasks !== "object") state.tasks = {};
+  if (!state.phaseDone || typeof state.phaseDone !== "object") state.phaseDone = {};
+  if (typeof state.intro !== "boolean") state.intro = false;
+
+  // Старт на cap (100): один раз показываем комичную сцену с подсказкой.
+  if (!state.intro && !state.completed && Number(state.fog) >= cap) {
+    state.intro = true;
+    state.comic = true;
+  }
+
+  let victoryFired = state.completed;
+  const entries = new Map();
+
+  function phaseState(phase) {
+    if (!state.tasks[phase.id] || typeof state.tasks[phase.id] !== "object") {
+      state.tasks[phase.id] = {};
+    }
+    return state.tasks[phase.id];
+  }
+
+  function commit() {
+    if (typeof onChange === "function") onChange({ type: "boss", phase: state.phase });
+  }
+
+  function entryFor(phase) {
+    if (entries.has(phase.id)) return entries.get(phase.id);
+
+    const entry = {
+      container: el("div", `boss-phase boss-task boss-task-${phase.mechanic}`),
+      body: el("div", "boss-task-body"),
+      module: null
+    };
+    entry.container.append(el("p", "boss-phase-title", phase.title), entry.body);
+
+    const common = {
+      root: entry.body,
+      task: phase.task,
+      state: phaseState(phase),
+      notify,
+      onChange: () => {
+        // Вложенный выбор метода не перерисовывается сам: обновляем модуль,
+        // чтобы после решения порядка очистки раскрылся выбор обеззараживания.
+        if (entry.module) entry.module.refresh();
+        if (entry.module && entry.module.isSolved()) handleSolved(phase);
+        commit();
+        render();
+      },
+      onError: handleError
+    };
+
+    if (phase.task && phase.task.method) {
+      entry.module = createFogPhase({ ...common, container: entry.container });
+    } else if (phase.mechanic === "M12") {
+      entry.module = createTitrationTask(common);
+    } else if (phase.mechanic === "M13") {
+      entry.module = createPurificationTask(common);
+    } else {
+      throw new Error("неизвестная механика фазы " + phase.id);
+    }
+
+    entries.set(phase.id, entry);
+    return entry;
+  }
+
+  function handleError(message) {
+    const before = state.fog;
+    state.fog = nextFoam(state.fog, meter, "bad");
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+
+    const reachedCap = state.fog >= cap && before < cap;
+    if (reachedCap) {
+      state.comic = true;
+      notify(data.comic.hint);
+    } else {
+      notify(message);
+    }
+    commit();
+    render();
+  }
+
+  function handleSolved(phase) {
+    if (state.phaseDone[phase.id]) return;
+    state.phaseDone[phase.id] = true;
+    state.phase += 1;
+    // Одна фаза — одно верное решение: кислотность падает на 20.
+    state.fog = nextFoam(state.fog, meter, "good");
+
+    if (state.phase >= phases.length) {
+      if (state.fog > goal) {
+        // Фазы пройдены, но метр ещё выше цели: сначала рассеять остаток.
+        if (typeof onPhase === "function") onPhase(phases.length - 1);
+        commit();
+        render();
+        return;
+      }
+      if (win()) return;
+    } else if (typeof onPhase === "function") {
+      onPhase(state.phase);
+    }
+
+    commit();
+    render();
+  }
+
+  function win() {
+    state.completed = true;
+    if (typeof onPhase === "function") onPhase(phases.length - 1);
+    if (typeof onVictory === "function" && !victoryFired) {
+      victoryFired = true;
+      onVictory();
+      return true;
+    }
+    return false;
+  }
+
+  function disperse() {
+    if (state.completed) return;
+    state.fog = nextFoam(state.fog, meter, "good");
+    if (state.fog <= goal && win()) return;
+    commit();
+    render();
+  }
+
+  function renderMeter() {
+    const wrap = el("div", "foam-meter");
+    const top = el("div", "foam-top");
+    top.append(el("span", "foam-name", `Метр: ${meter.name}`));
+    top.append(el("span", "foam-value", `${Math.round(state.fog)} → ${goal}`));
+    const bar = el("div", "foam-bar");
+    bar.setAttribute("role", "meter");
+    bar.setAttribute("aria-valuemin", String(goal));
+    bar.setAttribute("aria-valuemax", String(cap));
+    bar.setAttribute("aria-valuenow", String(Math.round(state.fog)));
+    bar.setAttribute("aria-label", `Уровень ${meter.name}: цель ${goal}`);
+
+    const fill = el("div", "foam-fill");
+    const span = Math.max(cap - goal, 1);
+    const width = Math.round(((state.fog - goal) / span) * 100);
+    fill.style.width = `${Math.max(0, Math.min(100, width))}%`;
+    if (state.fog >= cap * 0.67) fill.classList.add("is-high");
+    else if (state.fog >= cap * 0.34) fill.classList.add("is-mid");
+    else fill.classList.add("is-low");
+    bar.append(fill);
+    wrap.append(top, bar);
+    wrap.append(
+      el(
+        "p",
+        "note",
+        `Верное действие снижает ${meter.name} на ${step}, ошибка добавляет ${penalty}. На ${cap} — комичная сцена и подсказка, не проигрыш.`
+      )
+    );
+    return wrap;
+  }
+
+  function renderComic() {
+    const panel = el("div", "boss-comic");
+    panel.append(el("p", "boss-comic-text", data.comic.text));
+    panel.append(el("p", "note", `Подсказка: ${data.comic.hint}`));
+    panel.append(
+      actionButton(
+        "Продолжить",
+        () => {
+          state.comic = false;
+          commit();
+          render();
+        },
+        "btn btn-small"
+      )
+    );
+    return panel;
+  }
+
+  function renderBalance() {
+    const block = el("div", "boss-phase boss-balance");
+    block.append(el("p", "boss-phase-title", "Нейтрализовать остаток"));
+    block.append(
+      el(
+        "p",
+        "note",
+        `Фазы пройдены, но ${meter.name} ещё ${Math.round(state.fog)}. Каждый верный шаг снижает на ${step} — доведи до нуля.`
+      )
+    );
+    block.append(el("p", "note", data.comic.hint));
+    const actions = el("div", "actions");
+    actions.append(actionButton("Рассеять остаток", disperse, "btn btn-small btn-primary"));
     block.append(actions);
     return block;
   }

@@ -1,0 +1,38 @@
+{
+  "id": "V3",
+  "node": "V3",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Озеро у лаборатории: проба кислой воды, штатив с капельницей, склянка со щёлочью и лакмус на столе."},
+    {"speaker": "rita", "portrait": "curious", "text": "Добавим основание — и всё?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Не всё. По капле. Иначе получится другая беда."},
+    {"speaker": "master", "portrait": "neutral", "text": "Кислота + основание → соль + вода. Это нейтрализация."},
+    {"speaker": "rita", "portrait": "happy", "text": "Как примирение!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Как бюрократия. С печатью."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Как понять, что хватит?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Индикатор. Цвет в нейтральной зоне."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если перелить?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда снова кисло. Или щёлочно. И начинай сначала."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если быстро?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда туман станет щёлочным."},
+    {"speaker": "rita", "portrait": "neutral", "text": "Я всё проверю!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "По капле. Пожалуйста."},
+    {"speaker": "master", "portrait": "neutral", "text": "Запишите уравнение. И назовите соль."},
+    {"speaker": "rita", "portrait": "curious", "text": "А воду?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Воду тоже. Она тут главная."},
+    {"speaker": "rita", "portrait": "curious", "text": "А соль?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Соль — побочный эффект примирения."},
+    {"speaker": "hero", "portrait": "neutral", "text": "А если не нейтрально?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда это не нейтрализация. Это ещё одна проблема."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если проблема красивая?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Красивая проблема — всё ещё проблема."},
+    {"speaker": "master", "portrait": "neutral", "text": "Очки. Кислота и щёлочь едкие: опыт — только с учителем, щёлочь приливаем по капле."}
+  ],
+  "choices": []
+}

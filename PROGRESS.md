@@ -1,9 +1,9 @@
 ---
 current_stage: M6
 status: in_progress
-last_commit: "f30cf76"
+last_commit: "3f3f396"
 last_update: "2026-12-11"
-next_action: "M6D: Акт V V1–V5, M12/M13, босс V5"
+next_action: "M6E: финал F1, финальный выбор, эпилог; чтение state.choiceId (метод обеззараживания) для финальной сцены"
 blockers: []
 ---
 
@@ -14,11 +14,11 @@ blockers: []
 
 ## 1. Текущее состояние
 
-- **Этап:** M6 — Акты II–V + финал (M6A, M6B, M6C приняты; следующий — M6D).
+- **Этап:** M6 — Акты II–V + финал (M6A, M6B, M6C, M6D приняты; следующий — M6E).
 - **Статус:** `in_progress`.
-- **Последний коммит:** `f30cf76` (`wip(M6): prepare Act IV`); интеграция
-  Акта IV (M6C) принята — smoke 4480 PASS.
-- **Следующее действие:** M6D — Акт V V1–V5, M12/M13, босс V5.
+- **Последний коммит:** `3f3f396` (BASE M6D); M6D (Акт V) принят — smoke 5236 PASS.
+- **Следующее действие:** M6E — финал F1, финальный выбор, эпилог; чтение
+  `state.choiceId` (метод обеззараживания) для финальной сцены.
 - **Блокеры:** нет.
 
 > `last_commit` — коммит перед обновлением этого состояния. Если `git log`
@@ -85,10 +85,25 @@ blockers: []
       валидатора M12 (`start_ph` задачи обязателен только без `solutions` —
       boot IV3-T1), smoke-блок Акта IV с проверкой `validateContent` по акту;
       smoke 4480 PASS, boot Акта IV зелёный.
-- [ ] Акт V + финал — pending.
-- [ ] 23 узла (II1–II5, III1–III6, IV1–IV6, V1–V5, F1) — готово 17/23
-      (Акты II, III, IV).
-- [ ] 5 боссов: II5, III6, IV6, V5, F1 — готово 3/5 (II5, III6, IV6).
+- [x] M6D — Акт V V1–V5, M13, босс V5 — **done**: контент V1–V5 и диалоги
+      (M2 линза / M7 / M1 факт-миф / M4 порядок; M12+M5; M10+M12 титрование+M5;
+      M13 ×3; босс); механика M13 «Очистка воды» (`m13-purification.js`, режимы
+      order + choice, acceptable-флаги — озон/хлор/УФ допустимы после
+      фильтрования, выбор метода пишется в сейв `state.choiceId` — данные для
+      финальной сцены M6E); босс V5 «Кислотный туман» (`kind: "fog"` →
+      `createFogBoss`: метр кислотности 100 → 0, фазы M12 среда / M12 титрование /
+      M13 очистка + выбор, «Рассеять остаток», награда: ранг Мастер, item
+      `chamber_invite`, 3 искры); Кодекс +9 статей (water, water_properties,
+      water_cycle, bases, alkali, hydroxyl_group, neutralization, ecology,
+      water_treatment) — всего 44; `act5.json` зарегистрирован, upcoming: финал
+      «Чертог Весов» после V5; офлайн-precache Акта V и `m13`
+      (`VERSION 2026-12-11.2`); доки-выравнивание по решениям 2026-12-11
+      (12-node-data / 05-node-specs / 10-traceability / 03-mechanics-bible);
+      smoke 5236 PASS.
+- [ ] Финал F1 — pending.
+- [ ] 23 узла (II1–II5, III1–III6, IV1–IV6, V1–V5, F1) — готово 22/23
+      (Акты II–V).
+- [ ] 5 боссов: II5, III6, IV6, V5, F1 — готово 4/5 (II5, III6, IV6, V5).
 - [ ] Финальный выбор и эпилог; трассировка без дыр.
 
 ### M7. Полировка/QA
@@ -116,6 +131,7 @@ blockers: []
 | 2026-12-09 | M6B | `08648b6` | done | Акт III III1–III6, M11, ash-босс, act3, codex +7, smoke 3490; runtime-тест III6 PASS, diff-critic OK |
 | 2026-12-10 | M6C | — (checkpoint) | in_progress | контент Акта IV IV1–IV6, `act4`, Кодекс +5 (35), движок M12; интеграция (карта, SW, smoke-подключение) pending |
 | 2026-12-11 | M6C | — (в рабочем дереве до коммита) | done | интеграция Акта IV: M12, Соляной страж, офлайн, smoke 4480 |
+| 2026-12-11 | M6D | — (в рабочем дереве до коммита) | done | Акт V V1–V5, M13, Кислотный туман, Кодекс 44, офлайн, smoke 5236 |
 
 ## 6. Допущения
 

@@ -1,0 +1,40 @@
+{
+  "id": "V5",
+  "node": "V5",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "disorder": {"name": "Беспорядок", "role": "оппонент"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "disorder", "portrait": "neutral", "text": "Я хотел как лучше!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Ты хотел как интереснее. Это разные вещи."},
+    {"speaker": "rita", "portrait": "curious", "text": "Он не злой!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он неаккуратный. Это хуже."},
+    {"speaker": "master", "portrait": "neutral", "text": "Нейтрализуем. По капле. И поговорим."},
+    {"speaker": "disorder", "portrait": "curious", "text": "По капле — это скучно."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Скучно — это когда рыбы кашляют."},
+    {"speaker": "rita", "portrait": "curious", "text": "А если быстро?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тогда туман станет щелочным. И рыбы будут кашлять иначе."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Что сначала?"},
+    {"speaker": "master", "portrait": "neutral", "text": "Среда. Потом порции. Потом очистка."},
+    {"speaker": "rita", "portrait": "curious", "text": "А потом?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Потом озеро. И, надеюсь, тишина."},
+    {"speaker": "disorder", "portrait": "neutral", "text": "Тишина — это скучно."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Тишина — это когда никто не кашляет."},
+    {"speaker": "disorder", "portrait": "neutral", "text": "Ладно. Ярлыки нужны. Но красивые!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Красивые — это уже дизайн."},
+    {"speaker": "master", "portrait": "neutral", "text": "Запишем: «красивые»."},
+    {"speaker": "rita", "portrait": "happy", "text": "И озеро!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "И озеро. Оно важнее ярлыков."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "В Кодексе появляется запись: нейтрализация — это реакция между основанием и кислотой, в которой образуются соль и вода."},
+    {"speaker": "disorder", "portrait": "curious", "text": "Я верну страницу. Но вы её допишете."},
+    {"speaker": "hero", "portrait": "neutral", "text": "Почему мы?"},
+    {"speaker": "disorder", "portrait": "neutral", "text": "Потому что я не знаю, что писать. А вы, похоже, знаете."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Он знает. Он просто ещё не сказал."}
+  ],
+  "choices": []
+}
