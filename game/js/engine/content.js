@@ -400,7 +400,8 @@ function validateTitrationTask(task) {
     indicator && typeof indicator.name === "string" && indicator.name.length > 0,
     `${task.id}: M12 без индикатора`
   );
-  assert(Number.isFinite(Number(task.start_ph)), `${task.id}: M12 без start_ph`);
+  const solutions = Array.isArray(task.solutions) ? task.solutions : [];
+  if (!solutions.length) assert(Number.isFinite(Number(task.start_ph)), `${task.id}: M12 без start_ph`);
 
   if (mode === "titration") {
     const drops = Array.isArray(task.drops) ? task.drops : [];

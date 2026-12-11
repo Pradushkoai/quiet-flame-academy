@@ -8,6 +8,7 @@ import { createBalanceTask } from "./tasks/m10-balance.js";
 import { createClassifyTask } from "./tasks/m1-classify.js";
 import { createFormulaTask } from "./tasks/m5-formula.js";
 import { createApparatusTask } from "./tasks/m11-apparatus.js";
+import { createTitrationTask } from "./tasks/m12-titration.js";
 
 export function createBoss({ root, data, state, notify, onChange, onError, onVictory }) {
   const meter = data.meter;
@@ -954,6 +955,316 @@ export function createAshBoss({
     const head = el("div", "task-head");
     head.append(el("h3", "", data.title));
     head.append(el("p", "note", "Три фазы. Копоть должна дойти до нуля; ошибка не отнимает победу."));
+    root.append(head, renderMeter());
+
+    if (state.comic) root.append(renderComic());
+
+    if (state.completed) {
+      const win = el("div", "boss-win");
+      win.append(el("p", "boss-phase-title", "Победа!"));
+      win.append(el("p", "", data.victory));
+      root.append(win);
+      return;
+    }
+
+    if (state.phase >= phases.length) {
+      root.append(renderBalance());
+    } else {
+      const phase = phases[state.phase];
+      if (phase) {
+        const entry = entryFor(phase);
+        const caption = el("p", "progress-line", `фаза ${state.phase + 1} / ${phases.length}`);
+        root.append(caption, entry.container);
+      }
+    }
+    root.append(el("p", "note", `Фаз закрыто: ${Math.min(state.phase, phases.length)} / ${phases.length}`));
+  }
+
+  if (!state.completed && typeof onPhase === "function") {
+    onPhase(Math.min(state.phase, phases.length - 1));
+  }
+  render();
+
+  return {
+    refresh: render,
+    isSolved: () => state.completed
+  };
+}
+
+/* ---------- босс «Соляной страж» (M11 + M10+M12 + M5+M12) ---------- */
+
+// Фаза 1 — проба газа (M11 test); фазы 2–3 — основная механика (M10 balance / M5 build)
+// и вложенная проверка среды (M12 из task.medium).
+
+// Фаза с двумя шагами: сначала основная механика (M10 или M5), затем M12 из task.medium.
+function createSaltPhase({ root, container, task, state, notify, onChange, onError }) {
+  const mediumTask = task.medium && typeof task.medium === "object" ? task.medium : null;
+
+  if (!state.main || typeof state.main !== "object") state.main = {};
+  if (!state.medium || typeof state.medium !== "object") state.medium = {};
+
+  const mainRoot = el("div", "boss-task-body");
+  const mediumRoot = el("div", "boss-task-body");
+  container.append(mainRoot, mediumRoot);
+
+  const mainCommon = {
+    root: mainRoot,
+    task,
+    state: state.main,
+    notify,
+    onChange,
+    onError
+  };
+  const main = task.mechanic === "M5" ? createFormulaTask(mainCommon) : createBalanceTask(mainCommon);
+
+  const medium = mediumTask
+    ? createTitrationTask({
+        root: mediumRoot,
+        task: mediumTask,
+        state: state.medium,
+        notify,
+        onChange,
+        onError
+      })
+    : null;
+
+  function reveal() {
+    mediumRoot.hidden = !main.isSolved();
+  }
+
+  reveal();
+
+  return {
+    refresh: () => {
+      main.refresh();
+      if (medium) medium.refresh();
+      reveal();
+    },
+    isSolved: () => main.isSolved() && (!medium || medium.isSolved())
+  };
+}
+
+export function createSaltBoss({
+  root,
+  data,
+  state,
+  notify,
+  onChange,
+  onError,
+  onVictory,
+  onPhase
+}) {
+  const meter = data.meter;
+  const phases = data.phases;
+  const cap = Number(meter.cap) || 100;
+  const goal = Number.isFinite(meter.goal) ? meter.goal : 0;
+  const step = Math.abs(Number(meter.good) || 20);
+  const penalty = Number(meter.bad) || 10;
+
+  if (!Number.isFinite(state.salt)) state.salt = Number(meter.start);
+  if (!Number.isInteger(state.phase)) state.phase = 0;
+  if (typeof state.comic !== "boolean") state.comic = false;
+  if (typeof state.completed !== "boolean") state.completed = false;
+  if (!state.tasks || typeof state.tasks !== "object") state.tasks = {};
+  if (!state.phaseDone || typeof state.phaseDone !== "object") state.phaseDone = {};
+  if (typeof state.intro !== "boolean") state.intro = false;
+
+  // Старт на cap (100): один раз показываем комичную сцену с подсказкой.
+  if (!state.intro && !state.completed && Number(state.salt) >= cap) {
+    state.intro = true;
+    state.comic = true;
+  }
+
+  let victoryFired = state.completed;
+  const entries = new Map();
+
+  function phaseState(phase) {
+    if (!state.tasks[phase.id] || typeof state.tasks[phase.id] !== "object") {
+      state.tasks[phase.id] = {};
+    }
+    return state.tasks[phase.id];
+  }
+
+  function commit() {
+    if (typeof onChange === "function") onChange({ type: "boss", phase: state.phase });
+  }
+
+  function entryFor(phase) {
+    if (entries.has(phase.id)) return entries.get(phase.id);
+
+    const entry = {
+      container: el("div", `boss-phase boss-task boss-task-${phase.mechanic}`),
+      body: el("div", "boss-task-body"),
+      module: null
+    };
+    entry.container.append(el("p", "boss-phase-title", phase.title), entry.body);
+
+    const common = {
+      root: entry.body,
+      task: phase.task,
+      state: phaseState(phase),
+      notify,
+      onChange: () => {
+        // Вложенные шаги (M10/M5 → M12) не перерисовываются сами: обновляем модуль,
+        // чтобы после решения основной части раскрылась проверка среды.
+        if (entry.module) entry.module.refresh();
+        if (entry.module && entry.module.isSolved()) handleSolved(phase);
+        commit();
+        render();
+      },
+      onError: handleError
+    };
+
+    if (phase.task && phase.task.medium) {
+      entry.module = createSaltPhase({ ...common, container: entry.container });
+    } else if (phase.mechanic === "M11") {
+      entry.module = createApparatusTask(common);
+    } else if (phase.mechanic === "M5") {
+      entry.module = createFormulaTask(common);
+    } else {
+      entry.module = createBalanceTask(common);
+    }
+
+    entries.set(phase.id, entry);
+    return entry;
+  }
+
+  function handleError(message) {
+    const before = state.salt;
+    state.salt = nextFoam(state.salt, meter, "bad");
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+
+    const reachedCap = state.salt >= cap && before < cap;
+    if (reachedCap) {
+      state.comic = true;
+      notify(data.comic.hint);
+    } else {
+      notify(message);
+    }
+    commit();
+    render();
+  }
+
+  function handleSolved(phase) {
+    if (state.phaseDone[phase.id]) return;
+    state.phaseDone[phase.id] = true;
+    state.phase += 1;
+    // Одна фаза — одно верное решение: кислотность падает на 20.
+    state.salt = nextFoam(state.salt, meter, "good");
+
+    if (state.phase >= phases.length) {
+      if (state.salt > goal) {
+        // Фазы пройдены, но метр ещё выше цели: сначала нейтрализовать остаток.
+        if (typeof onPhase === "function") onPhase(phases.length - 1);
+        commit();
+        render();
+        return;
+      }
+      if (win()) return;
+    } else if (typeof onPhase === "function") {
+      onPhase(state.phase);
+    }
+
+    commit();
+    render();
+  }
+
+  function win() {
+    state.completed = true;
+    if (typeof onPhase === "function") onPhase(phases.length - 1);
+    if (typeof onVictory === "function" && !victoryFired) {
+      victoryFired = true;
+      onVictory();
+      return true;
+    }
+    return false;
+  }
+
+  function neutralize() {
+    if (state.completed) return;
+    state.salt = nextFoam(state.salt, meter, "good");
+    if (state.salt <= goal && win()) return;
+    commit();
+    render();
+  }
+
+  function renderMeter() {
+    const wrap = el("div", "foam-meter");
+    const top = el("div", "foam-top");
+    top.append(el("span", "foam-name", `Метр: ${meter.name}`));
+    top.append(el("span", "foam-value", `${Math.round(state.salt)} → ${goal}`));
+    const bar = el("div", "foam-bar");
+    bar.setAttribute("role", "meter");
+    bar.setAttribute("aria-valuemin", String(goal));
+    bar.setAttribute("aria-valuemax", String(cap));
+    bar.setAttribute("aria-valuenow", String(Math.round(state.salt)));
+    bar.setAttribute("aria-label", `Уровень ${meter.name}: цель ${goal}`);
+
+    const fill = el("div", "foam-fill");
+    const span = Math.max(cap - goal, 1);
+    const width = Math.round(((state.salt - goal) / span) * 100);
+    fill.style.width = `${Math.max(0, Math.min(100, width))}%`;
+    if (state.salt >= cap * 0.67) fill.classList.add("is-high");
+    else if (state.salt >= cap * 0.34) fill.classList.add("is-mid");
+    else fill.classList.add("is-low");
+    bar.append(fill);
+    wrap.append(top, bar);
+    wrap.append(
+      el(
+        "p",
+        "note",
+        `Верное действие снижает ${meter.name} на ${step}, ошибка добавляет ${penalty}. На ${cap} — комичная сцена и подсказка, не проигрыш.`
+      )
+    );
+    return wrap;
+  }
+
+  function renderComic() {
+    const panel = el("div", "boss-comic");
+    panel.append(el("p", "boss-comic-text", data.comic.text));
+    panel.append(el("p", "note", `Подсказка: ${data.comic.hint}`));
+    panel.append(
+      actionButton(
+        "Продолжить",
+        () => {
+          state.comic = false;
+          commit();
+          render();
+        },
+        "btn btn-small"
+      )
+    );
+    return panel;
+  }
+
+  function renderBalance() {
+    const block = el("div", "boss-phase boss-balance");
+    block.append(el("p", "boss-phase-title", "Нейтрализовать остаток"));
+    block.append(
+      el(
+        "p",
+        "note",
+        `Фазы пройдены, но ${meter.name} ещё ${Math.round(state.salt)}. Каждый верный шаг снижает на ${step} — доведи до нуля.`
+      )
+    );
+    block.append(el("p", "note", data.comic.hint));
+    const actions = el("div", "actions");
+    actions.append(actionButton("Нейтрализовать остаток", neutralize, "btn btn-small btn-primary"));
+    block.append(actions);
+    return block;
+  }
+
+  function render() {
+    root.replaceChildren();
+    const head = el("div", "task-head");
+    head.append(el("h3", "", data.title));
+    head.append(
+      el(
+        "p",
+        "note",
+        `${phases.length} фазы. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
+      )
+    );
     root.append(head, renderMeter());
 
     if (state.comic) root.append(renderComic());

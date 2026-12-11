@@ -1,6 +1,7 @@
 // Service worker PWA «Академия Тихого Пламени».
 // Кэширует оболочку и весь контент Пролога (P0–P4), Акта I (I1–I7),
-// Акта II (II1–II5) и Акта III (III1–III6), чтобы кампания игралась без сети.
+// Акта II (II1–II5), Акта III (III1–III6) и Акта IV (IV1–IV6), чтобы кампания
+// игралась без сети.
 //
 // Обновление: новый worker ставится в очередь, страница показывает баннер
 // (js/pwa.js) и по подтверждению присылает SKIP_WAITING; сейв v3 живёт
@@ -8,7 +9,7 @@
 // При правке файлов оболочки или контента поднимай VERSION — старые кэши
 // удаляются в activate.
 
-const VERSION = "2026-12-09.2";
+const VERSION = "2026-12-11.1";
 const PREFIX = "quiet-flame";
 const SHELL_CACHE = `${PREFIX}-shell-${VERSION}`;
 const CONTENT_CACHE = `${PREFIX}-content-${VERSION}`;
@@ -49,6 +50,7 @@ const PRECACHE_SHELL = [
   "./js/engine/tasks/m7-mr.js",
   "./js/engine/tasks/m8-valency.js",
   "./js/engine/tasks/m11-apparatus.js",
+  "./js/engine/tasks/m12-titration.js",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/maskable-512.png",
@@ -61,6 +63,7 @@ const PRECACHE_CONTENT = [
   "./content/acts/act1.json",
   "./content/acts/act2.json",
   "./content/acts/act3.json",
+  "./content/acts/act4.json",
   "./content/nodes/P0.json",
   "./content/nodes/P1.json",
   "./content/nodes/P2.json",
@@ -84,6 +87,12 @@ const PRECACHE_CONTENT = [
   "./content/nodes/III4.json",
   "./content/nodes/III5.json",
   "./content/nodes/III6.json",
+  "./content/nodes/IV1.json",
+  "./content/nodes/IV2.json",
+  "./content/nodes/IV3.json",
+  "./content/nodes/IV4.json",
+  "./content/nodes/IV5.json",
+  "./content/nodes/IV6.json",
   "./content/dialogues/P0.json",
   "./content/dialogues/P1.json",
   "./content/dialogues/P2.json",
@@ -107,6 +116,12 @@ const PRECACHE_CONTENT = [
   "./content/dialogues/III4.json",
   "./content/dialogues/III5.json",
   "./content/dialogues/III6.json",
+  "./content/dialogues/IV1.json",
+  "./content/dialogues/IV2.json",
+  "./content/dialogues/IV3.json",
+  "./content/dialogues/IV4.json",
+  "./content/dialogues/IV5.json",
+  "./content/dialogues/IV6.json",
   "./content/codex.json"
 ];
 

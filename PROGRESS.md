@@ -1,9 +1,9 @@
 ---
 current_stage: M6
 status: in_progress
-last_commit: "28fb4bb"
-last_update: "2026-12-10"
-next_action: "M6C: интегрировать Act IV — M12, salt boss, map/sw/smoke"
+last_commit: "f30cf76"
+last_update: "2026-12-11"
+next_action: "M6D: Акт V V1–V5, M12/M13, босс V5"
 blockers: []
 ---
 
@@ -14,12 +14,11 @@ blockers: []
 
 ## 1. Текущее состояние
 
-- **Этап:** M6 — Акты II–V + финал (M6A, M6B приняты, M6C в работе).
+- **Этап:** M6 — Акты II–V + финал (M6A, M6B, M6C приняты; следующий — M6D).
 - **Статус:** `in_progress`.
-- **Последний коммит:** `28fb4bb` (`docs: mark M6B verified`); M6B проверен —
-  smoke 3490 PASS, diff-critic `OK`.
-- **Следующее действие:** M6C — интегрировать Акт IV (M12, salt boss,
-  map/sw/smoke); контент IV1–IV6 уже в рабочем дереве, не закоммичен.
+- **Последний коммит:** `f30cf76` (`wip(M6): prepare Act IV`); интеграция
+  Акта IV (M6C) принята — smoke 4480 PASS.
+- **Следующее действие:** M6D — Акт V V1–V5, M12/M13, босс V5.
 - **Блокеры:** нет.
 
 > `last_commit` — коммит перед обновлением этого состояния. Если `git log`
@@ -79,12 +78,17 @@ blockers: []
 - [x] M6B — Акт III III1–III6, M11 (прибор), босс III6: контент III1–III6,
       M11, ash-босс, `act3`, Кодекс +7, smoke 3490; runtime-тест III6 подтверждён,
       diff-critic `OK`.
-- [ ] M6C — Акт IV IV1–IV6, механика M12, босс IV6 — **in progress**:
-      контент IV1–IV6, `act4`, Кодекс +5 (35) и движок M12 готовы; интеграция
-      (карта, service worker, smoke-подключение акта) — pending.
-- [ ] Акты IV–V + финал — pending.
-- [ ] 23 узла (22 + финал), M9–M13 — готово 11/23 (Акт II, Акт III).
-- [ ] 5 боссов: II5, III6, IV6, V5, F1 — готово 2/5 (II5, III6).
+- [x] M6C — Акт IV IV1–IV6, механика M12, босс IV6 — **done**: диспетчер M12
+      в `main.js` (`case "M12"` → `createTitrationTask`), босс IV6 «Соляной
+      страж» (`kind: "salt"` → `createSaltBoss`), офлайн-precache Акта IV
+      (`VERSION 2026-12-11.1`, `act4.json`, IV1–IV6, `m12-titration.js`), фикс
+      валидатора M12 (`start_ph` задачи обязателен только без `solutions` —
+      boot IV3-T1), smoke-блок Акта IV с проверкой `validateContent` по акту;
+      smoke 4480 PASS, boot Акта IV зелёный.
+- [ ] Акт V + финал — pending.
+- [ ] 23 узла (II1–II5, III1–III6, IV1–IV6, V1–V5, F1) — готово 17/23
+      (Акты II, III, IV).
+- [ ] 5 боссов: II5, III6, IV6, V5, F1 — готово 3/5 (II5, III6, IV6).
 - [ ] Финальный выбор и эпилог; трассировка без дыр.
 
 ### M7. Полировка/QA
@@ -111,6 +115,7 @@ blockers: []
 | 2026-12-09 | M6A | — (checkpoint) | done | Акт II II1–II5, M9/M10, босс Хаос, карта, offline, smoke 2637 |
 | 2026-12-09 | M6B | `08648b6` | done | Акт III III1–III6, M11, ash-босс, act3, codex +7, smoke 3490; runtime-тест III6 PASS, diff-critic OK |
 | 2026-12-10 | M6C | — (checkpoint) | in_progress | контент Акта IV IV1–IV6, `act4`, Кодекс +5 (35), движок M12; интеграция (карта, SW, smoke-подключение) pending |
+| 2026-12-11 | M6C | — (в рабочем дереве до коммита) | done | интеграция Акта IV: M12, Соляной страж, офлайн, smoke 4480 |
 
 ## 6. Допущения
 
