@@ -17,7 +17,7 @@
     {"speaker": "rita", "portrait": "curious", "text": "Почему?"},
     {"speaker": "cat", "portrait": "neutral", "text": "Потому что после кота не остаётся воды. Обычно."},
     {"speaker": "hero", "portrait": "neutral", "text": "Что останется?"},
-    {"speaker": "master", "portrait": "neutral", "text": "Металл и вода. Или оксид металла, если не уравнять."},
+    {"speaker": "master", "portrait": "neutral", "text": "Металл и вода. Уравняешь — получится то же самое, только по правилам."},
     {"speaker": "rita", "portrait": "curious", "text": "А если уравнять?"},
     {"speaker": "cat", "portrait": "neutral", "text": "Тогда красиво. И правильно. И кот доволен."},
     {"speaker": "rita", "portrait": "curious", "text": "Порошок был чёрный, а стал красноватый!"},

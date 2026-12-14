@@ -108,6 +108,7 @@ button{cursor:pointer}
   font-size:.82rem;
   white-space:nowrap;
 }
+.hud-chip.is-off{border-style:dashed;color:var(--parchment-muted);opacity:.75}
 
 /* ---------- SCREENS / COMMON ---------- */
 .screen{display:flex;flex-direction:column;gap:18px;animation:fade-in .35s ease both}
@@ -201,7 +202,7 @@ button{cursor:pointer}
   background:rgba(4, 19, 24, .7);
   color:var(--parchment);
 }
-.field input::placeholder{color:rgba(246, 233, 207, .35)}
+.field input::placeholder{color:rgba(246, 233, 207, .55)}
 .field-group{margin:18px 0 0;padding:0;border:0}
 .field-group legend{margin-bottom:10px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:10px}

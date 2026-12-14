@@ -25,9 +25,9 @@ export function mediumName(id) {
   return MEDIUM_NAMES[id] || String(id || "");
 }
 
-export function createTitrationTask({ root, task, state, notify, onChange, onError }) {
+export function createTitrationTask({ root, task, state, notify, onChange, onError, sfx = noop }) {
   const mode = task.mode || (nonEmptyDrops(task) ? "titration" : "medium");
-  const common = { root, task, state, notify, onChange, onError };
+  const common = { root, task, state, notify, onChange, onError, sfx };
   if (mode === "safety") return createChoice({ ...common, safety: true });
   if (mode === "titration") return createTitration(common);
   if (Array.isArray(task.solutions) && task.solutions.length) return createMediumGrid(common);
@@ -37,6 +37,8 @@ export function createTitrationTask({ root, task, state, notify, onChange, onErr
 export function createM12Task(common) {
   return createTitrationTask(common);
 }
+
+function noop() {}
 
 function nonEmptyDrops(task) {
   return Array.isArray(task.drops) && task.drops.length > 0;
@@ -109,7 +111,7 @@ function phLabel(ph, target) {
 
 /* ---------- среда растворов по цвету индикатора ---------- */
 
-function createMediumGrid({ root, task, state, notify, onChange, onError }) {
+function createMediumGrid({ root, task, state, notify, onChange, onError, sfx = noop }) {
   const media = Array.isArray(task.media) && task.media.length ? task.media : DEFAULT_MEDIA;
   const solutions = Array.isArray(task.solutions) ? task.solutions : [];
   const indicator = task.indicator || {};
@@ -179,6 +181,7 @@ function createMediumGrid({ root, task, state, notify, onChange, onError }) {
   function choose(solution, medium) {
     if (state.solved || state.answers[solution.id] === solution.answer) return;
     if (medium.id === solution.answer) {
+      sfx("bubbles");
       state.answers[solution.id] = medium.id;
       const all = solutions.every((entry) => state.answers[entry.id] === entry.answer);
       if (all) {
@@ -277,7 +280,7 @@ function createChoice({ root, task, state, notify, onChange, onError, safety }) 
 
 /* ---------- титрование по капле ---------- */
 
-function createTitration({ root, task, state, notify, onChange, onError }) {
+function createTitration({ root, task, state, notify, onChange, onError, sfx = noop }) {
   const target = normalizeTarget(task.target);
   const drops = Array.isArray(task.drops) ? task.drops : [];
   const indicator = task.indicator || {};
@@ -362,6 +365,7 @@ function createTitration({ root, task, state, notify, onChange, onError }) {
 
   function addDrop(drop) {
     if (state.solved || state.overshoot) return;
+    sfx("drops");
     const name = drop.name || drop.label || "капля";
     const next = clamp(Math.round((state.ph + deltaOf(drop, state.ph)) * 10) / 10, 0, PH_MAX);
     const before = distance(state.ph);

@@ -7,11 +7,13 @@
 import { el, actionButton } from "../dom.js";
 import { formatFormula, orderMatches, sameSet } from "../rules.js";
 
-export function createApparatusTask({ root, task, state, notify, onChange, onError }) {
+export function createApparatusTask({ root, task, state, notify, onChange, onError, sfx = noop }) {
   const mode = task.mode || "collect";
   if (mode === "assemble") return createAssemble({ root, task, state, notify, onChange, onError });
-  return createChoice({ root, task, state, notify, onChange, onError, mode });
+  return createChoice({ root, task, state, notify, onChange, onError, mode, sfx });
 }
+
+function noop() {}
 
 /* ---------- выбор способа собирания, пробы и безопасного действия ---------- */
 
@@ -29,7 +31,7 @@ function testLine(task) {
   return el("p", "note", `Проба: ${test.name}.`);
 }
 
-function createChoice({ root, task, state, notify, onChange, onError, mode }) {
+function createChoice({ root, task, state, notify, onChange, onError, mode, sfx = noop }) {
   const options = Array.isArray(task.options) ? task.options : [];
   if (!Array.isArray(state.wrong)) state.wrong = [];
   if (typeof state.chosen !== "string") state.chosen = null;
@@ -79,6 +81,7 @@ function createChoice({ root, task, state, notify, onChange, onError, mode }) {
   function choose(option) {
     if (state.solved) return;
     if (option.correct) {
+      if (mode === "test") sfx("gas");
       state.chosen = option.id;
       state.solved = true;
       notify(`${option.why || ""} ${hints.solution || ""}`.trim());

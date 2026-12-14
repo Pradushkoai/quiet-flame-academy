@@ -39,6 +39,7 @@ import { renderMap, renderHub } from "./engine/map.js";
 import { renderPartyBar } from "./engine/party.js";
 import { renderCodex } from "./engine/codex.js";
 import { starsFor, clamp, phasePlayer, nextActive } from "./engine/rules.js";
+import { syncInstallBanner } from "./pwa.js";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -376,6 +377,9 @@ function showScreen(name) {
     if (section) section.hidden = screenName !== name;
   }
   document.body.dataset.screen = name;
+  // Баннер установки/обновления прописан только на title: иначе он висит
+  // поверх кнопок хаба, карты и урока.
+  syncInstallBanner(name);
   audio.setDuck(name === "dialogue");
   if (PAGE_SCREENS.has(name)) audio.playSfx("page");
   window.scrollTo(0, 0);
@@ -498,7 +502,7 @@ function buildNodeUi(node) {
     button: $("#btnToDialogue"),
     node,
     state: nodeProgress,
-    onChange: () => persist()
+    onChange: handleSceneChange
   });
 
   resetDialogueButtons();
@@ -530,6 +534,18 @@ function buildNodeUi(node) {
   if (node.id === "P0") initP0Tasks();
   else if (node.type === "boss") initBoss(node);
   else initGenericTasks(node);
+}
+
+function handleSceneChange(change) {
+  if (change && change.type === "hotspot") playHotspotCue(change.id);
+  persist();
+}
+
+// Кот Лакмус отвечает голосом: осмотр его хотспота даёт «мяу».
+function playHotspotCue(id) {
+  const hotspots = (currentNode && currentNode.sceneData && currentNode.sceneData.hotspots) || [];
+  const hotspot = hotspots.find((item) => item.id === id);
+  if (hotspot && hotspot.speaker === "cat") audio.playSfx("meow");
 }
 
 function resetDialogueButtons() {
@@ -759,7 +775,7 @@ function initGenericTasks(node) {
     section.id = `task-${taskId}`;
     body.append(section);
     const module = createTaskModule(task, taskState, section);
-    taskModules.push({ taskId, module });
+    taskModules.push({ taskId, module, solvedOnce: module.isSolved() });
   }
 
   updateLessonProgress();
@@ -772,7 +788,8 @@ function createTaskModule(task, taskState, root) {
     state: taskState,
     notify,
     onChange: handleGenericChange,
-    onError: handleError
+    onError: handleError,
+    sfx: (name) => audio.playSfx(name)
   };
 
   switch (task.mechanic) {
@@ -829,13 +846,30 @@ function updateLessonProgress() {
 function handleGenericChange() {
   persist();
   updateLessonProgress();
-  checkLessonComplete();
+  const justSolved = markNewlySolved();
+  const nodeDone = checkLessonComplete();
+  // «Дзынь» за решённую задачу; при завершении узла играет victory — дубль не нужен.
+  if (justSolved && !nodeDone) audio.playSfx("correct");
+}
+
+// Первый переход задачи в solved даёт cue; уже решённые задачи из сейва молчат.
+function markNewlySolved() {
+  let transitioned = false;
+  for (const entry of taskModules) {
+    if (entry.solvedOnce) continue;
+    if (!entry.module.isSolved()) continue;
+    entry.solvedOnce = true;
+    transitioned = true;
+  }
+  return transitioned;
 }
 
 function checkLessonComplete() {
-  if (!nodeProgress || nodeProgress.completed) return;
-  if (!taskModules.length) return;
-  if (taskModules.every((entry) => entry.module.isSolved())) completeNode();
+  if (!nodeProgress || nodeProgress.completed) return false;
+  if (!taskModules.length) return false;
+  if (!taskModules.every((entry) => entry.module.isSolved())) return false;
+  completeNode();
+  return true;
 }
 
 function passTurn() {

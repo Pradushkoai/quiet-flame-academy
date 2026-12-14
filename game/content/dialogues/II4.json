@@ -20,7 +20,7 @@
     {"speaker": "rita", "portrait": "curious", "text": "...Много?"},
     {"speaker": "cat", "portrait": "neutral", "text": "Вот поэтому мы и учимся."},
     {"speaker": "hero", "portrait": "neutral", "text": "С чего начать?"},
-    {"speaker": "master", "portrait": "neutral", "text": "С элемента, который встречается один раз. Потом проверь остальные."},
+    {"speaker": "master", "portrait": "neutral", "text": "С элемента, у которого число атомов слева и справа не сходится. Потом проверь остальные."},
     {"speaker": "rita", "portrait": "curious", "text": "А если их несколько?"},
     {"speaker": "cat", "portrait": "neutral", "text": "Начни с самого упрямого. Как с Магистром."},
     {"speaker": "master", "portrait": "neutral", "text": "Я всё слышу."},

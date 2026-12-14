@@ -12,7 +12,11 @@ const state = {
   registration: null,
   reloading: false,
   hadController: false,
-  lastUpdateCheck: 0
+  lastUpdateCheck: 0,
+  updateReady: false,
+  // Баннер — fixed-полоса поверх контента, поэтому живёт только на title:
+  // на хабе, карте и в уроке он перекрывал бы кнопки управления.
+  screen: "title"
 };
 
 function byId(id) {
@@ -65,10 +69,24 @@ function rememberDismiss() {
 
 /* ---------- установка ---------- */
 
+function canInstall() {
+  return Boolean(state.deferredPrompt) && !isStandalone() && !installDismissed();
+}
+
+function syncBanners() {
+  const onTitle = state.screen === "title";
+  setBanner("pwaInstall", onTitle && canInstall());
+  setBanner("pwaUpdate", onTitle && state.updateReady);
+}
+
+// main.js зовёт при каждом переключении экрана: баннер уместен только на title.
+export function syncInstallBanner(screenName) {
+  if (typeof screenName === "string" && screenName) state.screen = screenName;
+  syncBanners();
+}
+
 function showInstall() {
-  if (!state.deferredPrompt) return;
-  if (isStandalone() || installDismissed()) return;
-  setBanner("pwaInstall", true);
+  syncBanners();
 }
 
 function hideInstall() {
@@ -102,10 +120,12 @@ window.addEventListener("appinstalled", () => {
 /* ---------- обновление ---------- */
 
 function showUpdate() {
-  setBanner("pwaUpdate", true);
+  state.updateReady = true;
+  syncBanners();
 }
 
 function hideUpdate() {
+  state.updateReady = false;
   setBanner("pwaUpdate", false);
 }
 

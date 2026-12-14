@@ -95,7 +95,7 @@
         "mechanic": "M4",
         "title": "Фаза 2: метод для слоя",
         "layers": [
-          {"id": "sand", "label": "песок", "answer": "filtering", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "Песок нерастворим — его отделяют фильтрованием."},
+          {"id": "sand", "label": "Каким методом убрать осевший песок из смеси, не потеряв воду?", "answer": "filtering", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "После отстаивания песок оседает; чтобы убрать его, не потеряв воду, смесь фильтруют."},
           {"id": "salt", "label": "соль", "answer": "evaporation", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "Соль растворена — её выделяют выпариванием."},
           {"id": "water", "label": "вода", "answer": "distillation", "options": ["settling", "filtering", "distillation", "evaporation"], "why": "Воду отделяют перегонкой."}
         ]

@@ -12,7 +12,7 @@
     {"speaker": "rita", "portrait": "happy", "text": "Металл растворился!"},
     {"speaker": "cat", "portrait": "neutral", "text": "Металл не растворился. Он вступил в реакцию. Разница есть."},
     {"speaker": "master", "portrait": "neutral", "text": "Кислота + металл → соль + водород."},
-    {"speaker": "cat", "portrait": "neutral", "text": "И запах. Но мы не нюхаем."},
+    {"speaker": "cat", "portrait": "neutral", "text": "И запах кислоты. Но мы не нюхаем."},
     {"speaker": "paragraph", "portrait": "neutral", "text": "Рудник: цинковые пластины, пробирки с соляной кислотой и газометр. Часть кислоты разлита."},
     {"speaker": "hero", "portrait": "neutral", "text": "Как доказать, что это водород?"},
     {"speaker": "master", "portrait": "neutral", "text": "Собрать и поднести огонь. Хлопок."},
