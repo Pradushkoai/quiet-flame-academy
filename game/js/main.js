@@ -32,7 +32,7 @@ import { createBalanceTask } from "./engine/tasks/m10-balance.js";
 import { createApparatusTask } from "./engine/tasks/m11-apparatus.js";
 import { createTitrationTask } from "./engine/tasks/m12-titration.js";
 import { createPurificationTask } from "./engine/tasks/m13-purification.js";
-import { createBoss, createChaosBoss, createAshBoss, createSaltBoss, createFogBoss } from "./engine/boss.js";
+import { createBoss, createChaosBoss, createAshBoss, createSaltBoss, createFogBoss, createBalanceBoss } from "./engine/boss.js";
 import { createVoidBoss } from "./engine/boss-void.js";
 import { renderMap, renderHub } from "./engine/map.js";
 import { renderPartyBar } from "./engine/party.js";
@@ -849,6 +849,11 @@ function initBoss(node) {
       ...common,
       onPhase: handleBossPhase
     });
+  } else if (node.bossData && node.bossData.kind === "balance") {
+    boss = createBalanceBoss({
+      ...common,
+      onPhase: handleBossPhase
+    });
   } else {
     boss = createBoss(common);
   }
@@ -895,8 +900,18 @@ function completeNode() {
   }
   if (rewards.rank) state.rank = rewards.rank;
 
-  const member = state.party[state.activePlayer];
-  if (member) member.stars = (Number(member.stars) || 0) + stars;
+  // Финал: коллективное решение — звёзды получает вся партия, а не только активный игрок.
+  const collective = Boolean(
+    node.bossData && node.bossData.choice && node.bossData.choice.collectiveNote
+  );
+  if (collective) {
+    for (const participant of state.party) {
+      participant.stars = (Number(participant.stars) || 0) + stars;
+    }
+  } else {
+    const member = state.party[state.activePlayer];
+    if (member) member.stars = (Number(member.stars) || 0) + stars;
+  }
 
   persist();
   showNodeResult();
@@ -959,7 +974,60 @@ function showNodeResult() {
     })
   );
 
+  // Эпилог финала (F1): вариант последней страницы, строка об озере и посттитры.
+  const staleEpilogue = $("#resultEpilogue");
+  if (staleEpilogue) staleEpilogue.remove();
+  if (node.bossData && node.bossData.epilogue) {
+    const board = $("#resultStats");
+    if (board && board.parentNode) board.parentNode.insertBefore(buildEpilogue(node), board.nextSibling);
+  }
+
   showScreen("result");
+}
+
+function epilogueLine(className, text) {
+  const line = document.createElement("p");
+  line.className = className;
+  line.textContent = text;
+  return line;
+}
+
+function buildEpilogue(node) {
+  const data = node.bossData || {};
+  const epilogue = data.epilogue || {};
+  const choiceData = data.choice || {};
+  const options = Array.isArray(choiceData.options) ? choiceData.options : [];
+  const bossProgress = (nodeProgress && nodeProgress.tasks && nodeProgress.tasks.boss) || {};
+  const chosen = options.find((option) => option.id === bossProgress.choice) || null;
+
+  const box = document.createElement("div");
+  box.id = "resultEpilogue";
+
+  if (chosen) {
+    const heading = document.createElement("h3");
+    heading.textContent = "Что остаётся";
+    box.append(heading);
+    if (chosen.epilogue) box.append(epilogueLine("task-feedback is-ok", chosen.epilogue));
+    if (chosen.finalLine) box.append(epilogueLine("note", chosen.finalLine));
+  }
+
+  // Строка об озере зависит от метода обеззараживания в V5-B3 (озон, хлор, УФ).
+  const lake = epilogue.lake && typeof epilogue.lake === "object" ? epilogue.lake : {};
+  const v5 = state.progress && state.progress.V5;
+  const v5Boss = v5 && v5.tasks && v5.tasks.boss;
+  const v5Phase = v5Boss && v5Boss.tasks && v5Boss.tasks["V5-B3"];
+  const method = v5Phase && v5Phase.method && v5Phase.method.choiceId;
+  if (method && lake[method]) box.append(epilogueLine("note", lake[method]));
+
+  const credits = Array.isArray(epilogue.postCredits) ? epilogue.postCredits : [];
+  const speakers = ((node.dialogue && dialogues.get(node.dialogue)) || {}).speakers || {};
+  for (const line of credits) {
+    const person = speakers[line.speaker];
+    const name = (person && person.name) || line.speaker || "";
+    box.append(epilogueLine("note", `${name}: ${line.text}`));
+  }
+
+  return box;
 }
 
 /* ---------- стартовый экран: партия 1–6 ---------- */

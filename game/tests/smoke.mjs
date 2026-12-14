@@ -1,6 +1,6 @@
 // Smoke-проверка Пролога P0–P4, Акта I I1–I7, Акта II II1–II5, Акта III III1–III6,
-// Акта IV IV1–IV6 и Акта V (V1–V5):
-// контент, разметка, механики, боссы (пена, пустота, хаос, копоть, соль и туман), карта, партия и Кодекс.
+// Акта IV IV1–IV6, Акта V (V1–V5) и Финала (F1):
+// контент, разметка, механики, боссы (пена, пустота, хаос, копоть, соль, туман и равновесие), карта, партия и Кодекс.
 // Только Node built-in, без зависимостей. Запуск: node game/tests/smoke.mjs
 import { existsSync, readFileSync } from "node:fs";
 import {
@@ -90,6 +90,7 @@ const files = [
   "content/acts/act3.json",
   "content/acts/act4.json",
   "content/acts/act5.json",
+  "content/acts/finale.json",
   "content/nodes/P0.json",
   "content/nodes/P1.json",
   "content/nodes/P2.json",
@@ -124,6 +125,7 @@ const files = [
   "content/nodes/V3.json",
   "content/nodes/V4.json",
   "content/nodes/V5.json",
+  "content/nodes/F1.json",
   "content/dialogues/P0.json",
   "content/dialogues/P1.json",
   "content/dialogues/P2.json",
@@ -158,6 +160,7 @@ const files = [
   "content/dialogues/V3.json",
   "content/dialogues/V4.json",
   "content/dialogues/V5.json",
+  "content/dialogues/F1.json",
   "content/codex.json",
   "manifest.webmanifest",
   "sw.js",
@@ -1460,10 +1463,11 @@ if (actIndex) {
     acts.indexOf("act4") > acts.indexOf("act3"),
     "acts/index.json: act4 должен идти после act3"
   );
-  const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
+  const actsFinal = Array.isArray(actIndex.acts) ? actIndex.acts : [];
+  ok(actsFinal.includes("finale"), "acts/index.json: нет finale в списке актов");
   ok(
-    upcoming.some((entry) => entry.id === "finale" && entry.afterNode === "V5"),
-    "acts/index.json: нет анонса финала после V5"
+    actsFinal.indexOf("finale") > actsFinal.indexOf("act5"),
+    "acts/index.json: finale должен идти после act5"
   );
 }
 
@@ -2079,6 +2083,217 @@ try {
   ok(false, `act5: validateContent — ${error.message}`);
 }
 
+/* ---------- Финал: акт, узел F1 и контент ---------- */
+
+const finaleNodeIds = ["F1"];
+const finale = parseJSON("content/acts/finale.json");
+const finaleNodes = Object.fromEntries(finaleNodeIds.map((id) => [id, parseJSON(`content/nodes/${id}.json`)]));
+const finaleDialogues = Object.fromEntries(
+  finaleNodeIds.map((id) => [id, parseJSON(`content/dialogues/${id}.json`)])
+);
+
+for (const id of finaleNodeIds) {
+  checkFile(`content/nodes/${id}.json`);
+  checkFile(`content/dialogues/${id}.json`);
+}
+
+if (finale) {
+  ok(finale.id === "finale", "finale: id должен быть finale");
+  ok(Array.isArray(finale.nodes), "finale: нет nodes");
+  ok(
+    Array.isArray(finale.nodes) && sameSet(finale.nodes, finaleNodeIds) && finale.nodes.length === finaleNodeIds.length,
+    "finale: в nodes ровно один узел F1"
+  );
+  ok(typeof finale.region === "string" && finale.region.length > 0, "finale: нет region");
+  ok(typeof finale.palette === "string" && finale.palette.length > 0, "finale: нет palette");
+  ok(typeof finale.music === "string" && finale.music.length > 0, "finale: нет music-плейсхолдера");
+  ok(finale.rank === "keeper", "finale: ранг акта должен быть keeper");
+}
+
+for (const id of finaleNodeIds) {
+  const node = finaleNodes[id];
+  if (!node) continue;
+  ok(node.id === id, `${id}: node.id должен быть ${id}`);
+  ok(node.act === "finale", `${id}: act должен ссылаться на finale`);
+  ok(typeof node.scene === "string" && node.scene.length > 0, `${id}: нет scene`);
+  ok(node.dialogue === id, `${id}: dialogue должен ссылаться на ${id}`);
+  ok(Array.isArray(node.tasks) && node.tasks.length >= 3, `${id}: меньше 3 задач`);
+  ok(Array.isArray(node.mechanics) && node.mechanics.length > 0, `${id}: нет механик`);
+  ok(Array.isArray(node.codex) && node.codex.length > 0, `${id}: нет статей Кодекса`);
+  ok(node.rewards && node.rewards.sparks >= 1, `${id}: нет награды sparks`);
+  ok(Array.isArray(node.ac) && node.ac.length >= 4, `${id}: AC не описаны`);
+  if (node.type !== "boss") {
+    for (const taskId of node.tasks || []) {
+      ok(node.taskData && node.taskData[taskId], `${id}: нет taskData.${taskId}`);
+    }
+  }
+  checkScene(node);
+}
+
+/* ---------- F1: босс «равновесие» ---------- */
+
+const f1 = finaleNodes.F1;
+if (f1) {
+  ok(f1.type === "boss", "F1: тип должен быть boss");
+  ok(f1.next === null, "F1: последний узел кампании — next = null");
+  ok(
+    Array.isArray(f1.tasks) && sameSet(f1.tasks, ["F1-B1", "F1-B2", "F1-B3", "F1-B4", "F1-B5"]) && f1.tasks.length === 5,
+    "F1: этапы босса F1-B1…F1-B5"
+  );
+  const bossF = f1.bossData || {};
+  ok(bossF.kind === "balance", "F1: босс типа balance");
+  const meterF = bossF.meter || {};
+  ok(meterF.name === "равновесие", "F1: метр равновесия");
+  ok(meterF.start === 0, "F1: равновесие стартует с нуля");
+  ok(meterF.goal === 100, "F1: цель равновесия — 100");
+  ok(meterF.good === 20 && meterF.bad === -10, "F1: верное +20, ошибка −10");
+  ok(meterF.cap === 100, "F1: cap 100");
+  ok(nextFoam(0, meterF, "good") === 20, "F1: верная фаза поднимает равновесие 0 → 20");
+  ok(nextFoam(80, meterF, "good") === 100, "F1: равновесие идёт 80 → 100");
+  ok(nextFoam(5, meterF, "bad") === 0, "F1: ошибка не роняет равновесие ниже нуля");
+  ok(nextFoam(100, meterF, "good") === 100, "F1: равновесие не уходит выше cap");
+
+  const phasesF = Array.isArray(bossF.phases) ? bossF.phases : [];
+  ok(phasesF.length === 5, "F1: пять фаз");
+  ok(
+    phasesF.map((phase) => phase.mechanic).join(",") === "M5,M10,M11,M12,M4",
+    "F1: порядок механик — M5, M10, M11, M12, M4"
+  );
+  for (const phase of phasesF) {
+    ok(phase.task && phase.task.mechanic === phase.mechanic, `F1 фаза ${phase.id}: задача не совпадает с механикой`);
+    ok(Array.isArray(f1.tasks) && f1.tasks.includes(phase.id), `F1: в tasks нет фазы ${phase.id}`);
+  }
+
+  const phaseF1 = (phasesF[0] && phasesF[0].task) || {};
+  ok(phaseF1.mode === "build", "F1-B1: M5/build");
+  ok(sameSet((phaseF1.targets || []).map((target) => target.formula), ["H2O"]), "F1-B1: формула воды — H₂O");
+
+  const phaseF2 = (phasesF[1] && phasesF[1].task) || {};
+  ok(phaseF2.mode === "balance", "F1-B2: M10/balance");
+  const waterEquation = (phaseF2.equations || []).find((item) => item.id === "water");
+  ok(
+    waterEquation &&
+      waterEquation.coefficients.H2 === 2 &&
+      waterEquation.coefficients.O2 === 1 &&
+      waterEquation.coefficients.H2O === 2,
+    "F1-B2: 2H₂ + O₂ = 2H₂O — коэффициенты H2 2, O2 1, H2O 2"
+  );
+
+  const phaseF3 = (phasesF[2] && phasesF[2].task) || {};
+  ok(phaseF3.mode === "test", "F1-B3: M11/test");
+  ok(phaseF3.gas && phaseF3.gas.formula === "O2", "F1-B3: в пробирке кислород — O₂");
+  ok(phaseF3.answer === "splint", "F1-B3: кислород доказывают тлеющей лучинкой");
+
+  const phaseF4 = (phasesF[3] && phasesF[3].task) || {};
+  ok(phaseF4.mode === "medium", "F1-B4: M12/medium");
+  const solutionsF = phaseF4.solutions || [];
+  const acidSampleF = solutionsF.find((item) => item.id === "acid_sample");
+  const afterBaseF = solutionsF.find((item) => item.id === "after_base");
+  ok(
+    acidSampleF && acidSampleF.start_ph === 2 && acidSampleF.colour === "красный" && acidSampleF.answer === "acid",
+    "F1-B4: проба кислоты — pH 2, лакмус красный, среда кислая"
+  );
+  ok(
+    afterBaseF && afterBaseF.start_ph === 7 && afterBaseF.colour === "фиолетовый" && afterBaseF.answer === "neutral",
+    "F1-B4: раствор после щёлочи — pH 7, лакмус фиолетовый, среда нейтральная"
+  );
+
+  const phaseF5 = (phasesF[4] && phasesF[4].task) || {};
+  ok(phaseF5.mode === "order", "F1-B5: M4/order");
+  ok(
+    Array.isArray(phaseF5.answer) && orderMatches(phaseF5.answer, ["settle", "filter", "distill"]),
+    "F1-B5: порядок разделения — отстаивание → фильтрование → перегонка"
+  );
+  ok(Array.isArray(phaseF5.stations) && phaseF5.stations.length >= 3, "F1-B5: меньше трёх станций разделения");
+
+  ok(
+    bossF.comic && typeof bossF.comic.text === "string" && bossF.comic.text.length > 0 && typeof bossF.comic.hint === "string" && bossF.comic.hint.length > 0,
+    "F1: на нуле — комичная сцена и обязательная подсказка"
+  );
+  ok(
+    typeof bossF.victory === "string" && bossF.victory.includes("Весы встали") && bossF.victory.includes("страниц"),
+    "F1: победа — Весы встали, страницы вернулись"
+  );
+
+  const choiceF = bossF.choice || {};
+  ok(typeof choiceF.prompt === "string" && choiceF.prompt.length > 0, "F1: у финального выбора нет вопроса");
+  ok(typeof choiceF.intro === "string" && choiceF.intro.length > 0, "F1: у финального выбора нет вступления");
+  ok(
+    typeof choiceF.collectiveNote === "string" && choiceF.collectiveNote.length > 0,
+    "F1: у финального выбора нет коллективной пометки"
+  );
+  const optionsF = Array.isArray(choiceF.options) ? choiceF.options : [];
+  ok(optionsF.length === 3, "F1: в финальном выборе ровно три варианта");
+  ok(
+    optionsF.every((option) => !Object.prototype.hasOwnProperty.call(option, "acceptable")),
+    "F1: Весы встают во всех вариантах — у опций нет поля acceptable"
+  );
+  for (const option of optionsF) {
+    ok(typeof option.text === "string" && option.text.length > 0, `F1: вариант ${option.id} без текста`);
+    ok(typeof option.epilogue === "string" && option.epilogue.length > 0, `F1: вариант ${option.id} без эпилога`);
+    ok(typeof option.finalLine === "string" && option.finalLine.length > 0, `F1: вариант ${option.id} без финальной реплики`);
+  }
+
+  const epilogueF = bossF.epilogue || {};
+  const lakeF = epilogueF.lake;
+  ok(Boolean(lakeF) && typeof lakeF === "object" && !Array.isArray(lakeF), "F1: эпилог озера должен быть объектом");
+  ok(
+    lakeF &&
+      typeof lakeF.ozone === "string" && lakeF.ozone.length > 0 &&
+      typeof lakeF.chlorine === "string" && lakeF.chlorine.length > 0 &&
+      typeof lakeF.uv === "string" && lakeF.uv.length > 0,
+    "F1: эпилог озера выбирается по методу обеззараживания — озон, хлор, УФ"
+  );
+  const postCreditsF = Array.isArray(epilogueF.postCredits) ? epilogueF.postCredits : [];
+  ok(postCreditsF.length >= 1, "F1: нет посттитров");
+  for (const record of postCreditsF) {
+    ok(typeof record.speaker === "string" && record.speaker.length > 0, "F1: посттитры без говорящего");
+    ok(typeof record.text === "string" && record.text.length > 0, "F1: посттитры без реплики");
+  }
+
+  ok(f1.rewards && f1.rewards.rank === "Хранитель Кодекса", "F1: ранг Хранитель Кодекса");
+  ok(f1.rewards && f1.rewards.sparks === 3, "F1: искры за финал +3");
+  ok(f1.rewards && f1.rewards.item === null, "F1: у финала нет предмета-награды");
+  ok(
+    Array.isArray(f1.codex) &&
+      sameSet(f1.codex, ["water", "equation", "oxygen", "neutralization"]) &&
+      f1.codex.length === 4,
+    "F1: в Кодексе узла water, equation, oxygen, neutralization"
+  );
+}
+
+/* ---------- диалоги Финала ---------- */
+
+for (const id of finaleNodeIds) {
+  const dialogue = finaleDialogues[id];
+  if (!dialogue) continue;
+  ok(dialogue.id === id, `${id}: dialogue.id должен быть ${id}`);
+  ok(Array.isArray(dialogue.lines) && dialogue.lines.length >= 8, `${id}: меньше 8 реплик`);
+  ok(dialogue.speakers && typeof dialogue.speakers === "object", `${id}: нет списка speakers`);
+  for (const line of dialogue.lines || []) {
+    ok(dialogue.speakers && dialogue.speakers[line.speaker], `${id}: неизвестный говорящий ${line.speaker}`);
+    ok(typeof line.text === "string" && line.text.length > 0, `${id}: пустая реплика у ${line.speaker}`);
+  }
+  ok(Array.isArray(dialogue.choices), `${id}: choices должен быть массивом`);
+}
+
+/* ---------- Финал: маркеры и цепочка загрузки ---------- */
+
+ok(mainActSource.includes("createBalanceBoss"), "main.js: финальный босс равновесия не подключён");
+ok(bossActSource.includes("export function createBalanceBoss"), "boss.js: нет createBalanceBoss");
+
+try {
+  validateContent({
+    act: finale,
+    nodes: finaleNodeIds.map((id) => finaleNodes[id]),
+    dialogues: finaleNodeIds.map((id) => finaleDialogues[id]),
+    codex
+  });
+  ok(true, "finale: validateContent без ошибок");
+} catch (error) {
+  ok(false, `finale: validateContent — ${error.message}`);
+}
+
 /* ---------- диалоги ---------- */
 
 for (const id of nodeIds) {
@@ -2456,13 +2671,13 @@ ok(precached.has("index.html"), "sw.js: в precache нет index.html");
 ok(precached.has("manifest.webmanifest"), "sw.js: в precache нет manifest.webmanifest");
 ok(precached.has("css/base.css"), "sw.js: в precache нет css/base.css");
 ok(precached.has("content/codex.json"), "sw.js: в precache нет content/codex.json");
-for (const actFile of ["prologue", "act1", "act2", "act3", "act4", "act5"]) {
+for (const actFile of ["prologue", "act1", "act2", "act3", "act4", "act5", "finale"]) {
   ok(precached.has(`content/acts/${actFile}.json`), `sw.js: в precache нет content/acts/${actFile}.json`);
 }
 for (const path of files.filter((name) => name.endsWith(".js") && name !== "sw.js")) {
   ok(precached.has(path), `sw.js: в precache нет ${path}`);
 }
-for (const id of [...nodeIds, ...actNodeIds, ...act2NodeIds, ...act3NodeIds, ...act4NodeIds, ...act5NodeIds]) {
+for (const id of [...nodeIds, ...actNodeIds, ...act2NodeIds, ...act3NodeIds, ...act4NodeIds, ...act5NodeIds, ...finaleNodeIds]) {
   ok(precached.has(`content/nodes/${id}.json`), `sw.js: в precache нет узла ${id}`);
   ok(precached.has(`content/dialogues/${id}.json`), `sw.js: в precache нет диалога ${id}`);
 }

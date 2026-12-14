@@ -77,6 +77,7 @@ const ACT_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 function actBadge(entry) {
   const fromTitle = /^Акт\s+([IVXLC]+)/i.exec(entry.title || "");
   if (fromTitle) return `акт ${fromTitle[1].toUpperCase()}`;
+  if (/^finale$/i.test(entry.id || "")) return "финал";
   const fromId = /^act(\d+)$/i.exec(entry.id || "");
   const number = fromId ? Number(fromId[1]) : 0;
   return number >= 1 && number <= ACT_ROMAN.length ? `акт ${ACT_ROMAN[number - 1]}` : "скоро";

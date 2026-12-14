@@ -1,0 +1,10 @@
+{
+  "id": "finale",
+  "title": "Финал. Чертог Весов",
+  "region": "hall",
+  "rank": "keeper",
+  "nodes": ["F1"],
+  "palette": "hall",
+  "music": "orchestra",
+  "description": "Экзамен из пяти фаз, финальный выбор и Весы."
+}

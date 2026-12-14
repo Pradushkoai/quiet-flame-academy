@@ -10,6 +10,7 @@ import { createFormulaTask } from "./tasks/m5-formula.js";
 import { createApparatusTask } from "./tasks/m11-apparatus.js";
 import { createTitrationTask } from "./tasks/m12-titration.js";
 import { createPurificationTask } from "./tasks/m13-purification.js";
+import { createPipelineTask } from "./tasks/m4-pipeline.js";
 
 export function createBoss({ root, data, state, notify, onChange, onError, onVictory }) {
   const meter = data.meter;
@@ -1602,6 +1603,281 @@ export function createFogBoss({
   }
 
   if (!state.completed && typeof onPhase === "function") {
+    onPhase(Math.min(state.phase, phases.length - 1));
+  }
+  render();
+
+  return {
+    refresh: render,
+    isSolved: () => state.completed
+  };
+}
+
+/* ---------- финальный босс «Разрыв Равновесия» (M5 + M10 + M11 + M12 + M4) ---------- */
+
+// Метр «равновесие» инвертирован: старт 0, цель 100. Закрытая фаза поднимает на 20
+// (один раз — phaseDone), ошибка роняет на 10; на нуле — комичная сцена и подсказка,
+// не проигрыш. После цели — финальный выбор: все варианты валидны, это коллективный
+// момент партии, поэтому вращение хода (onPhase) сюда не вызывается.
+
+export function createBalanceBoss({
+  root,
+  data,
+  state,
+  notify,
+  onChange,
+  onError,
+  onVictory,
+  onPhase
+}) {
+  const meter = data.meter;
+  const phases = data.phases;
+  const goal = Number.isFinite(meter.goal) ? meter.goal : 100;
+  const step = Math.abs(Number(meter.good) || 20);
+  const penalty = Math.abs(Number(meter.bad) || 10);
+  const choice = data.choice && typeof data.choice === "object" ? data.choice : {};
+  const options = Array.isArray(choice.options) ? choice.options : [];
+
+  if (!Number.isFinite(state.balance)) state.balance = Number(meter.start) || 0;
+  if (!Number.isInteger(state.phase)) state.phase = 0;
+  if (typeof state.comic !== "boolean") state.comic = false;
+  if (typeof state.completed !== "boolean") state.completed = false;
+  if (typeof state.choosing !== "boolean") state.choosing = false;
+  if (typeof state.choice !== "string") state.choice = null;
+  if (!state.tasks || typeof state.tasks !== "object") state.tasks = {};
+  if (!state.phaseDone || typeof state.phaseDone !== "object") state.phaseDone = {};
+
+  let victoryFired = state.completed;
+  const entries = new Map();
+
+  function phaseState(phase) {
+    if (!state.tasks[phase.id] || typeof state.tasks[phase.id] !== "object") {
+      state.tasks[phase.id] = {};
+    }
+    return state.tasks[phase.id];
+  }
+
+  function commit() {
+    if (typeof onChange === "function") onChange({ type: "boss", phase: state.phase });
+  }
+
+  function entryFor(phase) {
+    if (entries.has(phase.id)) return entries.get(phase.id);
+
+    const entry = {
+      container: el("div", `boss-phase boss-task boss-task-${phase.mechanic}`),
+      body: el("div", "boss-task-body"),
+      module: null
+    };
+    entry.container.append(el("p", "boss-phase-title", phase.title), entry.body);
+
+    const common = {
+      root: entry.body,
+      task: phase.task,
+      state: phaseState(phase),
+      notify,
+      onChange: () => {
+        // Модуль не перерисовывает сам себя после onChange: обновляем его явно,
+        // иначе закрытая фаза останется на экране в старом виде.
+        if (entry.module) entry.module.refresh();
+        if (entry.module && entry.module.isSolved()) handleSolved(phase);
+        commit();
+        render();
+      },
+      onError: handleError
+    };
+
+    if (phase.mechanic === "M5") entry.module = createFormulaTask(common);
+    else if (phase.mechanic === "M10") entry.module = createBalanceTask(common);
+    else if (phase.mechanic === "M11") entry.module = createApparatusTask(common);
+    else if (phase.mechanic === "M12") entry.module = createTitrationTask(common);
+    else if (phase.mechanic === "M4") entry.module = createPipelineTask(common);
+    else throw new Error("неизвестная механика фазы " + phase.id);
+
+    entries.set(phase.id, entry);
+    return entry;
+  }
+
+  function handleError(message) {
+    const before = state.balance;
+    state.balance = nextFoam(state.balance, meter, "bad");
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+
+    // Ноль — не проигрыш: один раз показываем комичную сцену с подсказкой.
+    const reachedZero = before > 0 && state.balance <= 0;
+    if (reachedZero) {
+      state.comic = true;
+      notify(data.comic.hint);
+    } else {
+      notify(message);
+    }
+    commit();
+    render();
+  }
+
+  function handleSolved(phase) {
+    if (state.phaseDone[phase.id]) return;
+    state.phaseDone[phase.id] = true;
+    // Одна фаза — одно верное решение: равновесие поднимается на 20.
+    state.balance = nextFoam(state.balance, meter, "good");
+    state.phase += 1;
+
+    if (state.phase >= phases.length) {
+      // Фазы пройдены: недобор равновесия добираем вручную, иначе — финальный выбор.
+      if (state.balance >= goal) state.choosing = true;
+      commit();
+      render();
+      return;
+    }
+
+    if (typeof onPhase === "function") onPhase(state.phase);
+    commit();
+    render();
+  }
+
+  function win() {
+    state.completed = true;
+    commit();
+    render();
+    if (typeof onVictory === "function" && !victoryFired) {
+      victoryFired = true;
+      onVictory();
+    }
+  }
+
+  function boost() {
+    if (state.completed || state.balance >= goal) return;
+    state.balance = nextFoam(state.balance, meter, "good");
+    if (state.balance >= goal) state.choosing = true;
+    commit();
+    render();
+  }
+
+  function pick(option) {
+    if (state.completed) return;
+    state.choice = option.id;
+    state.choosing = false;
+    win();
+  }
+
+  function renderMeter() {
+    const wrap = el("div", "foam-meter");
+    const top = el("div", "foam-top");
+    top.append(el("span", "foam-name", `Метр: ${meter.name}`));
+    top.append(el("span", "foam-value", `${Math.round(state.balance)} / ${goal}`));
+    const bar = el("div", "foam-bar");
+    bar.setAttribute("role", "meter");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", String(goal));
+    bar.setAttribute("aria-valuenow", String(Math.round(state.balance)));
+    bar.setAttribute("aria-label", `Уровень ${meter.name}`);
+
+    const fill = el("div", "foam-fill");
+    const width = goal > 0 ? Math.round((state.balance / goal) * 100) : 0;
+    fill.style.width = `${Math.max(0, Math.min(100, width))}%`;
+    if (state.balance >= goal * 0.67) fill.classList.add("is-high");
+    else if (state.balance >= goal * 0.34) fill.classList.add("is-mid");
+    bar.append(fill);
+    wrap.append(top, bar);
+    wrap.append(
+      el("p", "note", `Верное +${step}, ошибка −${penalty}. Ноль — не проигрыш: подсказка.`)
+    );
+    return wrap;
+  }
+
+  function renderComic() {
+    const panel = el("div", "boss-comic");
+    panel.append(el("p", "boss-comic-text", data.comic.text));
+    panel.append(el("p", "note", `Подсказка: ${data.comic.hint}`));
+    panel.append(
+      actionButton(
+        "Продолжить",
+        () => {
+          state.comic = false;
+          commit();
+          render();
+        },
+        "btn btn-small"
+      )
+    );
+    return panel;
+  }
+
+  function renderChoice() {
+    const block = el("div", "boss-phase");
+    if (choice.prompt) block.append(el("p", "boss-phase-title", choice.prompt));
+    if (choice.intro) block.append(el("p", "boss-comic-text", choice.intro));
+    if (choice.collectiveNote) block.append(el("p", "note", choice.collectiveNote));
+
+    const list = el("div", "quiz-options");
+    for (const option of options) {
+      const btn = actionButton(option.text, () => pick(option), "quiz-option");
+      btn.disabled = state.completed;
+      list.append(btn);
+    }
+    block.append(list);
+    return block;
+  }
+
+  function renderBoost() {
+    const block = el("div", "boss-phase boss-balance");
+    block.append(el("p", "boss-phase-title", "Достроить равновесие"));
+    block.append(
+      el(
+        "p",
+        "note",
+        `Фазы пройдены, но ${meter.name} ещё ${Math.round(state.balance)} из ${goal}. Каждая верная фаза добавляет ${step} — доведи до цели.`
+      )
+    );
+    block.append(el("p", "note", data.comic.hint));
+    const actions = el("div", "actions");
+    actions.append(actionButton("Достроить равновесие", boost, "btn btn-small btn-primary"));
+    block.append(actions);
+    return block;
+  }
+
+  function render() {
+    root.replaceChildren();
+    const head = el("div", "task-head");
+    head.append(el("h3", "", data.title));
+    head.append(
+      el(
+        "p",
+        "note",
+        `${phases.length} фаз. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
+      )
+    );
+    root.append(head, renderMeter());
+
+    if (state.comic) root.append(renderComic());
+
+    if (state.completed) {
+      const win = el("div", "boss-win");
+      win.append(el("p", "boss-phase-title", "Победа!"));
+      win.append(el("p", "", data.victory));
+      root.append(win);
+      return;
+    }
+
+    if (state.choosing) {
+      root.append(renderChoice());
+      return;
+    }
+
+    if (state.phase >= phases.length) {
+      root.append(renderBoost());
+    } else {
+      const phase = phases[state.phase];
+      if (phase) {
+        const entry = entryFor(phase);
+        const caption = el("p", "progress-line", `фаза ${state.phase + 1} / ${phases.length}`);
+        root.append(caption, entry.container);
+      }
+    }
+    root.append(el("p", "note", `Фаз закрыто: ${Math.min(state.phase, phases.length)} / ${phases.length}`));
+  }
+
+  if (!state.completed && !state.choosing && typeof onPhase === "function") {
     onPhase(Math.min(state.phase, phases.length - 1));
   }
   render();

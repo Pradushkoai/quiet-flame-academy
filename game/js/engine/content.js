@@ -549,7 +549,10 @@ function validateLessonNode(node) {
 
 function validateBossNode(node) {
   const boss = node.bossData;
-  assert(boss && Array.isArray(boss.phases) && boss.phases.length === 3, `${node.id}: у босса должно быть 3 фазы`);
+  assert(
+    boss && Array.isArray(boss.phases) && (boss.phases.length === 3 || boss.phases.length === 5),
+    `${node.id}: у босса должно быть 3 или 5 фаз`
+  );
   assert(boss.meter && Number.isFinite(boss.meter.start) && Number.isFinite(boss.meter.cap), `${node.id}: нет метра`);
   assert(Number.isFinite(boss.meter.goal), `${node.id}: у метра нет цели`);
   const ids = boss.phases.map((phase) => phase.id);
@@ -562,6 +565,55 @@ function validateBossNode(node) {
     for (const phase of boss.phases) {
       assert(phase.task && phase.task.mechanic === phase.mechanic, `${node.id}: у фазы ${phase.id} нет задачи`);
       validateTask(phase.task);
+    }
+  }
+  if (boss.kind === "balance") {
+    assert(boss.phases.length === 5, `${node.id}: у финального босса должно быть 5 фаз`);
+    assert(Number(boss.meter.start) === 0, `${node.id}: равновесие стартует с нуля`);
+    assert(Number(boss.meter.goal) === Number(boss.meter.cap), `${node.id}: цель равновесия — cap`);
+    const choice = boss.choice;
+    assert(choice && typeof choice === "object", `${node.id}: у финального босса нет выбора`);
+    assert(typeof choice.prompt === "string" && choice.prompt.length > 0, `${node.id}: у выбора нет вопроса`);
+    assert(
+      typeof choice.collectiveNote === "string" && choice.collectiveNote.length > 0,
+      `${node.id}: у выбора нет коллективной пометки`
+    );
+    const options = Array.isArray(choice.options) ? choice.options : [];
+    assert(options.length >= 2, `${node.id}: у финального выбора меньше двух вариантов`);
+    for (const option of options) {
+      assert(typeof option.id === "string" && option.id.length > 0, `${node.id}: вариант финала без id`);
+      assert(typeof option.text === "string" && option.text.length > 0, `${node.id}: вариант ${option.id} без текста`);
+      assert(
+        typeof option.epilogue === "string" && option.epilogue.length > 0,
+        `${node.id}: вариант ${option.id} без эпилога`
+      );
+      assert(
+        typeof option.finalLine === "string" && option.finalLine.length > 0,
+        `${node.id}: вариант ${option.id} без финальной реплики`
+      );
+    }
+    assert(boss.epilogue, `${node.id}: у финального босса нет эпилога`);
+    const lake = boss.epilogue.lake;
+    if (lake) {
+      assert(
+        typeof lake === "object" && !Array.isArray(lake),
+        `${node.id}: эпилог озера должен быть объектом`
+      );
+      for (const key of Object.keys(lake)) {
+        assert(
+          typeof lake[key] === "string" && lake[key].length > 0,
+          `${node.id}: в эпилоге озера пустая строка «${key}»`
+        );
+      }
+    }
+    const postCredits = boss.epilogue.postCredits;
+    assert(Array.isArray(postCredits) && postCredits.length >= 1, `${node.id}: нет посттитров`);
+    for (const record of postCredits) {
+      assert(
+        typeof record.speaker === "string" && record.speaker.length > 0,
+        `${node.id}: посттитры без говорящего`
+      );
+      assert(typeof record.text === "string" && record.text.length > 0, `${node.id}: посттитры без реплики`);
     }
   }
 }

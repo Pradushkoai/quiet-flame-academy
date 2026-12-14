@@ -1,0 +1,29 @@
+{
+  "id": "F1",
+  "node": "F1",
+  "speakers": {
+    "cat": {"name": "Лакмус", "role": "кот-индикатор"},
+    "hero": {"name": "Герой", "role": "стажёр"},
+    "master": {"name": "Магистр", "role": "директор"},
+    "rita": {"name": "Рита", "role": "ученица"},
+    "disorder": {"name": "Беспорядок", "role": "оппонент"},
+    "paragraph": {"name": "Параграф", "role": "учебник"}
+  },
+  "lines": [
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Чертог Весов. По протоколу финальный экзамен принимают Весы: пока чаши не сравняются, последняя страница в Кодекс не ляжет."},
+    {"speaker": "disorder", "portrait": "curious", "text": "Если всё встанет на места, станет скучно!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Скучно — это когда в супе плавает ярлык «не суп»."},
+    {"speaker": "master", "portrait": "neutral", "text": "Порядок — не скука. Порядок — возможность экспериментировать и знать, что не взорвётся. Обычно."},
+    {"speaker": "rita", "portrait": "happy", "text": "А если взорвётся — мы рядом."},
+    {"speaker": "disorder", "portrait": "neutral", "text": "Это самый убедительный аргумент за сегодня."},
+    {"speaker": "paragraph", "portrait": "neutral", "text": "Кхм. Согласно протоколу, экзамен состоит из пяти фаз."},
+    {"speaker": "cat", "portrait": "neutral", "text": "Пять фаз. Пять шансов. Один кот."},
+    {"speaker": "rita", "portrait": "curious", "text": "И одна я!"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Это и есть пятый шанс."},
+    {"speaker": "master", "portrait": "neutral", "text": "Фаза первая: формула. Вторая: уравнение. Третья: газ. Четвёртая: нейтрализация. Пятая: смесь и вода."},
+    {"speaker": "disorder", "portrait": "curious", "text": "А шестая?"},
+    {"speaker": "cat", "portrait": "neutral", "text": "Шестая — примирение. Но это уже не химия."},
+    {"speaker": "disorder", "portrait": "neutral", "text": "Жаль. Химия мне нравилась."}
+  ],
+  "choices": []
+}

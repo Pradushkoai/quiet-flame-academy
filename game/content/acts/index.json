@@ -1,5 +1,5 @@
 {
-  "acts": ["prologue", "act1", "act2", "act3", "act4", "act5"],
+  "acts": ["prologue", "act1", "act2", "act3", "act4", "act5", "finale"],
   "upcoming": [
     {
       "id": "act2",
@@ -18,12 +18,6 @@
       "title": "Акт IV. Громовые копи",
       "afterNode": "III6",
       "description": "Соляной страж, соли и основания. Откроется в следующем обновлении."
-    },
-    {
-      "id": "finale",
-      "title": "Финал. Чертог Весов",
-      "afterNode": "V5",
-      "description": "Экзамен из пяти фаз, финальный выбор и Весы. Откроется в следующем обновлении."
     }
   ]
 }
