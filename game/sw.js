@@ -9,7 +9,7 @@
 // При правке файлов оболочки или контента поднимай VERSION — старые кэши
 // удаляются в activate.
 
-const VERSION = "2026-12-14.1";
+const VERSION = "2026-12-14.2";
 const PREFIX = "quiet-flame";
 const SHELL_CACHE = `${PREFIX}-shell-${VERSION}`;
 const CONTENT_CACHE = `${PREFIX}-content-${VERSION}`;
@@ -52,6 +52,7 @@ const PRECACHE_SHELL = [
   "./js/engine/tasks/m11-apparatus.js",
   "./js/engine/tasks/m12-titration.js",
   "./js/engine/tasks/m13-purification.js",
+  "./js/engine/audio.js",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/maskable-512.png",

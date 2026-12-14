@@ -12,6 +12,15 @@ import { createTitrationTask } from "./tasks/m12-titration.js";
 import { createPurificationTask } from "./tasks/m13-purification.js";
 import { createPipelineTask } from "./tasks/m4-pipeline.js";
 
+// Форма слова для шапки босса: 1 фаза / 2–4 фазы / 5–20 фаз
+function phaseWord(n) {
+  const a = n % 10;
+  const b = n % 100;
+  if (a === 1 && b !== 11) return "фаза";
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "фазы";
+  return "фаз";
+}
+
 export function createBoss({ root, data, state, notify, onChange, onError, onVictory }) {
   const meter = data.meter;
   const phases = data.phases;
@@ -536,6 +545,8 @@ export function createChaosBoss({
   function win() {
     state.completed = true;
     if (typeof onPhase === "function") onPhase(phases.length - 1);
+    commit();
+    render();
     if (typeof onVictory === "function" && !victoryFired) {
       victoryFired = true;
       onVictory();
@@ -870,6 +881,8 @@ export function createAshBoss({
   function win() {
     state.completed = true;
     if (typeof onPhase === "function") onPhase(phases.length - 1);
+    commit();
+    render();
     if (typeof onVictory === "function" && !victoryFired) {
       victoryFired = true;
       onVictory();
@@ -1174,6 +1187,8 @@ export function createSaltBoss({
   function win() {
     state.completed = true;
     if (typeof onPhase === "function") onPhase(phases.length - 1);
+    commit();
+    render();
     if (typeof onVictory === "function" && !victoryFired) {
       victoryFired = true;
       onVictory();
@@ -1264,7 +1279,7 @@ export function createSaltBoss({
       el(
         "p",
         "note",
-        `${phases.length} фазы. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
+        `${phases.length} ${phaseWord(phases.length)}. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
       )
     );
     root.append(head, renderMeter());
@@ -1484,6 +1499,8 @@ export function createFogBoss({
   function win() {
     state.completed = true;
     if (typeof onPhase === "function") onPhase(phases.length - 1);
+    commit();
+    render();
     if (typeof onVictory === "function" && !victoryFired) {
       victoryFired = true;
       onVictory();
@@ -1574,7 +1591,7 @@ export function createFogBoss({
       el(
         "p",
         "note",
-        `${phases.length} фазы. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
+        `${phases.length} ${phaseWord(phases.length)}. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
       )
     );
     root.append(head, renderMeter());
@@ -1844,7 +1861,7 @@ export function createBalanceBoss({
       el(
         "p",
         "note",
-        `${phases.length} фаз. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
+        `${phases.length} ${phaseWord(phases.length)}. Метр «${meter.name}» идёт от ${meter.start} к ${goal}; ошибка не отнимает победу.`
       )
     );
     root.append(head, renderMeter());

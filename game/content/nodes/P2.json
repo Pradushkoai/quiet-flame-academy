@@ -10,7 +10,7 @@
   "dialogue": "P2",
   "tasks": ["P2-T1", "P2-T2", "P2-T3"],
   "mechanics": ["M2", "M3"],
-  "codex": ["mixture", "mass_fraction"],
+  "codex": ["mixture", "mass_fraction", "pure_substance", "mixture_types", "solution"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

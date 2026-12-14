@@ -14,6 +14,7 @@ import {
 import { createScene } from "./engine/scene.js";
 import { createDialogue } from "./engine/dialogue.js";
 import { createSave, SAVE_VERSION } from "./engine/save.js";
+import { createAudioEngine } from "./engine/audio.js";
 import { createSignsTask, createM9Task } from "./engine/tasks/m9-signs.js";
 import { createLabelsTask, renderReport } from "./engine/tasks/m1-sort.js";
 import { createClassifyTask } from "./engine/tasks/m1-classify.js";
@@ -68,10 +69,13 @@ const SCENE_ICONS = {
   I6: "🧲",
   I7: "🌀"
 };
+// Экраны, на которых уместен шелест страницы (новая порция текста/задания).
+const PAGE_SCREENS = new Set(["scene", "lesson", "task", "report", "codex"]);
 
 const ui = { selectedJar: null, selectedTool: null };
 const save = createSave({ key: STORAGE_KEY, version: SAVE_VERSION });
 const state = normalizeState(save.load());
+const audio = createAudioEngine({ getSettings: () => state.settings });
 
 let actIndex = null;
 let acts = [];
@@ -134,7 +138,7 @@ function emptyState() {
     inventory: [],
     sparks: 0,
     rank: "Новичок",
-    settings: { text: 1, motion: true, music: 0, sfx: 0 },
+    settings: { text: 1, motion: true, music: 1, sfx: 1 },
     updated: null
   };
 }
@@ -210,6 +214,8 @@ function normalizeState(raw) {
     : [];
   normalized.sparks = Number.isFinite(raw.sparks) ? raw.sparks : 0;
   normalized.rank = typeof raw.rank === "string" && raw.rank ? raw.rank : "Новичок";
+  const rawSettings = normalized.settings && typeof normalized.settings === "object" ? normalized.settings : {};
+  normalized.settings = { ...base.settings, ...rawSettings };
   return normalized;
 }
 
@@ -259,12 +265,50 @@ function notify(message) {
 function renderHud() {
   const sparks = $("#sparkCount");
   if (sparks) sparks.textContent = `искры: ${state.sparks}`;
-  const music = $("#musicTag");
   const entry = currentAct();
-  if (music && entry) {
-    music.textContent = `♪ ${entry.act.music}`;
-    music.title = `Музыка: ${entry.act.music} (плейсхолдер)`;
+  const music = $("#musicTag");
+  if (music) {
+    const on = soundOn(state.settings && state.settings.music);
+    music.textContent = on && entry ? `♪ ${entry.act.music}` : "♪ выкл";
+    music.title = `Музыка: ${on ? "вкл" : "выкл"}`;
+    music.classList.toggle("is-off", !on);
+    music.setAttribute("aria-pressed", String(on));
   }
+  const sfx = $("#sfxTag");
+  if (sfx) {
+    const on = soundOn(state.settings && state.settings.sfx);
+    sfx.textContent = on ? "🔊" : "🔇";
+    sfx.title = `Звуки: ${on ? "вкл" : "выкл"}`;
+    sfx.classList.toggle("is-off", !on);
+    sfx.setAttribute("aria-pressed", String(on));
+  }
+}
+
+function soundOn(value) {
+  if (value === undefined || value === null) return true;
+  if (value === false) return false;
+  const num = Number(value);
+  return Number.isFinite(num) ? num !== 0 : Boolean(value);
+}
+
+function applySoundSettings() {
+  audio.setMusic(soundOn(state.settings && state.settings.music));
+  audio.setSfx(soundOn(state.settings && state.settings.sfx));
+}
+
+function toggleSound(key) {
+  state.settings[key] = soundOn(state.settings[key]) ? 0 : 1;
+  audio.playSfx("tap");
+  applySoundSettings();
+  persist();
+  const on = soundOn(state.settings[key]);
+  notify(`${key === "music" ? "Музыка" : "Звуки"}: ${on ? "вкл" : "выкл"}.`);
+}
+
+function syncTheme(boss = false) {
+  const entry = currentAct();
+  if (!entry || !entry.act.music) return;
+  audio.setTheme(entry.act.music, { boss });
 }
 
 function renderParty() {
@@ -332,6 +376,8 @@ function showScreen(name) {
     if (section) section.hidden = screenName !== name;
   }
   document.body.dataset.screen = name;
+  audio.setDuck(name === "dialogue");
+  if (PAGE_SCREENS.has(name)) audio.playSfx("page");
   window.scrollTo(0, 0);
 }
 
@@ -345,6 +391,7 @@ function allNodes() {
 }
 
 function showMap() {
+  syncTheme(false);
   renderMap({
     root: $("#mapBody"),
     acts,
@@ -420,6 +467,7 @@ function enterNode(node) {
     state.activePlayer = 0;
     state.tokens = Array.from({ length: state.party.length || 1 }, () => 1);
   }
+  syncTheme(node.type === "boss");
   buildNodeUi(node);
   persist();
 
@@ -808,6 +856,7 @@ function handleError(message, options = {}) {
     if (passed) text = `${message} Ход переходит к ${passed}.`;
     notify(text);
   }
+  audio.playSfx("error");
   persist();
 }
 
@@ -913,6 +962,7 @@ function completeNode() {
     if (member) member.stars = (Number(member.stars) || 0) + stars;
   }
 
+  audio.playSfx("victory");
   persist();
   showNodeResult();
 }
@@ -1306,6 +1356,30 @@ function wireControls() {
   $("#btnResultCodex").addEventListener("click", () => openCodex(() => showNodeResult()));
 }
 
+function wireAudio() {
+  // Один делегированный «тап» на все кнопки интерфейса.
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!target || typeof target.closest !== "function") return;
+    const button = target.closest("button");
+    if (!button || button.disabled) return;
+    audio.playSfx("tap");
+  });
+
+  for (const [id, key] of [["musicTag", "music"], ["sfxTag", "sfx"]]) {
+    const chip = document.getElementById(id);
+    if (!chip) continue;
+    chip.addEventListener("click", () => toggleSound(key));
+    chip.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      toggleSound(key);
+    });
+  }
+
+  applySoundSettings();
+}
+
 function showBootError(error) {
   const box = $("#bootError");
   if (!box) return;
@@ -1336,8 +1410,21 @@ async function boot() {
     return;
   }
 
+  // Кодекс-бэкфилл: в сейвах до связывания статей с узлами статьи завершённых
+  // узлов могли не открыться — добираем их идемпотентно.
+  let codexBackfilled = false;
+  for (const node of nodes) {
+    if (state.progress[node.id] && state.progress[node.id].completed) {
+      for (const id of node.codex || []) {
+        if (!state.codex.includes(id)) { state.codex.push(id); codexBackfilled = true; }
+      }
+    }
+  }
+  if (codexBackfilled) persist();
+
   buildPartyForm();
   wireControls();
+  wireAudio();
   renderHud();
   renderParty();
   showTitle();

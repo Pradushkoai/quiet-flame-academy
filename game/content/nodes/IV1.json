@@ -10,7 +10,7 @@
   "dialogue": "IV1",
   "tasks": ["IV1-T1", "IV1-T2", "IV1-T3"],
   "mechanics": ["M11", "M7", "M1"],
-  "codex": ["hydrogen"],
+  "codex": ["hydrogen", "hydrogen_properties"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

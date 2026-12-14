@@ -10,7 +10,7 @@
   "dialogue": "III4",
   "tasks": ["III4-T1", "III4-T2", "III4-T3"],
   "mechanics": ["M5", "M8", "M1"],
-  "codex": ["oxides"],
+  "codex": ["oxides", "oxide_names"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

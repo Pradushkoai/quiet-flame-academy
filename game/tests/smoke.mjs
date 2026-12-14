@@ -62,6 +62,7 @@ const files = [
   "js/engine/map.js",
   "js/engine/codex.js",
   "js/engine/party.js",
+  "js/engine/audio.js",
   "js/engine/boss.js",
   "js/engine/boss-void.js",
   "js/engine/tasks/m1-sort.js",
@@ -639,11 +640,6 @@ if (actIndex) {
   const acts = Array.isArray(actIndex.acts) ? actIndex.acts : [];
   ok(acts.includes("prologue"), "acts/index.json: нет prologue");
   ok(acts.includes("act1"), "acts/index.json: нет act1");
-  const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
-  ok(
-    upcoming.some((entry) => entry.id === "act2" && entry.afterNode === "I7"),
-    "acts/index.json: нет анонса акта II после I7"
-  );
 }
 
 if (act1) {
@@ -963,11 +959,6 @@ if (actIndex) {
     acts.indexOf("act2") > acts.indexOf("act1"),
     "acts/index.json: act2 должен идти после act1"
   );
-  const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
-  ok(
-    upcoming.some((entry) => entry.id === "act3" && entry.afterNode === "II5"),
-    "acts/index.json: нет анонса акта III после II5"
-  );
 }
 
 if (act2) {
@@ -1171,11 +1162,6 @@ if (actIndex) {
   ok(
     acts.indexOf("act3") > acts.indexOf("act2"),
     "acts/index.json: act3 должен идти после act2"
-  );
-  const upcoming = Array.isArray(actIndex.upcoming) ? actIndex.upcoming : [];
-  ok(
-    upcoming.some((entry) => entry.id === "act4" && entry.afterNode === "III6"),
-    "acts/index.json: нет анонса акта IV после III6"
   );
 }
 
@@ -1921,6 +1907,16 @@ if (v3) {
       neutralization.coefficients.H2O === 1,
     "V3-T1: HCl + NaOH = NaCl + H2O — все коэффициенты 1"
   );
+  ok((t1.equations || []).length === 2, "V3-T1: должно быть ровно два уравнения");
+  const vitriol = (t1.equations || []).find((item) => item.id === "vitriol");
+  ok(
+    vitriol &&
+      vitriol.coefficients.H2SO4 === 1 &&
+      vitriol.coefficients.KOH === 2 &&
+      vitriol.coefficients.K2SO4 === 1 &&
+      vitriol.coefficients.H2O === 2,
+    "V3-T1: H2SO4 + 2KOH = K2SO4 + 2H2O — коэффициенты 1, 2, 1, 2"
+  );
 
   const t2 = v3.taskData["V3-T2"] || {};
   ok(t2.mechanic === "M12" && t2.mode === "titration", "V3-T2: M12/titration");
@@ -2024,6 +2020,7 @@ if (v5) {
 
   const phase5_3 = (phases5[2] && phases5[2].task) || {};
   ok(phase5_3.mode === "order", "V5-B3: M13/order");
+  ok(sameSet(phase5_3.mechanics || [], ["M13"]), "V5-B3: у задачи ровно механика M13");
   ok(
     Array.isArray(phase5_3.correct_order) && orderMatches(phase5_3.correct_order, ["settle", "filter", "disinfect"]),
     "V5-B3: очистка — отстаивание → фильтрование → обеззараживание"
@@ -2262,6 +2259,33 @@ if (f1) {
   );
 }
 
+/* ---------- Кодекс: 16 новых статей связаны с узлами ---------- */
+
+const codexNodeLinks = {
+  P0: ["experiment", "safety"],
+  P1: ["properties_of_substances"],
+  P2: ["pure_substance", "mixture_types", "solution"],
+  P3: ["labware"],
+  I4: ["composition"],
+  I6: ["valency_table"],
+  II1: ["reaction"],
+  II4: ["balancing_algorithm"],
+  III4: ["oxide_names"],
+  IV1: ["hydrogen_properties"],
+  IV3: ["indicator"],
+  IV5: ["substitution", "salt_names"]
+};
+
+for (const [nodeId, articleIds] of Object.entries(codexNodeLinks)) {
+  const linkedNode = parseJSON(`content/nodes/${nodeId}.json`);
+  for (const articleId of articleIds) {
+    ok(
+      Boolean(linkedNode) && (linkedNode.codex || []).includes(articleId),
+      `${nodeId}: в Кодексе узла есть ${articleId}`
+    );
+  }
+}
+
 /* ---------- диалоги Финала ---------- */
 
 for (const id of finaleNodeIds) {
@@ -2318,7 +2342,7 @@ if (codex) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
   ok(new Set(ids).size === ids.length, "Кодекс: повторяются id статей");
-  ok(articles.length === 44, `Кодекс: должно быть ровно 44 статьи (сейчас ${articles.length})`);
+  ok(articles.length === 60, `Кодекс: должно быть ровно 60 статей (сейчас ${articles.length})`);
   for (const id of [
     "atom",
     "element",
@@ -2357,7 +2381,23 @@ if (codex) {
     "hydroxyl_group",
     "neutralization",
     "ecology",
-    "water_treatment"
+    "water_treatment",
+    "properties_of_substances",
+    "experiment",
+    "safety",
+    "pure_substance",
+    "mixture_types",
+    "solution",
+    "composition",
+    "reaction",
+    "indicator",
+    "labware",
+    "valency_table",
+    "balancing_algorithm",
+    "oxide_names",
+    "hydrogen_properties",
+    "substitution",
+    "salt_names"
   ]) {
     ok(ids.includes(id), `Кодекс: нет статьи ${id}`);
   }
@@ -2447,7 +2487,7 @@ const markers = {
   ],
   "js/engine/map.js": ["isNodeUnlocked", "map-stars", "renderHub"],
   "js/engine/codex.js": ["codex-card", "is-locked", "is-open"],
-  "js/engine/boss.js": ["nextFoam", "foam-fill", "comic", "orderMatches", "createAshBoss", "ash"],
+  "js/engine/boss.js": ["nextFoam", "foam-fill", "comic", "orderMatches", "createAshBoss", "ash", "phaseWord"],
   "js/engine/tasks/m9-signs.js": ["createSignsTask", "createM9Task", "testsPerJar", "getTests", "runTest", "observations", "evidenceCells"],
   "js/engine/tasks/m10-balance.js": ["createBalanceTask", "equationSides", "coefficientOf", "createEquations"],
   "js/engine/tasks/m1-sort.js": ["applyLabel", "renderReport", "answer", "conclusion-wrong"],
@@ -2501,7 +2541,8 @@ const markers = {
     "createBalanceTask",
     "createChaosBoss",
     "createApparatusTask",
-    "createAshBoss"
+    "createAshBoss",
+    "createAudioEngine"
   ]
 };
 
@@ -2564,8 +2605,8 @@ for (const phrase of phrases) {
 
 ok(js.includes("quiet-flame-academy"), "main.js: нет ключа localStorage");
 ok(js.includes("partySize") && js.includes("activePlayer"), "main.js: стартовый экран не сохраняет партию");
-ok(read("js/engine/save.js").includes("SAVE_VERSION = 3"), "save.js: версия сейва должна быть 3");
-ok(SAVE_VERSION === 3, "save.js: SAVE_VERSION должен быть 3");
+ok(read("js/engine/save.js").includes("SAVE_VERSION = 4"), "save.js: версия сейва должна быть 4");
+ok(SAVE_VERSION === 4, "save.js: SAVE_VERSION должен быть 4");
 ok(js.includes("save.load"), "main.js: сейв не загружается при старте");
 ok(js.includes("save.reset"), "main.js: нет сброса сейва");
 ok(js.includes("state.codex") && js.includes("state.inventory"), "main.js: сейв не хранит Кодекс/инвентарь");

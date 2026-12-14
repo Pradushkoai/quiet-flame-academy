@@ -10,7 +10,7 @@
   "dialogue": "II4",
   "tasks": ["II4-T1", "II4-T2", "II4-T3"],
   "mechanics": ["M10"],
-  "codex": ["equation", "coefficient"],
+  "codex": ["equation", "coefficient", "balancing_algorithm"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

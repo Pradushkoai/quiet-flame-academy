@@ -10,7 +10,7 @@
   "dialogue": "I6",
   "tasks": ["I6-T1", "I6-T2", "I6-T3"],
   "mechanics": ["M8"],
-  "codex": ["valency"],
+  "codex": ["valency", "valency_table"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

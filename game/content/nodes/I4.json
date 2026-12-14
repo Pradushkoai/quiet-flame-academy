@@ -10,7 +10,7 @@
   "dialogue": "I4",
   "tasks": ["I4-T1", "I4-T2", "I4-T3"],
   "mechanics": ["M5"],
-  "codex": ["formula", "index"],
+  "codex": ["formula", "index", "composition"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

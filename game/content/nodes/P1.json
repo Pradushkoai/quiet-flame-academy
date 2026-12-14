@@ -10,7 +10,7 @@
   "dialogue": "P1",
   "tasks": ["P1-T1", "P1-T2", "P1-T3"],
   "mechanics": ["M1", "M0"],
-  "codex": ["body", "substance", "observation"],
+  "codex": ["body", "substance", "observation", "properties_of_substances"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

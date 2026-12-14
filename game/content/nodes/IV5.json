@@ -10,7 +10,7 @@
   "dialogue": "IV5",
   "tasks": ["IV5-T1", "IV5-T2", "IV5-T3"],
   "mechanics": ["M5", "M12"],
-  "codex": ["salts"],
+  "codex": ["salts", "substitution", "salt_names"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

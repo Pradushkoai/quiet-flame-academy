@@ -10,7 +10,7 @@
   "dialogue": "IV3",
   "tasks": ["IV3-T1", "IV3-T2", "IV3-T3"],
   "mechanics": ["M12", "M5"],
-  "codex": ["acids"],
+  "codex": ["acids", "indicator"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

@@ -10,7 +10,7 @@
   "dialogue": "II1",
   "tasks": ["II1-T1", "II1-T2", "II1-T3"],
   "mechanics": ["M1", "M9"],
-  "codex": ["phenomena"],
+  "codex": ["phenomena", "reaction"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,

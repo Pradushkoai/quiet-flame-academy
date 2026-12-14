@@ -102,9 +102,11 @@ export function createLensTask({ root, task, state, notify, onChange, onError })
       if (typeof onChange === "function") onChange({ type: "task", taskId: task.id });
     } else {
       const message =
-        sample.type === "heterogeneous"
-          ? `В «${sample.label}» при ×1000 видны ${sample.particles} — это неоднородная смесь.`
-          : `В «${sample.label}» частиц не видно даже при ×1000 — это однородная смесь.`;
+        sample.type === "compound"
+          ? "Одинаковые молекулы, атомы связаны — это сложное вещество (соединение), а не смесь. Посмотри на частицы под увеличением."
+          : sample.type === "heterogeneous"
+            ? `В «${sample.label}» при ×1000 видны ${sample.particles} — это неоднородная смесь.`
+            : `В «${sample.label}» частиц не видно даже при ×1000 — это однородная смесь.`;
       if (typeof onError === "function") onError(message);
     }
   }

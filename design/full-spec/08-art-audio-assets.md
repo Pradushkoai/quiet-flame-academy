@@ -147,24 +147,128 @@
 - Пропсы: Весы, последняя страница, перо.
 - Состояния: равновесие/перекос, страницы кружат.
 
-## 6. Промпты для фонов (внешний генератор/художник)
+## 6. Промпты для фонов (внешний генератор/художник) — файлы кладёт в game/assets/backgrounds/ пользователь
 
-1. **Ворота:** painterly children's book, alchemical academy on a hill at night,
-   warm amber windows, deep teal sky, full moon, stone gate, cart with jars,
+Формат всех фонов: `game/assets/backgrounds/<region>.png`, 1600×900, PNG (sRGB),
+без текста и без UI-элементов. Region-id: `gate`, `hall`, `polygon`, `forges`,
+`mines`, `temple`, `scales`.
+
+1. **Ворота (gate):** painterly children's book, alchemical academy on a hill at
+   night, warm amber windows, deep teal sky, full moon, stone gate, cart with jars,
    ginger cat, tall wizard with glasses and lantern, no text.
-2. **Зал элементов:** marble hall, statues of elements, giant living periodic
-   table with empty cells, gold and blue, dust, warm light, no text.
-3. **Полигон:** rusty testing ground, gears, storm sky, giant balance scales,
-   equations in the air, teal and amber, no text.
-4. **Кузницы:** mountain forges, bellows, airship, orange fire, soot, glass,
-   brass, no text.
-5. **Копи:** crystal mines, acid stream, hydrogen lamps, teal water, echoes,
+   → `game/assets/backgrounds/gate.png`, 1600×900, PNG.
+2. **Зал элементов (hall):** marble hall, statues of elements, giant living
+   periodic table with empty cells, gold and blue, dust, warm light, no text.
+   → `game/assets/backgrounds/hall.png`, 1600×900, PNG.
+3. **Полигон (polygon):** rusty testing ground, gears, storm sky, giant balance
+   scales, equations in the air, teal and amber, no text.
+   → `game/assets/backgrounds/polygon.png`, 1600×900, PNG.
+4. **Кузницы (forges):** mountain forges, bellows, airship, orange fire, soot,
+   glass, brass, no text.
+   → `game/assets/backgrounds/forges.png`, 1600×900, PNG.
+5. **Копи (mines):** crystal mines, acid stream, hydrogen lamps, teal water,
+   echoes, no text.
+   → `game/assets/backgrounds/mines.png`, 1600×900, PNG.
+6. **Храм (temple):** flooded temple, columns, algae, sun rays, acid fog, fish,
    no text.
-6. **Храм:** flooded temple, columns, algae, sun rays, acid fog, fish, no text.
-7. **Чертог:** cosmic scales, parchment sky, floating pages, gold and blue,
-   no text.
+   → `game/assets/backgrounds/temple.png`, 1600×900, PNG.
+7. **Чертог Весов (scales):** cosmic scales, parchment sky, floating pages, gold
+   and blue, no text.
+   → `game/assets/backgrounds/scales.png`, 1600×900, PNG.
+
+### 6.2. Промпты для спрайтов персонажей
+
+**Единый стиль-префикс для всех портретов** (добавлять к каждому промпту):
+`painterly children's book illustration, warm amber and deep teal palette, soft
+shapes, clean silhouette, warm rim light, transparent background, PNG with alpha,
+chest-up portrait, centred, 512×512, no text`.
+
+**Фактический набор эмоций в игре.** Grep по `game/content/dialogues/*.json`
+(`"portrait"`): встречаются только `neutral`, `curious`, `happy` (713 реплик).
+Полный сет в `design/09-art-and-audio.md` §4.1 — 6 эмоций: нейтраль (`neutral`),
+радость (`happy`), удивление (`surprised`), скепсис (`skeptical`), комичный испуг
+(`scared`), задумчивость (`pensive`). **Минимум для игры — 13 портретов
+(по фактическим эмоциям ниже), полный сет — 6 эмоций × 7 персонажей = 42 файла**
+(файлы сверх минимума — опционально, заказывать только при появлении
+дополнительных эмоций в диалогах).
+
+Имя файла: `game/assets/portraits/<speaker>_<emotion>.png`, 512×512, PNG (alpha).
+
+1. **Герой (hero)** — `game/assets/portraits/hero_<emotion>.png`
+   - Промпт: `teenage boy, messy cowlick tuft, blue jacket, warm beige shirt,
+     canvas backpack with test tubes, small notebook in hand, open friendly face,
+     curious eyes, light smile`.
+   - Фактически в игре: `neutral`. Минимум — 1 файл.
+2. **Рита Реагентова (rita)** — `game/assets/portraits/rita_<emotion>.png`
+   - Промпт: `brave curious teenage girl, ginger hair with cowlick, round glasses
+     pushed up on forehead, green apron, yellow gloves, freckles, big eyes,
+     confident smile, glass jar in hand`.
+   - Фактически в игре: `neutral`, `curious`, `happy`. Минимум — 3 файла.
+3. **Кот Лакмус (cat)** — `game/assets/portraits/cat_<emotion>.png`
+   - Промпт: `round fluffy beige cat loaf, darker stripes, tail like a pipe, large
+     head, blue indicator collar, half-lidded sly eyes, lazy half-smile`.
+   - Фактически в игре: `neutral`, `curious`, `happy`. Минимум — 3 файла.
+4. **Магистр Октавиан Пропорций (master)** —
+   `game/assets/portraits/master_<emotion>.png`
+   - Промпт: `tall stooped elderly scholar, bell-shaped dark blue robe with many
+     pockets, brass ruler, grey unruly hair, bushy brows, round glasses pushed up
+     on forehead, kind eyes`.
+   - Фактически в игре: `neutral`, `happy`. Минимум — 2 файла.
+5. **Бенедикт Беспорядок (disorder)** —
+   `game/assets/portraits/disorder_<emotion>.png`
+   - Промпт: `round charming schemer, bright purple jacket over a lab coat, orange
+     accents, copper buttons, pockets stuffed with paper labels, smirk, lively
+     eyes, light stubble, folder and chalk`.
+   - Фактически в игре: `neutral`, `curious`. Минимум — 2 файла.
+6. **Параграф Параграфович (paragraph)** —
+   `game/assets/portraits/paragraph_<emotion>.png`
+   - Промпт: `living parchment scroll character with short arms, small round
+     glasses, beard made of bookmarks, ink stains, red ribbon, official seal,
+     important expression`.
+   - Фактически в игре: `neutral`. Минимум — 1 файл.
+7. **Периодик (periodic)** — `game/assets/portraits/periodic_<emotion>.png`
+   - Промпт: `living periodic table slab, rectangular marble and gold body with
+     eyes and short legs, empty cells, faint glow, no text on cells`.
+   - Фактически в игре: `neutral`. Минимум — 1 файл.
+
+**Вне текущего сета:** в диалогах также говорят `elemental`, `chaos`, `golem`,
+`guard`, `gavrila` (Пепельный голем — `neutral`/`curious`/`happy`, Соляной страж —
+`neutral`; остальные — `neutral`/`curious`). Портреты для них в M7 не заказываем —
+движок показывает инициал спикера.
+
+### 6.3. Манифест файлов
+
+| Файл | Путь | Формат | Размер | Где используется |
+|---|---|---|---|---|
+| `gate.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Пролог (Ворота) |
+| `hall.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Акт I (Зал элементов) |
+| `polygon.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Акт II (Полигон) |
+| `forges.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Акт III (Кузницы) |
+| `mines.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Акт IV (Копи) |
+| `temple.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Акт V (Храм) |
+| `scales.png` | `game/assets/backgrounds/` | PNG | 1600×900 | Финал (Чертог Весов) |
+| `hero_neutral.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Герой, все реплики |
+| `rita_neutral.png`, `rita_curious.png`, `rita_happy.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Рита |
+| `cat_neutral.png`, `cat_curious.png`, `cat_happy.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Кот Лакмус |
+| `master_neutral.png`, `master_happy.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Магистр |
+| `disorder_neutral.png`, `disorder_curious.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Беспорядок |
+| `paragraph_neutral.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Параграф |
+| `periodic_neutral.png` | `game/assets/portraits/` | PNG (alpha) | 512×512 | Периодик |
+
+Итого минимум: 7 фонов + 13 портретов = 20 файлов. Полный сет портретов
+(6 эмоций × 7) — 42 файла, опционально.
+
+Файлы генерирует пользователь по промптам; подключение в игру — отдельная задача
+после появления ассетов. Region-id в `game/content/acts/*.json` сейчас:
+`academy_gate` (Пролог) и `hall` (Финал) — имена файлов выше фиксированы
+(`gate`, `scales`), при подключении нужен маппинг.
 
 ## 7. Звук
+
+M7 (2026-12-14): звук реализуется СИНТЕЗОМ WebAudio без файлов
+(`game/js/engine/audio.js`) по cue sheet ниже; `ogg`/`m4a`-файлы — опциональный
+путь на будущее, если пользователь предоставит ассеты; таблицы музыки/SFX
+остаются ТЗ для синтеза и будущих ассетов.
 
 ### Музыка
 | Трек | Инструменты | Настроение |

@@ -133,9 +133,9 @@ review-проход: сначала реализация, потом прове�
 | M3 | done | Пролог целиком | P0–P4 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
 | M4 | done | Акт I | I1–I7 в `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/06-dialogues.md` |
 | M5 | done | PWA/мобильный | `design/full-spec/09-tech-qa-production.md` (§6), `design/11-ux-wireframes.md` |
-| **M6** | **следующий** | Акты II–V + финал | 23 узла: `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/11-dialogues-acts-2-5.md`, `design/full-spec/07-bosses.md` |
-| M7 | pending | полировка/QA | `design/full-spec/13-balance-qa.md`, `design/full-spec/08-art-audio-assets.md`, `design/full-spec/09-tech-qa-production.md` |
-| M8 | pending | Android | `design/full-spec/09-tech-qa-production.md` (§6), `design/10-tech-and-production.md` |
+| M6 | done (2026-12-14) | Акты II–V + финал | 23 узла: `design/full-spec/05-node-specs.md`, `design/full-spec/12-node-data.md`, `design/full-spec/11-dialogues-acts-2-5.md`, `design/full-spec/07-bosses.md` |
+| M7 | done (2026-12-14): звук-синтез WebAudio, Кодекс 60 (таблица №1–72 покрыта), полиш; плейтесты — post-release | полировка/QA | `design/full-spec/13-balance-qa.md`, `design/full-spec/08-art-audio-assets.md`, `design/full-spec/09-tech-qa-production.md` |
+| **M8** | **следующий** | Android | `design/full-spec/09-tech-qa-production.md` (§6), `design/10-tech-and-production.md` |
 | FINAL | pending | финальная приёмка | §11 этого файла |
 
 ### M2 — движок + P0
@@ -172,8 +172,10 @@ review-проход: сначала реализация, потом прове�
 
 ### M7 — Полировка/QA
 
-- Звук, доступность, баланс, плейтесты, исправления.
-- **AC:** QA-план, 3–5 детей, 1 класс, 2 учителя, нет блокеров.
+- Звук — синтез WebAudio без файлов (M7), доступность, баланс, QA-план и
+  чек-листы прогона, исправления.
+- **AC:** QA-план и чек-листы прогона; плейтесты — post-release (решение
+  пользователя 2026-12-14); нет блокеров.
 
 ### M8 — Android
 
@@ -344,7 +346,9 @@ blockers: []
 - 12+.
 
 Для M5+ дополнительно: PWA install/offline, service worker, кэш.
-Для M7: плейтесты по `13-balance-qa.md`.
+Для M7: плейтесты перенесены post-release (решение пользователя 2026-12-14) —
+в этапе M7 подготовить QA-план и чек-листы прогона по `13-balance-qa.md` вместо
+живых плейтестов.
 Для M8: сборка Android и проверка на устройстве/эмуляторе.
 
 ---
@@ -377,7 +381,7 @@ blockers: []
 - [ ] 7 боссов работают по фазам.
 - [ ] 18 механик реализованы.
 - [ ] 17 experiment cards отражены в игре/Кодексе.
-- [ ] 72 статьи Кодекса открываются.
+- [ ] 60 статей Кодекса открываются (таблица №1–72 покрыта).
 - [ ] Партия 1–6, команды 7+, класс-режим.
 - [ ] Сейв/экспорт/сброс.
 - [ ] PWA устанавливается и работает офлайн.

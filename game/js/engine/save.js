@@ -1,6 +1,6 @@
 // Сейв в localStorage. Любая ошибка хранилища не должна ломать игру.
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export function createSave({ key = "quiet-flame-academy", version = SAVE_VERSION } = {}) {
   let usable = probe();
@@ -23,7 +23,16 @@ export function createSave({ key = "quiet-flame-academy", version = SAVE_VERSION
     if (next.version < version) {
       // v1 → v2: добавлены прогресс P1–P4, Кодекс, звёзды, инвентарь и ранг.
       // v2 → v3: партия 1–6 с именами/стилями/цветами, звёзды игроков, жетоны.
+      // v3 → v4: звук стал настоящим. До v4 нули в settings.music/sfx были
+      // плейсхолдерами (переключателей в интерфейсе не существовало), это не
+      // выбор игрока — поднимаем их в 1. Новые сейвы получают 1/1 из дефолта main.
       // Недостающие поля дополняет main: старый прогресс сохраняется.
+      if (next.settings && typeof next.settings === "object") {
+        const settings = { ...next.settings };
+        if (!Number(settings.music)) settings.music = 1;
+        if (!Number(settings.sfx)) settings.sfx = 1;
+        next.settings = settings;
+      }
       next.version = version;
     }
     return next;

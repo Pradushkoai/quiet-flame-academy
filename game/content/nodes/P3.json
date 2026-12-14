@@ -10,7 +10,7 @@
   "dialogue": "P3",
   "tasks": ["P3-T1", "P3-T2", "P3-T3"],
   "mechanics": ["M4"],
-  "codex": ["separation"],
+  "codex": ["separation", "labware"],
   "rewards": {
     "stars_max": 3,
     "sparks": 1,
