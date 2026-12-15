@@ -48,7 +48,7 @@
 
 ## 1. Что уже есть
 
-- 12 основных документов `design/` + 16 production-файлов `design/full-spec/`.
+- 12 основных документов `design/` + 17 production-файлов `design/full-spec/`.
 - 35 node-specs и 35 node-data, 18 механик, 17 опытов, 7 боссов, 72 статьи.
 - Полные диалоги всех актов: Пролог/Акт I/финал — `06-dialogues.md`, Акты II–V —
   `11-dialogues-acts-2-5.md`.
