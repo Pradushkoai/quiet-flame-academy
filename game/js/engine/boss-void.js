@@ -9,6 +9,8 @@ import { createMatchTask } from "./tasks/m1-match.js";
 import { createFormulaTask } from "./tasks/m5-formula.js";
 import { createValencyTask } from "./tasks/m8-valency.js";
 
+function noop() {}
+
 export function createVoidBoss({
   root,
   data,
@@ -16,6 +18,7 @@ export function createVoidBoss({
   notify,
   onChange,
   onError,
+  sfx = noop,
   onVictory,
   onPhase
 }) {
@@ -67,6 +70,7 @@ export function createVoidBoss({
       task: phase.task,
       state: phaseState(phase),
       notify,
+      sfx,
       onChange: () => {
         state.void = nextFoam(state.void, meter, "good");
         if (entry.module && entry.module.isSolved()) handleSolved(phase);
@@ -84,10 +88,10 @@ export function createVoidBoss({
     return entry;
   }
 
-  function handleError(message) {
+  function handleError(message, options = {}) {
     const before = state.void;
     state.void = nextFoam(state.void, meter, "bad");
-    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false, cue: options.cue });
 
     const reachedCap = state.void >= cap && before < cap;
     if (reachedCap) {

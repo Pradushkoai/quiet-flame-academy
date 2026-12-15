@@ -2834,6 +2834,15 @@ ok(
   bossSource.includes("sfx = noop"),
   "boss.js: фабрики боссов не принимают sfx-хук"
 );
+const bossVoidSource = read("js/engine/boss-void.js");
+ok(
+  bossVoidSource.includes("cue: options.cue"),
+  "boss-void.js: обёртка handleError не пробрасывает cue"
+);
+ok(
+  bossVoidSource.includes("sfx = noop"),
+  "boss-void.js: фабрика createVoidBoss не принимает sfx-хук"
+);
 const initBossSource = mainSource.slice(
   mainSource.indexOf("function initBoss"),
   mainSource.indexOf("function handleBossPhase")
