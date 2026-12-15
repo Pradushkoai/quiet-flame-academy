@@ -2823,6 +2823,26 @@ for (const cue of ["scales:", "steam:", "table:", "almost:"]) {
   ok(audioSource.includes(cue), `audio.js: нет реализации cue ${cue}`);
 }
 
+/* ---------- боссы: sfx-хук и проброс cue из m12 ---------- */
+
+const bossSource = read("js/engine/boss.js");
+ok(
+  bossSource.includes("cue: options.cue"),
+  "boss.js: обёртки handleError не пробрасывают cue (almost в боссе глохнет)"
+);
+ok(
+  bossSource.includes("sfx = noop"),
+  "boss.js: фабрики боссов не принимают sfx-хук"
+);
+const initBossSource = mainSource.slice(
+  mainSource.indexOf("function initBoss"),
+  mainSource.indexOf("function handleBossPhase")
+);
+ok(
+  initBossSource.includes("sfx: (name) => audio.playSfx(name)"),
+  "main.js: initBoss не передаёт sfx-хук в фабрики боссов"
+);
+
 /* ---------- итог ---------- */
 
 if (failures.length) {

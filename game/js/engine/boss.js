@@ -12,6 +12,8 @@ import { createTitrationTask } from "./tasks/m12-titration.js";
 import { createPurificationTask } from "./tasks/m13-purification.js";
 import { createPipelineTask } from "./tasks/m4-pipeline.js";
 
+function noop() {}
+
 // Форма слова для шапки босса: 1 фаза / 2–4 фазы / 5–20 фаз
 function phaseWord(n) {
   const a = n % 10;
@@ -21,7 +23,7 @@ function phaseWord(n) {
   return "фаз";
 }
 
-export function createBoss({ root, data, state, notify, onChange, onError, onVictory }) {
+export function createBoss({ root, data, state, notify, onChange, onError, onVictory, sfx = noop }) {
   const meter = data.meter;
   const phases = data.phases;
   const phaseOne = phases[0];
@@ -436,6 +438,7 @@ export function createChaosBoss({
   notify,
   onChange,
   onError,
+  sfx = noop,
   onVictory,
   onPhase
 }) {
@@ -487,6 +490,7 @@ export function createChaosBoss({
       task: phase.task,
       state: phaseState(phase),
       notify,
+      sfx,
       onChange: () => {
         state.chaos = nextFoam(state.chaos, meter, "good");
         if (entry.module && entry.module.isSolved()) handleSolved(phase);
@@ -504,10 +508,10 @@ export function createChaosBoss({
     return entry;
   }
 
-  function handleError(message) {
+  function handleError(message, options = {}) {
     const before = state.chaos;
     state.chaos = nextFoam(state.chaos, meter, "bad");
-    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false, cue: options.cue });
 
     const reachedCap = state.chaos >= cap && before < cap;
     if (reachedCap) {
@@ -760,6 +764,7 @@ export function createAshBoss({
   notify,
   onChange,
   onError,
+  sfx = noop,
   onVictory,
   onPhase
 }) {
@@ -811,6 +816,7 @@ export function createAshBoss({
       task: phase.task,
       state: phaseState(phase),
       notify,
+      sfx,
       onChange: () => {
         // Вложенные шаги (M5 → M11) не перерисовываются сами: обновляем модуль,
         // чтобы после решения формул раскрылись сборка прибора и газ.
@@ -838,10 +844,10 @@ export function createAshBoss({
     return entry;
   }
 
-  function handleError(message) {
+  function handleError(message, options = {}) {
     const before = state.ash;
     state.ash = nextFoam(state.ash, meter, "bad");
-    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false, cue: options.cue });
 
     const reachedCap = state.ash >= cap && before < cap;
     if (reachedCap) {
@@ -1012,7 +1018,7 @@ export function createAshBoss({
 // и вложенная проверка среды (M12 из task.medium).
 
 // Фаза с двумя шагами: сначала основная механика (M10 или M5), затем M12 из task.medium.
-function createSaltPhase({ root, container, task, state, notify, onChange, onError }) {
+function createSaltPhase({ root, container, task, state, notify, onChange, onError, sfx = noop }) {
   const mediumTask = task.medium && typeof task.medium === "object" ? task.medium : null;
 
   if (!state.main || typeof state.main !== "object") state.main = {};
@@ -1028,7 +1034,8 @@ function createSaltPhase({ root, container, task, state, notify, onChange, onErr
     state: state.main,
     notify,
     onChange,
-    onError
+    onError,
+    sfx
   };
   const main = task.mechanic === "M5" ? createFormulaTask(mainCommon) : createBalanceTask(mainCommon);
 
@@ -1039,7 +1046,8 @@ function createSaltPhase({ root, container, task, state, notify, onChange, onErr
         state: state.medium,
         notify,
         onChange,
-        onError
+        onError,
+        sfx
       })
     : null;
 
@@ -1066,6 +1074,7 @@ export function createSaltBoss({
   notify,
   onChange,
   onError,
+  sfx = noop,
   onVictory,
   onPhase
 }) {
@@ -1119,6 +1128,7 @@ export function createSaltBoss({
       task: phase.task,
       state: phaseState(phase),
       notify,
+      sfx,
       onChange: () => {
         // Вложенные шаги (M10/M5 → M12) не перерисовываются сами: обновляем модуль,
         // чтобы после решения основной части раскрылась проверка среды.
@@ -1144,10 +1154,10 @@ export function createSaltBoss({
     return entry;
   }
 
-  function handleError(message) {
+  function handleError(message, options = {}) {
     const before = state.salt;
     state.salt = nextFoam(state.salt, meter, "bad");
-    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false, cue: options.cue });
 
     const reachedCap = state.salt >= cap && before < cap;
     if (reachedCap) {
@@ -1378,6 +1388,7 @@ export function createFogBoss({
   notify,
   onChange,
   onError,
+  sfx = noop,
   onVictory,
   onPhase
 }) {
@@ -1431,6 +1442,7 @@ export function createFogBoss({
       task: phase.task,
       state: phaseState(phase),
       notify,
+      sfx,
       onChange: () => {
         // Вложенный выбор метода не перерисовывается сам: обновляем модуль,
         // чтобы после решения порядка очистки раскрылся выбор обеззараживания.
@@ -1456,10 +1468,10 @@ export function createFogBoss({
     return entry;
   }
 
-  function handleError(message) {
+  function handleError(message, options = {}) {
     const before = state.fog;
     state.fog = nextFoam(state.fog, meter, "bad");
-    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false, cue: options.cue });
 
     const reachedCap = state.fog >= cap && before < cap;
     if (reachedCap) {
@@ -1644,6 +1656,7 @@ export function createBalanceBoss({
   notify,
   onChange,
   onError,
+  sfx = noop,
   onVictory,
   onPhase
 }) {
@@ -1693,6 +1706,7 @@ export function createBalanceBoss({
       task: phase.task,
       state: phaseState(phase),
       notify,
+      sfx,
       onChange: () => {
         // Модуль не перерисовывает сам себя после onChange: обновляем его явно,
         // иначе закрытая фаза останется на экране в старом виде.
@@ -1715,10 +1729,10 @@ export function createBalanceBoss({
     return entry;
   }
 
-  function handleError(message) {
+  function handleError(message, options = {}) {
     const before = state.balance;
     state.balance = nextFoam(state.balance, meter, "bad");
-    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false });
+    if (typeof onError === "function") onError(message, { quiet: true, passTurn: false, cue: options.cue });
 
     // Ноль — не проигрыш: один раз показываем комичную сцену с подсказкой.
     const reachedZero = before > 0 && state.balance <= 0;

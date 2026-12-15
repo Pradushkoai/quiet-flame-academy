@@ -955,6 +955,7 @@ function initBoss(node) {
     notify,
     onChange: () => persist(),
     onError: handleError,
+    sfx: (name) => audio.playSfx(name),
     onVictory: () => completeNode()
   };
 
