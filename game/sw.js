@@ -9,7 +9,7 @@
 // При правке файлов оболочки или контента поднимай VERSION — старые кэши
 // удаляются в activate.
 
-const VERSION = "2026-12-14.2";
+const VERSION = "2026-12-15.1";
 const PREFIX = "quiet-flame";
 const SHELL_CACHE = `${PREFIX}-shell-${VERSION}`;
 const CONTENT_CACHE = `${PREFIX}-content-${VERSION}`;

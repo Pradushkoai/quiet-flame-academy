@@ -34,22 +34,25 @@
   <main id="stage">
     <!-- ================= TITLE / PARTY ================= -->
     <section id="screen-title" class="screen" aria-labelledby="titleHeading">
-      <p class="eyebrow">Пролог и Акт I · P0–I7</p>
+      <p class="eyebrow">Обучающая RPG · химия, 7 класс</p>
       <h1 id="titleHeading">Академия<br>Тихого Пламени</h1>
       <p class="lead">Дело о перевёрнутой тележке, Зал элементов и Пустотный элементаль. Осмотри сцены, проведи тесты, собери формулы — без спешки и без таймера.</p>
 
       <form id="partyForm" class="panel" autocomplete="off">
-        <h2>Создай партию</h2>
+        <h2 id="partyHeading">Новый герой</h2>
 
-        <label class="field" for="players">
-          <span>Игроков в партии</span>
-          <select id="players" name="players"></select>
-        </label>
+        <details id="partyMore" class="party-more">
+          <summary>Играем компанией — до 6 героев</summary>
+          <label class="field" for="players">
+            <span>Игроков</span>
+            <select id="players" name="players"></select>
+          </label>
+          <p class="note">До 6 героев: имя, стиль и цвет у каждого. Активный игрок ходит, остальные тратят жетоны помощи; ошибка передаёт ход.</p>
+        </details>
 
         <div id="partyFields" class="party-fields"></div>
 
-        <p class="note">До 6 героев: имя, стиль и цвет у каждого. Активный игрок ходит, остальные тратят жетоны помощи; ошибка передаёт ход.</p>
-        <button id="btnStart" class="btn btn-primary" type="submit">Начать</button>
+        <button id="btnStart" class="btn btn-primary" type="submit">Начать приключение</button>
       </form>
 
       <div id="continueBox" class="panel panel-quiet" hidden>
@@ -83,7 +86,7 @@
     <!-- ================= SCENE (M0) ================= -->
     <section id="screen-scene" class="screen" hidden aria-labelledby="sceneHeading">
       <div class="screen-head">
-        <p class="eyebrow">M0 · Обследование сцены</p>
+        <p class="eyebrow">Обследование сцены</p>
         <h2 id="sceneHeading">Ворота Академии</h2>
         <p class="lead" id="sceneGoal">Осмотри 3 объекта.</p>
       </div>
@@ -291,7 +294,7 @@
     <!-- ================= TASK: P0 INVESTIGATION ================= -->
     <section id="screen-task" class="screen" hidden aria-labelledby="taskHeading">
       <div class="screen-head">
-        <p class="eyebrow">M9 + M1 · Расследование</p>
+        <p class="eyebrow">Расследование</p>
         <h2 id="taskHeading">Дело о перевёрнутой тележке</h2>
         <p class="lead">Выбери банку, затем инструмент. На каждую банку — 2 теста: данные важнее догадки.</p>
         <p id="progressText" class="progress-line">тесты 0/8 · ярлыки 0/4</p>
@@ -376,7 +379,7 @@
     <!-- ================= BOSS (P4, I7) ================= -->
     <section id="screen-boss" class="screen" hidden aria-labelledby="bossHeading">
       <div class="screen-head">
-        <p id="bossEyebrow" class="eyebrow">P4 · босс · M2 + M4</p>
+        <p id="bossEyebrow" class="eyebrow">P4 · Испытание</p>
         <h2 id="bossHeading">Буря в колбе</h2>
       </div>
       <div id="bossBody" class="panel boss-panel"></div>
@@ -410,7 +413,7 @@
   </main>
 
   <footer class="foot">
-    <p>Пролог и Акт I · P0–I7 · движок M0–M9 · контент из JSON</p>
+    <p>Обучающая игра по химии · 7 класс</p>
   </footer>
 </div>
 

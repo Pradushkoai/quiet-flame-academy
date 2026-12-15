@@ -15,6 +15,7 @@ const CROSSFADE_SEC = 1.2;
 const THEMES = {
   // Академия — челеста и колокольчики: уют, любопытство.
   gate_placeholder: {
+    title: "Ворота Академии",
     gain: 0.07,
     root: 523.25,
     wave: "sine",
@@ -27,6 +28,7 @@ const THEMES = {
   },
   // Зал — арфа и хор без слов: тайна.
   hall_theme: {
+    title: "Зал элементов",
     gain: 0.085,
     root: 174.61,
     wave: "triangle",
@@ -39,6 +41,7 @@ const THEMES = {
   },
   // Полигон — низкие струнные: напряжение с улыбкой.
   polygon_theme: {
+    title: "Полигон",
     gain: 0.075,
     root: 110,
     wave: "sawtooth",
@@ -51,6 +54,7 @@ const THEMES = {
   },
   // Кузницы — духовые и шипение: жар.
   forges_theme: {
+    title: "Кузницы",
     gain: 0.07,
     root: 146.83,
     wave: "triangle",
@@ -64,6 +68,7 @@ const THEMES = {
   },
   // Копи — бас, эхо и капли: глубина.
   mines_theme: {
+    title: "Копи",
     gain: 0.075,
     root: 98,
     wave: "sine",
@@ -77,6 +82,7 @@ const THEMES = {
   },
   // Храм — флейта и вода: покой.
   temple_theme: {
+    title: "Храм",
     gain: 0.075,
     root: 293.66,
     wave: "sine",
@@ -90,6 +96,7 @@ const THEMES = {
   },
   // Финал — оркестр и хор: восторг.
   orchestra: {
+    title: "Финал",
     gain: 0.085,
     root: 130.81,
     wave: "triangle",
@@ -104,6 +111,10 @@ const THEMES = {
 };
 
 const FALLBACK_THEME = "gate_placeholder";
+
+export function themeTitle(id) {
+  return (THEMES[id] && THEMES[id].title) || id;
+}
 
 function flagOn(value, fallback = true) {
   if (value === undefined || value === null) return fallback;
@@ -817,6 +828,7 @@ export function createAudioEngine({ getSettings = () => ({}) } = {}) {
     setTheme,
     setDuck,
     setMusic,
-    setSfx
+    setSfx,
+    themeTitle
   };
 }

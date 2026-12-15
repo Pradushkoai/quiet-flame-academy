@@ -15,6 +15,7 @@
     {"speaker": "cat", "portrait": "curious", "text": "Он не это имел в виду. Надеюсь."},
     {"speaker": "rita", "portrait": "neutral", "text": "Это не я! Оно само!"},
     {"speaker": "master", "portrait": "happy", "text": "Добро пожаловать в Академию Тихого Пламени. Я — Магистр Октавиан Пропорций. А вы, стало быть... как вас?"},
+    {"speaker": "hero", "portrait": "neutral", "text": "Меня зовут {{hero}}."},
     {"speaker": "cat", "portrait": "neutral", "text": "Он забыл имя. Он всегда забывает."},
     {"speaker": "master", "portrait": "neutral", "text": "Я не забыл. Я проверял вас."},
     {"speaker": "cat", "portrait": "curious", "text": "Вы проверяли себя. И проиграли."},

@@ -2852,6 +2852,51 @@ ok(
   "main.js: initBoss не передаёт sfx-хук в фабрики боссов"
 );
 
+/* ---------- снята дев-рамка интерфейса ---------- */
+
+ok(html.includes("Обучающая RPG · химия, 7 класс"), "index.html: бровь титульника не обновлена");
+ok(!html.includes("P0–I7"), "index.html: остался устаревший диапазон P0–I7");
+ok(html.includes("Обследование сцены") && !html.includes("M0 · Обследование"), "index.html: в шапке сцены остался код механики");
+ok(!html.includes("M9 + M1"), "index.html: в шапке расследования остались коды механик");
+ok(!html.includes("P4 · босс · M2 + M4"), "index.html: в шапке босса остались коды механик");
+ok(html.includes("P4 · Испытание"), "index.html: бровь босса не обновлена");
+ok(html.includes("Обучающая игра по химии · 7 класс"), "index.html: футер не обновлён");
+ok(!html.includes("движок M0–M9") && !html.includes("контент из JSON"), "index.html: остался служебный футер");
+ok(!mainSource.includes("· босс ·"), "main.js: бровь босса всё ещё показывает служебные коды");
+ok(mainSource.includes("${node.id} · Испытание"), "main.js: бровь босса не переведена на «Испытание»");
+
+ok(html.includes('id="partyHeading"') && html.includes("Новый герой"), "index.html: нет заголовка «Новый герой»");
+ok(/<details id="partyMore"[^>]*>/.test(html) && !/<details id="partyMore"[^>]*\bopen\b/.test(html), "index.html: блок партии не свёрнут по умолчанию");
+ok(html.includes("Начать приключение"), "index.html: кнопка старта не обновлена");
+ok(mainSource.includes("Как зовут героя?"), "main.js: вопрос об имени героя не обновлён");
+ok(mainSource.includes('count > 1 ? "Отряд героев" : "Новый герой"'), "main.js: динамический заголовок партии не подключён");
+
+ok(mainSource.includes("themeTitle"), "main.js: чип музыки не использует человеческое название темы");
+ok(mainSource.includes('replaceAll("{{hero}}", heroName)'), "main.js: подстановка имени героя в диалогах не подключена");
+ok(audioSource.includes("export function themeTitle"), "audio.js: нет экспорта themeTitle");
+ok(audioSource.includes("title:"), "audio.js: у тем нет человеческих названий");
+for (const title of ["Ворота Академии", "Зал элементов", "Полигон", "Кузницы", "Копи", "Храм", "Финал"]) {
+  ok(audioSource.includes(`title: "${title}"`), `audio.js: у темы нет названия «${title}»`);
+}
+ok(sw.includes('const VERSION = "2026-12-15.1"'), "sw.js: версия кэша не поднята до 2026-12-15.1");
+
+const p0Dialogue = dialogues.P0;
+const p0Lines = p0Dialogue && Array.isArray(p0Dialogue.lines) ? p0Dialogue.lines : [];
+const heroLineIndex = p0Lines.findIndex(
+  (line) => line.speaker === "hero" && String(line.text).includes("{{hero}}")
+);
+const questionIndex = p0Lines.findIndex(
+  (line) => line.speaker === "master" && String(line.text).includes("как вас?")
+);
+const forgotIndex = p0Lines.findIndex(
+  (line) => line.speaker === "cat" && String(line.text).includes("Он забыл имя")
+);
+ok(heroLineIndex >= 0, "P0-диалог: нет реплики героя с {{hero}}");
+ok(
+  questionIndex >= 0 && heroLineIndex === questionIndex + 1 && forgotIndex === heroLineIndex + 1,
+  "P0-диалог: реплика героя должна стоять между вопросом Магистра и репликой кота"
+);
+
 /* ---------- итог ---------- */
 
 if (failures.length) {

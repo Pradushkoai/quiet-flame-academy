@@ -270,7 +270,7 @@ function renderHud() {
   const music = $("#musicTag");
   if (music) {
     const on = soundOn(state.settings && state.settings.music);
-    music.textContent = on && entry ? `♪ ${entry.act.music}` : "♪ выкл";
+    music.textContent = on && entry ? `♪ ${audio.themeTitle(entry.act.music)}` : "♪ выкл";
     music.title = `Музыка: ${on ? "вкл" : "выкл"}`;
     music.classList.toggle("is-off", !on);
     music.setAttribute("aria-pressed", String(on));
@@ -506,6 +506,16 @@ function buildNodeUi(node) {
   });
 
   resetDialogueButtons();
+  const heroName = (state.party[0] && state.party[0].name) || "Герой";
+  const src = dialogues.get(node.dialogue);
+  const dialogueData = {
+    ...src,
+    speakers: { ...src.speakers, hero: { ...(src.speakers && src.speakers.hero), name: heroName } },
+    lines: src.lines.map((l) => ({
+      ...l,
+      text: String(l.text).replaceAll("{{hero}}", heroName)
+    }))
+  };
   dialogue = createDialogue({
     els: {
       portrait: $("#portrait"),
@@ -515,7 +525,7 @@ function buildNodeUi(node) {
       next: $("#btnNext"),
       skip: $("#btnSkipDialogue")
     },
-    data: dialogues.get(node.dialogue),
+    data: dialogueData,
     state: nodeProgress,
     onChange: (change) => {
       if (change && change.type === "dialogue-line") playDialogueLineCue();
@@ -1004,7 +1014,7 @@ function showBoss() {
   const node = currentNode;
   const eyebrow = $("#bossEyebrow");
   if (eyebrow) {
-    eyebrow.textContent = `${node.id} · босс · ${(node.mechanics || []).join(" + ")}`;
+    eyebrow.textContent = `${node.id} · Испытание`;
   }
   const heading = $("#bossHeading");
   if (heading) heading.textContent = (node.bossData && node.bossData.title) || node.title;
@@ -1223,6 +1233,8 @@ function renderPartyFields() {
 
   const t1 = node.taskData["P0-T1"];
   const count = clamp(Number(players.value) || state.partySize || 1, 1, 6);
+  const heading = $("#partyHeading");
+  if (heading) heading.textContent = count > 1 ? "Отряд героев" : "Новый герой";
   const defaults = partyDefaults(t1);
   const previous = collectPartyFields();
   const rows = [];
@@ -1239,7 +1251,7 @@ function renderPartyFields() {
     const nameLabel = document.createElement("label");
     nameLabel.className = "field";
     const nameSpan = document.createElement("span");
-    nameSpan.textContent = "Имя";
+    nameSpan.textContent = index === 0 ? "Как зовут героя?" : "Имя";
     const nameInput = document.createElement("input");
     nameInput.type = "text";
     nameInput.maxLength = 20;
