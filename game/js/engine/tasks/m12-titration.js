@@ -387,9 +387,12 @@ function createTitration({ root, task, state, notify, onChange, onError, sfx = n
       state.count += 1;
       state.overshoot = true;
       render();
+      sfx("almost");
       if (typeof onError === "function") {
+        // cue: false — свой cue уже сыгран; main.js не дублирует error.
         onError(
-          `Перелёт: pH ${formatPh(next)}, а зона ${target.min}–${target.max}. ${hints.nudge || "Добавляй по капле и следи за индикатором."}`.trim()
+          `Перелёт: pH ${formatPh(next)}, а зона ${target.min}–${target.max}. ${hints.nudge || "Добавляй по капле и следи за индикатором."}`.trim(),
+          { cue: false }
         );
       }
       return;
@@ -412,6 +415,7 @@ function createTitration({ root, task, state, notify, onChange, onError, sfx = n
 
   function resetSolution() {
     if (state.solved) return;
+    sfx("steam");
     state.ph = startPh;
     state.count = 0;
     state.overshoot = false;

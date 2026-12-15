@@ -6,17 +6,19 @@ import { formatFormula, parseFormula } from "../rules.js";
 
 const DEFAULT_PALETTE = [1, 2, 3, 4];
 
-export function createBalanceTask({ root, task, state, notify, onChange, onError }) {
+export function createBalanceTask({ root, task, state, notify, onChange, onError, sfx = noop }) {
   const mode = task.mode || "balance";
-  if (mode === "weigh") return createWeigh({ root, task, state, notify, onChange, onError });
+  if (mode === "weigh") return createWeigh({ root, task, state, notify, onChange, onError, sfx });
   if (mode === "fix") {
     return createEquations({ root, task, state, notify, onChange, onError, fix: true });
   }
   if (Array.isArray(task.equations)) {
     return createEquations({ root, task, state, notify, onChange, onError, fix: false });
   }
-  return createPans({ root, task, state, notify, onChange, onError });
+  return createPans({ root, task, state, notify, onChange, onError, sfx });
 }
+
+function noop() {}
 
 /* ---------- разбор уравнения ---------- */
 
@@ -67,7 +69,7 @@ function countsFor(equation, coefficients) {
 
 /* ---------- выбор верного утверждения (весы, восстановление равенства) ---------- */
 
-function createChoice({ root, task, state, notify, onChange, onError, header }) {
+function createChoice({ root, task, state, notify, onChange, onError, header, sfx = noop }) {
   const options = Array.isArray(task.options) ? task.options : [];
   if (!Array.isArray(state.wrong)) state.wrong = [];
   if (typeof state.chosen !== "string") state.chosen = null;
@@ -103,6 +105,7 @@ function createChoice({ root, task, state, notify, onChange, onError, header }) 
   function choose(option) {
     if (state.solved) return;
     if (option.correct) {
+      if (task.mode === "weigh") sfx("scales");
       state.chosen = option.id;
       state.solved = true;
       notify(`${option.why || ""} ${(task.hints || {}).solution || ""}`.trim());
@@ -137,8 +140,8 @@ function weighHeader(task) {
   };
 }
 
-function createWeigh({ root, task, state, notify, onChange, onError }) {
-  return createChoice({ root, task, state, notify, onChange, onError, header: weighHeader(task) });
+function createWeigh({ root, task, state, notify, onChange, onError, sfx = noop }) {
+  return createChoice({ root, task, state, notify, onChange, onError, header: weighHeader(task), sfx });
 }
 
 function pansHeader(task) {
@@ -153,8 +156,8 @@ function pansHeader(task) {
   };
 }
 
-function createPans({ root, task, state, notify, onChange, onError }) {
-  return createChoice({ root, task, state, notify, onChange, onError, header: pansHeader(task) });
+function createPans({ root, task, state, notify, onChange, onError, sfx = noop }) {
+  return createChoice({ root, task, state, notify, onChange, onError, header: pansHeader(task), sfx });
 }
 
 /* ---------- coefficients ---------- */

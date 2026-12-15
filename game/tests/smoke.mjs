@@ -2794,6 +2794,35 @@ for (const id of ["btnPwaInstall", "btnPwaLater", "btnPwaUpdate", "btnPwaDismiss
   ok(button, `index.html: кнопка ${id} без класса btn (тач-цель 48px)`);
 }
 
+/* ---------- звуковые cue: table, scales, steam, almost + safety-заметка шапки ---------- */
+
+ok(
+  mainSource.includes('playSfx("table")'),
+  "main.js: реплика Периодика в диалоге не зовёт cue table"
+);
+ok(
+  mainSource.includes("renderSafetyNote"),
+  "main.js: нет renderSafetyNote для node.safety в шапке урока/босса"
+);
+const m10BalanceSource = read("js/engine/tasks/m10-balance.js");
+ok(
+  m10BalanceSource.includes('sfx("scales")'),
+  "m10-balance: верный ответ режима weigh не зовёт cue scales"
+);
+const m12TitrationSource = read("js/engine/tasks/m12-titration.js");
+ok(
+  m12TitrationSource.includes('sfx("steam")'),
+  "m12-titration: сброс раствора не зовёт cue steam"
+);
+ok(
+  m12TitrationSource.includes('sfx("almost")'),
+  "m12-titration: перелёт не зовёт cue almost"
+);
+const audioSource = read("js/engine/audio.js");
+for (const cue of ["scales:", "steam:", "table:", "almost:"]) {
+  ok(audioSource.includes(cue), `audio.js: нет реализации cue ${cue}`);
+}
+
 /* ---------- итог ---------- */
 
 if (failures.length) {

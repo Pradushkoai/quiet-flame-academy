@@ -517,7 +517,10 @@ function buildNodeUi(node) {
     },
     data: dialogues.get(node.dialogue),
     state: nodeProgress,
-    onChange: () => persist(),
+    onChange: (change) => {
+      if (change && change.type === "dialogue-line") playDialogueLineCue();
+      persist();
+    },
     onComplete: onDialogueComplete
   });
   $("#dialogueEyebrow").textContent = `${node.id} · Диалог`;
@@ -575,8 +578,20 @@ function showScene() {
   showScreen("scene");
 }
 
+// У Периодика нет хотспотов: его «Гр-р-р» звучит гудением в диалогах.
+function playDialogueLineCue() {
+  if (!dialogue || !currentNode) return;
+  const data = dialogues.get(currentNode.dialogue);
+  const lines = data && Array.isArray(data.lines) ? data.lines : [];
+  const line = lines[dialogue.index];
+  if (line && line.speaker === "periodic") audio.playSfx("table");
+}
+
 function showDialogue() {
-  if (dialogue) dialogue.render();
+  if (dialogue) {
+    dialogue.render();
+    playDialogueLineCue();
+  }
   showScreen("dialogue");
 }
 
@@ -828,10 +843,46 @@ function createTaskModule(task, taskState, root) {
   }
 }
 
+// Задача сама рисует safety-заметку по полю task.safety — тогда шапку не дублируем.
+// Зашитая генерическая строка M12 (safety/titration) дублем НЕ считается: специфичный
+// протокол узла показываем в шапке. Заметка apparatus.safety у боссов появляется только
+// ПОСЛЕ решения фазы (boss.js reveal) — во время сборки её на экране нет, поэтому шапку
+// она не перекрывает: предупреждение узла остаётся видимым весь бой; тексты
+// взаимодополняющие, не дословный дубль.
+function taskRendersSafetyNote(task) {
+  if (!task) return false;
+  return typeof task.safety === "string" && task.safety.length > 0;
+}
+
+function nodeRendersSafetyNote(node) {
+  for (const task of Object.values(node.taskData || {})) {
+    if (taskRendersSafetyNote(task)) return true;
+  }
+  const phases = (node.bossData && node.bossData.phases) || [];
+  for (const phase of phases) {
+    if (taskRendersSafetyNote(phase && phase.task)) return true;
+  }
+  return false;
+}
+
+function renderSafetyNote(node) {
+  const anchor = node && node.type === "boss" ? $("#bossHeading") : $("#lessonTitle");
+  const head = anchor && anchor.parentNode;
+  if (!head) return;
+  for (const stale of head.querySelectorAll(".safety-note")) stale.remove();
+  const text = node && typeof node.safety === "string" ? node.safety.trim() : "";
+  if (!text || !node || nodeRendersSafetyNote(node)) return;
+  const note = document.createElement("p");
+  note.className = "note safety-note";
+  note.textContent = text;
+  head.append(note);
+}
+
 function showLesson() {
   const node = currentNode;
   $("#lessonEyebrow").textContent = `${node.id} · ${node.section || ""}`.trim();
   $("#lessonTitle").textContent = node.title;
+  renderSafetyNote(node);
   updateLessonProgress();
   showScreen("lesson");
 }
@@ -890,7 +941,7 @@ function handleError(message, options = {}) {
     if (passed) text = `${message} Ход переходит к ${passed}.`;
     notify(text);
   }
-  audio.playSfx("error");
+  if (options.cue !== false) audio.playSfx(options.cue || "error");
   persist();
 }
 
@@ -956,6 +1007,7 @@ function showBoss() {
   }
   const heading = $("#bossHeading");
   if (heading) heading.textContent = (node.bossData && node.bossData.title) || node.title;
+  renderSafetyNote(node);
   if (boss) boss.refresh();
   showScreen("boss");
 }
